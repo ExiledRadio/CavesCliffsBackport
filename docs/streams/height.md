@@ -378,6 +378,21 @@ Phosphor's code is in plain classes, patched as they load; `MixinChunk` is patch
     and with 1.6.0, world -64 to 319. Plain Forge 2860 + MixinBooter 11.18: StellarCore itself needs ConfigAnytime
     (not tested); a stub jar with StellarCore 1.6.0's own `MixinWorld` class and config, added the way its loader does,
     gives 157/0 with the rewrite applied. Without StellarCore: full suite 4449/0, `selftest.sh height,terrain` 253/0.
+*   **Chunk-sized light patches** (branch `cc-skylight-patches`, 2026-11-23; a square of warm-ocean sea floor lit at
+    night as if no water were above it, frozen-ocean ice that looked see-through in whole chunks; a block update fixed
+    it, F3+A did not). Not this mod's: saved light was right, and the client's matched the server's except where the
+    server changed light after the chunk was sent, which 1.12.2 never sends (Update Aquatic's one-a-block water makes
+    that show under water). Fixed in Backport Core (`light/LightUpdates`, 1.14's light update packet, branch
+    `claude/core-light-updates`). The check stays here:
+    *   `SkyLightClientSelfTest` (`./gradlew runClient -Pclienttest=skylight`, or a file `selftest-clienttest-skylight`
+        in a Prism instance's game directory; `selftest-client-world-default` for a Default world): flies at sprint
+        speed (a block a tick, 640 blocks) to a warm, a frozen and a plain ocean at night, then compares every client
+        chunk's sky light and height map with the integrated server's; a chunk with 64+ cells off by 2 or more fails.
+        Screenshots before and after a renderer reload (`cc-skylight-*.png`).
+    *   Results: Showcase copy (`G:\VBPTest\cc-packs\prism\ofvideo-Showcase`: Cleanroom, OptiFine HD U G5, the
+        family with Core 1.4.5): 9 and 5 stale chunks on the warm and frozen flights (a Default world: 14 and 9), 0 on
+        all three with the Core fix (10/0). Dev client without Update Aquatic: 0 either way (1.12.2's water drops
+        light 3 a block, so little spreads sideways under it).
 *   **Light below 0** (branch `cc-deep-light`, 2026-11-17; a tester's report of torches below 0 lighting only a sharp-
     edged box, and a pit below 0 black). Not reproduced in any setup below, so nothing in the mod changed; the checks
     stay in the tests:

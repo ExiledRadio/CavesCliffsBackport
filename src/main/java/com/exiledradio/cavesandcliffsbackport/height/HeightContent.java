@@ -61,10 +61,15 @@ public final class HeightContent {
 
     public static void preInit(boolean client) {
         String clientTest = System.getProperty(CavesAndCliffsBackport.MOD_ID + ".clienttest");
-        if (client && ("height".equals(clientTest) || "startup".equals(clientTest))) {
+        if (clientTest == null && client && new java.io.File("selftest-clienttest-skylight").isFile()) {
+            // A launcher that keeps its own copy of the JVM arguments (Prism): a file in the game directory.
+            clientTest = "skylight";
+        }
+        if (client &&("height".equals(clientTest) || "startup".equals(clientTest) || "skylight".equals(clientTest))) {
             // A test build's client test (runClient -Pclienttest=height), reached by name: a release has no test classes.
             try {
-                Class.forName("com.exiledradio.cavesandcliffsbackport.selftest.HeightClientSelfTest")
+                Class.forName("com.exiledradio.cavesandcliffsbackport.selftest."
+                        + ("skylight".equals(clientTest) ? "SkyLightClientSelfTest" : "HeightClientSelfTest"))
                         .getMethod("start", String.class).invoke(null, clientTest);
             } catch (ReflectiveOperationException e) {
                 CavesAndCliffsBackport.LOGGER.error("CLIENT SELFTEST DONE pass=0 fail=1: the test classes are not in this build.", e);
