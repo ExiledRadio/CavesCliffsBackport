@@ -72,7 +72,8 @@ public final class HeightHooks {
         if (info == null) {
             return;
         }
-        boolean ours = info.getTerrainType() == HeightContent.worldType();
+        boolean ours = info.getTerrainType() == HeightContent.worldType()
+                || info.getTerrainType() instanceof ExtendedHeightWorldType;
         if (world.isRemote) {
             if (ours) {
                 extend(world);
