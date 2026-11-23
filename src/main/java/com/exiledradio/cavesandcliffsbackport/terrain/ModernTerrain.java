@@ -110,6 +110,23 @@ public final class ModernTerrain {
         return generator instanceof ModernGenerator;
     }
 
+    /**
+     * Whether this mod's cave and ore generators (lush and dripstone caves, geodes, copper ore, powder snow, the
+     * deepslate layer) stay out of this world: the 1.18 terrain's ({@link #owns}), or another mod's generator that
+     * places its own ({@link com.exiledradio.cavesandcliffsbackport.height.OwnsCaveFeatures}). Never cast the
+     * generator on this answer; {@link #owns} is the one that means {@link ModernGenerator}.
+     */
+    public static boolean skipsCaveFeatures(World world) {
+        if (owns(world)) {
+            return true;
+        }
+        if (!(world instanceof WorldServer)) {
+            return false;
+        }
+        ChunkProviderServer provider = ((WorldServer) world).getChunkProvider();
+        return provider != null && provider.chunkGenerator instanceof com.exiledradio.cavesandcliffsbackport.height.OwnsCaveFeatures;
+    }
+
     /** Worker threads: the config, or cores less two (one for the server thread, one for the rest), 1 to 6. */
     static int threads() {
         int configured = ModConfig.height.terrainThreads;

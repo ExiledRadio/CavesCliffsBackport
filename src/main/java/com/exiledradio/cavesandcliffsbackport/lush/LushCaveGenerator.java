@@ -56,7 +56,7 @@ public final class LushCaveGenerator implements IWorldGenerator {
 
     @Override
     public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator generator, IChunkProvider provider) {
-        if (com.exiledradio.cavesandcliffsbackport.terrain.ModernTerrain.owns(world)) {
+        if (com.exiledradio.cavesandcliffsbackport.terrain.ModernTerrain.skipsCaveFeatures(world)) {
             return; // the 1.18 terrain places its own
         }
         // Superflat: glow lichen only with decoration (1.17 and 1.18 put it in every Overworld biome); never the lush
