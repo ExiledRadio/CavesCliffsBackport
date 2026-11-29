@@ -51,6 +51,11 @@ final class HeldStore implements Pipeline.Store {
     private final WorldServer world;
     private final File dir;
     private final Map<Long, RegionFile> regions = new HashMap<>();
+    /**
+     * Set by {@link #close}: no region file is opened or kept after it. The world still saves and reads a few chunks
+     * after its Unload event; a file reopened then was never closed, and Windows would not let the world be deleted.
+     */
+    private volatile boolean closed;
     /** Bytes handed to the writer and not yet written, by chunk. */
     private final Map<Long, byte[]> pending = new HashMap<>();
     private final ExecutorService writer = Executors.newSingleThreadExecutor(r -> {
@@ -216,6 +221,9 @@ final class HeldStore implements Pipeline.Store {
     private RegionFile region(int cx, int cz, boolean create) {
         long k = key(cx >> 5, cz >> 5);
         synchronized (regions) {
+            if (closed) {
+                return null;
+            }
             RegionFile r = regions.get(k);
             if (r == null) {
                 File f = new File(dir, "r." + (cx >> 5) + "." + (cz >> 5) + ".mca");
@@ -238,6 +246,9 @@ final class HeldStore implements Pipeline.Store {
         }
         if (waiting != null) {
             return waiting.length > 1 ? waiting : null;
+        }
+        if (closed) {
+            return readClosed(cx, cz);
         }
         RegionFile r = region(cx, cz, false);
         if (r == null || !r.isChunkSaved(cx & 31, cz & 31)) {
@@ -282,6 +293,24 @@ final class HeldStore implements Pipeline.Store {
         final long k = key(cx, cz);
         // The entry carries the number of the journal record that last changed it: that record goes first.
         final long after = journal.submitted();
+        if (writer.isShutdown()) {
+            // A chunk saved after close: written here, its region file opened for it and closed again.
+            File f = new File(dir, "r." + (cx >> 5) + "." + (cz >> 5) + ".mca");
+            dir.mkdirs();
+            RegionFile r = new RegionFile(f);
+            try (DataOutputStream out = r.getChunkDataOutputStream(cx & 31, cz & 31)) {
+                out.write(data);
+            } catch (IOException | RuntimeException e) {
+                CavesAndCliffsBackport.LOGGER.error("Could not save held chunk {}, {} after the world closed.", cx, cz, e);
+            } finally {
+                try {
+                    r.close();
+                } catch (IOException ignored) {
+                    // Written above.
+                }
+            }
+            return;
+        }
         synchronized (pending) {
             pending.put(k, data);
         }
@@ -339,7 +368,13 @@ final class HeldStore implements Pipeline.Store {
         prune(journal.segment());
         journal.close();
         writer.shutdown();
+        try {
+            writer.awaitTermination(10, TimeUnit.MINUTES);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
         synchronized (regions) {
+            closed = true;
             for (RegionFile r : regions.values()) {
                 try {
                     r.close();
@@ -348,6 +383,36 @@ final class HeldStore implements Pipeline.Store {
                 }
             }
             regions.clear();
+        }
+    }
+
+    /** A held chunk read after {@link #close}: its region file is opened for the read and closed again. */
+    private byte[] readClosed(int cx, int cz) {
+        File f = new File(dir, "r." + (cx >> 5) + "." + (cz >> 5) + ".mca");
+        if (!f.isFile()) {
+            return null;
+        }
+        RegionFile r = new RegionFile(f);
+        try (DataInputStream in = r.isChunkSaved(cx & 31, cz & 31) ? r.getChunkDataInputStream(cx & 31, cz & 31) : null) {
+            if (in == null) {
+                return null;
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream(256 * 1024);
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+            }
+            byte[] data = out.toByteArray();
+            return data.length > 1 ? data : null;
+        } catch (IOException e) {
+            return null;
+        } finally {
+            try {
+                r.close();
+            } catch (IOException ignored) {
+                // Read only.
+            }
         }
     }
 

@@ -27,6 +27,7 @@
 *   **`moddedOresInclude`** (deepslate settings): add any mod's ore by name, for ores their mods give no ore dictionary name (Super Ores, Scaling Health's heart crystal ore, Simple Pink Diamond, Synctum). They get deepslate forms and, in Caves & Cliffs worlds, 1.18's ore heights. `modid:name`, `modid:name:meta` or `modid:*`. Nether and End ores stay out.
 *   Fixed: ores whose names end like "crystalore" or "synctumore" were never treated as ores.
 *   Fixed: Bedrock Ores placed its ores in the deepslate of Caves & Cliffs worlds.
+*   Fixed: a 1.18 terrain world could not be deleted from the world list until the game was restarted: its held terrain files stayed open after leaving it.
 
 Needs Backport Core 1.5.0 or newer.
 
