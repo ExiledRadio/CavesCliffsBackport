@@ -5,7 +5,6 @@
 *   **Fixed a startup crash in big packs** ("Invalid id 4096 - maximum id range exceeded"): deepslate forms of other mods' ores and raw ore blocks are no longer added once the 4096 block ids are nearly used up. The log says which were left out; JustEnoughIDs or RoughlyEnoughIDs raise the limit.
 *   Fixed: with Apotheosis, the spawners in Caves & Cliffs worlds' dungeons failed to save and lost their mob ("TileEntityMobSpawner is missing a mapping"), and could crash the game when sent to a player.
 *   **Mowzie's Mobs bosses in Caves & Cliffs worlds**: the Frostmaw and Barakoa villages (with Barako) were mostly missing or buried in rock. Mowzie's search for the ground stopped at 1.18's trees and snow, and started inside mountains taller than y 100. They now generate on the surface, within Mowzie's own height settings.
-*   For mod authors: a world type implementing `ExtendedHeightWorldType` gets y -64 to 319 like the Caves & Cliffs type, and a chunk generator implementing `OwnsCaveFeatures` keeps this mod's cave features (lush and dripstone caves, geodes, copper, the deepslate layer) out of its world.
 
 # 1.2.0
 
