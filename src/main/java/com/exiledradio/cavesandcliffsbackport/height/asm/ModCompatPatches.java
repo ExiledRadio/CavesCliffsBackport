@@ -512,4 +512,34 @@ final class ModCompatPatches {
             super("com.dhanantry.scapeandrunparasites.world.SRPWorldParasiteSpawner", "ParasitesSpawner110");
         }
     }
+
+    static final String MOWZIE_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/MowzieHooks";
+
+    /**
+     * {@code com.bobmowzie.mowziesmobs.server.world.MowzieWorldGenerator} (Mowzie's Mobs 1.5.x): the ground search the
+     * Frostmaw and the Barakoa villages are placed by, {@code findGenHeight}, becomes {@code MowzieHooks.findGenHeight}
+     * (same arguments), which is Mowzie's own search outside a world with 1.18's terrain. The old body stays behind a
+     * frame as unreachable code.
+     */
+    static final class MowzieGenHeightPatch extends ModPatch {
+        MowzieGenHeightPatch() {
+            super("com.bobmowzie.mowziesmobs.server.world.MowzieWorldGenerator", "MowzieGenHeight");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            String desc = "(" + WORLD_DESC + POS + "II)I";
+            MethodNode m = method(node, "findGenHeight", "findGenHeight", desc);
+            if (!site("findGenHeight", m != null && (m.access & Opcodes.ACC_STATIC) != 0)) {
+                return;
+            }
+            site("findGenHeight.head", AlfheimPatches.headRedirect(m, list(
+                    new VarInsnNode(Opcodes.ALOAD, 0),
+                    new VarInsnNode(Opcodes.ALOAD, 1),
+                    new VarInsnNode(Opcodes.ILOAD, 2),
+                    new VarInsnNode(Opcodes.ILOAD, 3),
+                    new MethodInsnNode(Opcodes.INVOKESTATIC, MOWZIE_HOOKS, "findGenHeight", desc, false),
+                    new org.objectweb.asm.tree.InsnNode(Opcodes.IRETURN))));
+        }
+    }
 }
