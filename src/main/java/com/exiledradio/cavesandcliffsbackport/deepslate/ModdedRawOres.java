@@ -239,6 +239,9 @@ public final class ModdedRawOres {
                 continue;
             }
             Metal m = new Metal(n, ownMetal(n));
+            if (!m.own && !com.exiledradio.cavesandcliffsbackport.common.BlockIds.room(r, "raw " + n)) {
+                continue;
+            }
             METALS.put(n, m);
             if (!m.own) {
                 // As vanilla's raw iron block: 5 hard, 6 resistant, a pickaxe; the level is set from its ores.

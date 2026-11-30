@@ -515,6 +515,10 @@ public final class ModdedOres {
                     }
                     continue;
                 }
+                if (!com.exiledradio.cavesandcliffsbackport.common.BlockIds.room(r, "the deepslate form of " + what)) {
+                    LEFT_OUT.put(what, "no block ids left (install JustEnoughIDs or RoughlyEnoughIDs)");
+                    continue;
+                }
                 Form f = new Form(name, meta, st, hardness);
                 if (inc) {
                     // Confirmed without an ore dictionary name; a Nether or End one, or a shovel's, still drops out.

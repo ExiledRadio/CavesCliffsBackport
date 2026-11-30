@@ -1,3 +1,7 @@
+# 1.2.1
+
+*   **Fixed a startup crash in big packs** ("Invalid id 4096 - maximum id range exceeded"): deepslate forms of other mods' ores and raw ore blocks are no longer added once the 4096 block ids are nearly used up. The log says which were left out; JustEnoughIDs or RoughlyEnoughIDs raise the limit.
+
 # 1.2.0
 
 *   **Raw ores for other mods' ores**, as 1.17 gave iron, gold and copper: other mods' metal ores drop raw tin, raw lead, raw uranium and so on, with Fortune, and have raw ore blocks; Silk Touch still gives the ore. A raw ore smelts into one ingot. Thermal Expansion, Mekanism, Immersive Engineering, NuclearCraft, Tech Reborn and Ender IO machines take raw ores at two thirds of the ore's output, as current Mekanism (3 raw ores make 4 dust; `rawOreMachineYield`), and raw ores are listed under their ore's ore names so other machines take them too (`rawOreOreNames`; off with Mekanism installed). This also gives raw iron, gold and copper machine recipes, which they lacked. Settings: `moddedRawOres`, `moddedRawOreDrops`, `moddedRawOresExtra`.
