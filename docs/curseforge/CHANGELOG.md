@@ -1,6 +1,7 @@
 # 1.2.1
 
 *   **Fixed a startup crash in big packs** ("Invalid id 4096 - maximum id range exceeded"): deepslate forms of other mods' ores and raw ore blocks are no longer added once the 4096 block ids are nearly used up. The log says which were left out; JustEnoughIDs or RoughlyEnoughIDs raise the limit.
+*   Fixed: with Apotheosis, the spawners in Caves & Cliffs worlds' dungeons failed to save and lost their mob ("TileEntityMobSpawner is missing a mapping"), and could crash the game when sent to a player.
 
 # 1.2.0
 

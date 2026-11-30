@@ -764,11 +764,16 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
                 out.water(pos.toLong());
             }
             if ((lastFlags & StateMap.CHEST) != 0) {
-                TileEntityChest chest = new TileEntityChest();
+                // The block's own tile, not a new vanilla one: mods such as Apotheosis register their own class under
+                // a vanilla id, and a vanilla tile they replaced can't be saved ("missing a mapping").
+                net.minecraft.tileentity.TileEntity tile = blockTile(map.state(code));
+                TileEntityChest chest = tile instanceof TileEntityChest ? (TileEntityChest) tile : new TileEntityChest();
                 chest.setLootTable(LootTableList.CHESTS_SIMPLE_DUNGEON, this.rand.nextLong());
                 out.tile(pos, chest);
             } else if ((lastFlags & StateMap.SPAWNER) != 0) {
-                TileEntityMobSpawner spawner = new TileEntityMobSpawner();
+                net.minecraft.tileentity.TileEntity tile = blockTile(map.state(code));
+                TileEntityMobSpawner spawner = tile instanceof TileEntityMobSpawner ? (TileEntityMobSpawner) tile
+                        : new TileEntityMobSpawner();
                 spawner.getSpawnerBaseLogic().setEntityId(DungeonHooks.getRandomDungeonMob(this.rand));
                 out.tile(pos, spawner);
             } else if ((lastFlags & StateMap.NEST) != 0) {
@@ -787,6 +792,16 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
                     out.tile(pos, heart);
                 }
             }
+        }
+    }
+
+    /** The tile entity the block itself makes for this state (another mod's class when it replaced vanilla's), or null. */
+    @javax.annotation.Nullable
+    private net.minecraft.tileentity.TileEntity blockTile(net.minecraft.block.state.IBlockState state) {
+        try {
+            return state.getBlock().hasTileEntity(state) ? state.getBlock().createTileEntity(this.world, state) : null;
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 
