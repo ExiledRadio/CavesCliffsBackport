@@ -1,6 +1,7 @@
 # 1.2.1
 
 *   **Fixed a startup crash in big packs** ("Invalid id 4096 - maximum id range exceeded"): deepslate forms of other mods' ores and raw ore blocks are no longer added once the 4096 block ids are nearly used up. The log says which were left out; JustEnoughIDs or RoughlyEnoughIDs raise the limit.
+*   **Mowzie's Mobs bosses in Caves & Cliffs worlds**: the Frostmaw and Barakoa villages (with Barako) were mostly missing or buried in rock. Mowzie's search for the ground stopped at 1.18's trees and snow, and started inside mountains taller than y 100. They now generate on the surface, within Mowzie's own height settings.
 
 # 1.2.0
 

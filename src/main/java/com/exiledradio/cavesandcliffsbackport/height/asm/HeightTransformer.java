@@ -42,6 +42,7 @@ public final class HeightTransformer implements IClassTransformer {
                 new ModCompatPatches.StructureGuardPatch(),
                 new ModCompatPatches.OtgMaterialPatch(),
                 new ModCompatPatches.GalacticraftGeneratePatch(),
+                new ModCompatPatches.MowzieGenHeightPatch(),
                 new AiPatches.WalkNodeProcessorPatch(),
                 new AiPatches.FlyingNodeProcessorPatch(),
                 new AiPatches.PathNavigateGroundPatch(),
