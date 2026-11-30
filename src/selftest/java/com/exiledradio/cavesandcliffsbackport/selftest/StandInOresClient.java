@@ -40,6 +40,10 @@ public final class StandInOresClient {
         ModelLoader.setCustomStateMapper(StandInOres.nameOnlyOre, asIron);
         ModelLoader.setCustomStateMapper(StandInOres.includedOre, asIron);
         ModelLoader.setCustomStateMapper(StandInOres.includedEndOre, asIron);
+        ModelLoader.setCustomStateMapper(StandInOres.tinOre, asIron);
+        // The tin ingot draws as iron's: the raw tin icon takes its colors from it.
+        ModelLoader.setCustomModelResourceLocation(StandInOres.tinIngot, 0, new ModelResourceLocation("minecraft:iron_ingot", "inventory"));
+        ModelLoader.setCustomModelResourceLocation(StandInOres.tinDust, 0, new ModelResourceLocation("minecraft:sugar", "inventory"));
         ModelLoader.setCustomStateMapper(StandInOres.gemOre, new StateMapperBase() {
             @Override
             protected ModelResourceLocation getModelResourceLocation(IBlockState state) {

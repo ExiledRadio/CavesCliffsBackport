@@ -59,6 +59,9 @@ public final class ClientSetup {
         }
         if (com.exiledradio.cavesandcliffsbackport.deepslate.ModdedOres.enabled()) {
             com.exiledradio.cavesandcliffsbackport.deepslate.client.ModdedOreClient.init();
+            if (com.exiledradio.cavesandcliffsbackport.ModConfig.deepslate.moddedRawOres) {
+                com.exiledradio.cavesandcliffsbackport.deepslate.client.RawOreClient.init();
+            }
         }
         com.exiledradio.cavesandcliffsbackport.deepslate.client.ShaderBlockIds.init();
         com.exiledradio.cavesandcliffsbackport.music.client.MusicClient.init();

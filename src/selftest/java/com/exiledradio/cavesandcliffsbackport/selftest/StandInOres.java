@@ -42,6 +42,7 @@ import java.util.Random;
  *   <li>{@code deepslate_tin_ore} (already a deepslate ore) and {@code pearl_ore} (an End ore by its translation key):
  *       left out with no form;</li>
  *   <li>{@code crystalore}: an ore by its name (Scaling Health's), in no ore dictionary: a candidate, not confirmed;</li>
+ *   <li>{@code tin_ore}: a metal ore for raw ores (oreTin, level 2, smelts into ingotTin);</li>
  *   <li>by {@code deepslate.moddedOresInclude}: {@code super_tin} (no ore word, no ore dictionary name, as Super
  *       Ores' are) is confirmed; {@code shiny_rock} (an End ore by its translation key) is left out, as is a name
  *       that is no block.</li>
@@ -56,6 +57,9 @@ public final class StandInOres {
 
     public static Block copperOre, gemOre, netherOre, excludedOre, sandOre, clathrateOre, deepslateOre, enderKeyOre;
     public static Block nameOnlyOre, includedOre, includedEndOre;
+    /** A metal ore for raw ores: oreTin, smelts into {@link #tinIngot} (ingotTin), with {@link #tinDust} (dustTin). */
+    public static Block tinOre;
+    public static Item tinIngot, tinDust;
     public static final List<Item> ITEMS = new ArrayList<Item>();
 
     private StandInOres() {
@@ -166,13 +170,15 @@ public final class StandInOres {
         includedOre = name(plain(3.0F, 1), "super_tin");
         includedEndOre = name(plain(3.0F, 1), "shiny_rock");
         includedEndOre.setTranslationKey(NS + ".enderShinyRock");
+        tinOre = name(plain(3.0F, 2), "tin_ore");
+        event.getRegistry().register(tinOre);
         event.getRegistry().registerAll(copperOre, gemOre, netherOre, excludedOre, sandOre, clathrateOre, deepslateOre, enderKeyOre,
                 nameOnlyOre, includedOre, includedEndOre);
     }
 
     @SubscribeEvent
     public static void items(RegistryEvent.Register<Item> event) {
-        for (Block b : new Block[] {copperOre, netherOre, excludedOre, sandOre, clathrateOre, nameOnlyOre, includedOre, includedEndOre}) {
+        for (Block b : new Block[] {tinOre, copperOre, netherOre, excludedOre, sandOre, clathrateOre, nameOnlyOre, includedOre, includedEndOre}) {
             ITEMS.add(new ItemBlock(b).setRegistryName(b.getRegistryName()));
         }
         ItemBlock gem = new ItemBlock(gemOre) {
@@ -193,6 +199,13 @@ public final class StandInOres {
             event.getRegistry().register(i);
         }
         OreDictionary.registerOre("oreCopper", copperOre);
+        tinIngot = new Item().setRegistryName(new ResourceLocation(NS, "tin_ingot")).setTranslationKey(NS + ".tin_ingot");
+        tinDust = new Item().setRegistryName(new ResourceLocation(NS, "tin_dust")).setTranslationKey(NS + ".tin_dust");
+        event.getRegistry().register(tinIngot);
+        event.getRegistry().register(tinDust);
+        OreDictionary.registerOre("oreTin", tinOre);
+        OreDictionary.registerOre("ingotTin", tinIngot);
+        OreDictionary.registerOre("dustTin", tinDust);
         OreDictionary.registerOre("oreQuartzStandin", new ItemStack(gemOre, 1, 0));
         OreDictionary.registerOre("oreAquaStandin", new ItemStack(gemOre, 1, 1));
         OreDictionary.registerOre("blockStandinDisplay", new ItemStack(gemOre, 1, 2));
@@ -207,5 +220,6 @@ public final class StandInOres {
     public static void recipes(RegistryEvent.Register<IRecipe> event) {
         OreDictionary.registerOre("oreCopperLate", copperOre);
         FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(copperOre), new ItemStack(Items.IRON_NUGGET, 3), 0.5F);
+        FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(tinOre), new ItemStack(tinIngot), 0.6F);
     }
 }

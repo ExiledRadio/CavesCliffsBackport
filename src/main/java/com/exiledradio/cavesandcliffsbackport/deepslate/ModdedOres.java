@@ -627,6 +627,7 @@ public final class ModdedOres {
             if (f.item != null && f.registeredNames.add(name)) {
                 OreDictionary.registerOre(name, new ItemStack(f.item));
             }
+            ModdedRawOres.oreConfirmed(f, name);
         }
     }
 
@@ -684,6 +685,8 @@ public final class ModdedOres {
                 f.smelting = true;
             }
         }
+        ModdedRawOres.activate();
+        RawOreMachines.run();
     }
 
     /** From load-complete: the last ore dictionary names and smelting, then the list for the log and the report. */
@@ -699,6 +702,10 @@ public final class ModdedOres {
             }
         }
         CavesAndCliffsBackport.LOGGER.info("Modded ores with deepslate forms ({}): {}", ores.size(), ores);
+        if (ModdedRawOres.enabled()) {
+            RawOreMachines.loadComplete();
+            CavesAndCliffsBackport.LOGGER.info("Raw ores for other mods' ores: {}", ModdedRawOres.report());
+        }
         try {
             writeReport(new File(Loader.instance().getConfigDir(), CavesAndCliffsBackport.MOD_ID + "-modded-ores.txt"));
         } catch (Exception e) {
@@ -726,6 +733,16 @@ public final class ModdedOres {
                 if (!f.confirmed) {
                     out.println(f + "\t-> " + f.block.getRegistryName() + (f.netherOrEnd ? "\tNether or End ore"
                             : f.notStone ? "\tnot mined with a pickaxe (a sand or gravel ore)" : "\tnot in the ore dictionary"));
+                }
+            }
+            if (ModdedRawOres.enabled()) {
+                out.println();
+                out.println("# Raw ores (deepslate.moddedRawOres): metal -> raw item, what it smelts into, the mods whose ores drop it, its ore names.");
+                for (String line : ModdedRawOres.report()) {
+                    out.println(line);
+                }
+                for (String line : RawOreMachines.report()) {
+                    out.println(line);
                 }
             }
             out.println();

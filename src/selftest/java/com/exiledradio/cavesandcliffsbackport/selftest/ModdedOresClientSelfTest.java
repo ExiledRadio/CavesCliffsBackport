@@ -152,6 +152,30 @@ public final class ModdedOresClientSelfTest {
             ok(!f.confirmed() || particle != null && particle.getIconName().startsWith(CavesAndCliffsBackport.MOD_ID + ":block/deepslate_ores/"),
                     when + ": " + f + "'s particle is a redrawn texture: " + (particle == null ? null : particle.getIconName()));
         }
+        // Raw ores (ModdedRawOres): the stand-in tin's raw ore and block have textures and models; its icon is drawn
+        // from its ingot's colors (iron's, through StandInOresClient).
+        com.exiledradio.cavesandcliffsbackport.deepslate.ModdedRawOres.Metal tin = com.exiledradio.cavesandcliffsbackport.deepslate.ModdedRawOres.metal("Tin");
+        if (tin != null) {
+            TextureAtlasSprite rawSprite = atlas.getAtlasSprite(CavesAndCliffsBackport.MOD_ID + ":item/raw_ores/raw_tin");
+            TextureAtlasSprite blockSprite = atlas.getAtlasSprite(CavesAndCliffsBackport.MOD_ID + ":block/raw_ores/raw_tin_block");
+            ok(rawSprite != missing, when + ": raw tin's texture is in the atlas");
+            ok(blockSprite != missing, when + ": the raw tin block's texture is in the atlas");
+            eq("ingot", com.exiledradio.cavesandcliffsbackport.deepslate.client.RawOreClient.sources().get("Tin"), when + ": raw tin's colors come from its ingot");
+            net.minecraft.client.renderer.block.model.IBakedModel missingModel = mc.getBlockRendererDispatcher().getBlockModelShapes().getModelManager().getMissingModel();
+            ok(mc.getRenderItem().getItemModelWithOverrides(new net.minecraft.item.ItemStack(tin.raw()), null, null) != missingModel, when + ": raw tin has an item model");
+            ok(mc.getBlockRendererDispatcher().getModelForState(tin.block().getDefaultState()) != missingModel, when + ": the raw tin block has a model");
+            byte[] png = com.exiledradio.cavesandcliffsbackport.deepslate.client.RawOreClient.served(
+                    new net.minecraft.util.ResourceLocation(CavesAndCliffsBackport.MOD_ID, "textures/item/raw_ores/raw_tin.png"));
+            ok(png != null && png.length > 0, when + ": raw tin's texture was drawn");
+            if (png != null) {
+                try {
+                    java.nio.file.Files.write(new java.io.File(mc.gameDir, "cc_raw_tin_generated.png").toPath(), png);
+                } catch (java.io.IOException ignored) {
+                    // Only for a look.
+                }
+            }
+            eq("Raw Tin", new net.minecraft.item.ItemStack(tin.raw()).getDisplayName(), when + ": raw tin's name");
+        }
         for (String vanilla : new String[] {"minecraft:blocks/iron_ore", "minecraft:blocks/diamond_ore", "minecraft:blocks/emerald_ore", "minecraft:blocks/redstone_ore"}) {
             ok(ModdedOreClient.redrawn().containsKey(vanilla), when + ": " + vanilla + " was redrawn on deepslate");
         }

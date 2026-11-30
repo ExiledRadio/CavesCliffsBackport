@@ -104,6 +104,8 @@ public final class SelfTestRunner {
             new CubicSelfTest("cubicbench"),
             // Last, so the earlier streams' test areas stay where they were.
             new ModdedOresSelfTest(),
+            new RawOresSelfTest(),
+            new RawMachinesSelfTest(),
             new ParityGapsSelfTest(),
             new LegacyLoadSelfTest(),
     };

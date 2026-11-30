@@ -71,6 +71,8 @@ Copper ore drops raw copper. Copper blocks age from orange to green. Wax them wi
 
 Every other mod's stone ore gets a deepslate form, as 1.18 gave vanilla's ores: the same drops, experience, Fortune, ore dictionary names and smelting, 1.5 times as hard, with the mod's own texture drawn on deepslate. In Caves & Cliffs worlds, other mods' ores also generate lower, down into the deepslate, as 1.18 moved vanilla's. An ore its mod gives no ore dictionary name can be added by name with the `moddedOresInclude` setting.
 
+Other mods' metal ores drop raw ores, as 1.17's iron, gold and copper do: raw tin, raw lead, raw uranium and so on, with Fortune, and blocks of each. A raw ore smelts into one ingot. Machines that double ores (Thermal Expansion, Mekanism, Immersive Engineering, NuclearCraft, Tech Reborn, Ender IO) take raw ores at two thirds of the ore's output, as current Mekanism does (3 raw ores make 4 dust); the `rawOreMachineYield` setting makes it the same as the ore. Where the ore's own mod licenses its newer raw ore art for reuse, the raw ore uses it; the others are drawn from the metal's own colors.
+
 ![Thermal Foundation, Immersive Engineering and NuclearCraft ores beside their deepslate forms](https://media.forgecdn.net/attachments/2268/934/cc-modded-deepslate-ores-jpg.jpg)
 
 ## Blocks
@@ -142,5 +144,7 @@ Also by me: [Village & Pillage Backport](https://www.curseforge.com/minecraft/mc
 **How this mod differs from the original:** Minecraft's newer versions don't run on 1.12.2. This mod is a Forge mod for Minecraft 1.12.2 that reimplements those features on the older game, matching the newer versions as closely as it can. It is not a copy or port of another mod. Where 1.12.2 can't do something the same way, the description above says so.
 
 This is an unofficial fan project, made under Mojang's [Minecraft Usage Guidelines](https://www.minecraft.net/en-us/usage-guidelines). Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+
+**Raw ore textures for other mods' ores:** from [Mekanism](https://github.com/mekanism/Mekanism) (MIT, Aidan C. Brady), [Tech Reborn](https://github.com/TechReborn/TechReborn) (MIT, TechReborn), [Galacticraft](https://github.com/TeamGalacticraft/Galacticraft) (MIT, Team Galacticraft), [Ice and Fire](https://github.com/AlexModGuy/Ice_and_Fire) (LGPL-3.0) and [Forestry Community Edition](https://github.com/thedarkcolour/ForestryCE) (LGPL-3.0). Their licenses ship beside them in the jar.
 
 Source: [github.com/ExiledRadio/CavesCliffsBackport](https://github.com/ExiledRadio/CavesCliffsBackport)

@@ -4,7 +4,9 @@
 (`deepslate.rawOreDrops`) and gives other mods' stone ores deepslate forms (stream O1, `ModdedOres`). This document
 plans the same for other mods' metal ores: raw tin, raw lead, raw uranium and so on.
 
-Status: **audit and design done; waiting on the drop decision (section 3) before building.**
+Status: **built (1.2.0 beta).** The user chose Option A1 (2026-11-29): drops as 1.17, raw ores under `ore<Name>` too, with a
+blocklist (`deepslate.rawOreOreNames`) and a machine yield setting (`deepslate.rawOreMachineYield`, reduced by default).
+Sections 4 to 7 are what was built. Code: `deepslate/ModdedRawOres`, `RawOreNames`, `RawOreMachines`, `client/RawOreClient`.
 
 ## 1. Which ores
 
@@ -13,7 +15,14 @@ when all of these hold:
 
 - it is a confirmed ore of stream O1 (ore dictionary `ore<Name>`, or `deepslate.moddedOresInclude`), Overworld stone;
 - it drops itself (an ore that already drops a gem, dust or crystal keeps its drops);
-- there is an `ingot<Name>` in the ore dictionary for the same `<Name>`.
+- its metal is one of the built-in list (`ModdedRawOres.KNOWN`: tin, silver, lead, aluminum, nickel, platinum, iridium,
+  mithril, uranium, osmium, thorium, boron, lithium, magnesium, zinc, tungsten, titanium, cobalt, bismuth, antimony,
+  cadmium, manganese, chromium, yellorium, adamantine, cold iron) or `deepslate.moddedRawOresExtra`, and the ore smelts
+  into something (else `ingot<Name>`).
+
+The items and blocks are registered for every listed metal in every game, so registry names never depend on which
+mods are installed; a metal with no ore in the game has no creative tab (so JEI leaves it out), no drops and no
+recipes. Other spellings map to one metal: Aluminium and Bauxite are aluminum, Yellorite is yellorium.
 
 One raw item per metal, not per ore: Thermal's, Immersive Engineering's, NuclearCraft's and Mekanism's lead ores all
 drop the same raw lead. Iron, gold and copper ores of any mod drop C&C's own raw iron, raw gold and raw copper.
@@ -82,7 +91,7 @@ the deepslate forms (an in-memory pack below every resource pack, so a pack can 
 
 The raw storage block is generated the same way from vanilla's raw iron block.
 
-## 3. The drop question (decision needed)
+## 3. The drop question (decided: A1, with a blocklist and a yield setting)
 
 In 1.12.2 tech packs, ore blocks drop themselves and the machines are built around that: a pulverizer, crusher or
 enrichment chamber takes `ore<Name>` and gives two dusts (Mekanism up to five). If the ore drops a raw item that the
@@ -133,3 +142,109 @@ turns them off). The question is only the default.
 - A2 recipes are added on top for the three machines whose recipes are keyed by item at load rather than looked up by
   ore dictionary at use (to be checked per machine while building: Thermal's pulverizer caches stacks at init), so the
   alias isn't the only path for the big three.
+
+## 4. The blocklist: who reads `ore*` entries (`deepslate.rawOreOreNames`)
+
+Checked 2026-11-29 in the jars' bytecode (the 1.12.2 versions below), for what each mod does with a plain item listed
+under `oreTin`. The ore dictionary is one list for the whole game, so a mod ID in the setting turns the `ore<Name>`
+names off for every raw ore while that mod is installed; an `ore<Name>` entry turns off that name only; `*` turns all
+off. `raw<Name>` and `blockRaw<Name>` stay either way.
+
+| Mod (version) | What it does with `ore*` entries | Raw item under `oreTin` |
+| --- | --- | --- |
+| Mekanism 9.8.3 | ore recipes 2x to 5x; Digital Miner filters keep ItemBlocks only; **Oredictionificator** converts any stack to the chosen stack of the same `ore`/`ingot`/`dust`/`nugget` name | **misbehaves**: raw tin -> tin ore block, mined again with Fortune: a duplication loop. No API to exclude an item. **Default blocklist.** |
+| Thermal Foundation 2.6.7 | **Forge Lexicon** transmutes stacks sharing an `ore`/`ingot`/`dust`... name | same loop, but it has `LexiconManager.addBlacklistEntry`: raw ores are blacklisted there (`RawOreMachines.Thermal.lexicon`). Not on the list. |
+| Thermal Expansion 5.5.7 | keys every recipe by its first valid ore name | raw tin's key *is* oreTin: full yield. Fixed by a wrapper on the Pulverizer's map (section 5). |
+| Immersive Engineering 0.12-98 | crusher, arc furnace, hammer recipes; Excavator outputs the preferred stack of a name | beneficial; raw ores are moved last in each ore list so "the" ore of a name stays a block |
+| NuclearCraft 2.19a, Tech Reborn 2.27.3, Ender IO 5.3.72, CoFH Core 4.6.6 (Smashing) | ore recipes from ore names | beneficial |
+| JAOPCA 2.3.14 | finds materials from `ore`+`ingot` pairs | beneficial (no block calls) |
+| UniDict 3.0.10 | unifies recipe outputs by mod rank | harmless in a normal pack (this mod ranks last) |
+| Scannable 1.6.3, Ore Excavation 1.4.150, VeinMiner 0.38.2, JER 0.9.2, CoFH World 1.4.0, Galacticraft 4.0.7 | start from blocks in the world or block names | harmless |
+| Botania (Orechid), Astral Sorcery (Mineralis, perks), Custom Ore Generation, Ore Stages | **place blocks by ore name** (not checked in a jar: none on disk) | risk of placing air or crashing. **Default blocklist**, as a precaution. |
+| Tinkers' Construct, AE2, Thaumcraft 6, Actually Additions | melting/grinding by `ore` prefix (from memory) | beneficial; Actually Additions' Lens of the Miner believed to check ItemBlock (unverified) |
+
+Default: `mekanism, botania, astralsorcery, customoregen, orestages`. So in a pack with Mekanism, raw ores have
+`raw<Name>` only, and only the machines of section 5 take them; a machine outside that list does not. Ore lists are
+also reordered (raw ores last) at post-init and load-complete, for code that takes "the first" stack of a name
+(Mekanism's Combiner output is corrected the same way).
+
+## 5. Machines (`deepslate.rawOreMachineYield`)
+
+REDUCED (default) gives **two thirds** of what the machine gives for the ore block. That is exactly what current
+Mekanism (10.x, 1.18+) does at every tier, read from its generated recipe data (1.20.x branch, `processing/<metal>/*/from_raw_ore.json`):
+
+| Mekanism 10 | Ore | Raw ore | Ratio |
+| --- | --- | --- | --- |
+| Enriching (dust) | 1 -> 2 | 3 -> 4 | 2/3 |
+| Purifying (clumps) | 1 -> 3 | 1 -> 2 | 2/3 |
+| Injecting (shards) | 1 -> 4 | 3 -> 8 | 2/3 |
+| Dissolution (dirty slurry) | 1 -> 1000 mB | 3 -> 2000 mB | 2/3 |
+
+So one rule, two thirds in Mekanism's own batches, gives Mekanism's numbers exactly. With Fortune III's 2.2 raw ores per
+ore block (1.17's ore formula) that is about 2.9 dust per ore block in a 2x machine, against 2 from the ore block.
+FULL gives the ore's output.
+
+Each recipe is the machine's own ore recipe with the raw ore in, found by the metal's ore block, so byproducts and
+energy follow the machine's own numbers (byproduct chances times 2/3). Where the input takes a stack, the batch is the
+smallest of 1 to 3 raw ores that gives a whole number (Mekanism's 3 -> 4). Where it can't and the machine has chance
+outputs, the fraction is a chance with the same average (1 raw ore -> 1 dust and 33% another). Where it has neither, the
+batch recipe comes first and a 1-raw-ore recipe (rounded down) after it for the odd ones. Recipes are added in post-init
+and again at load-complete, by reflection (no compile-time dependency).
+
+Checked on a server with Thermal Expansion 5.5.7.1, Mekanism 9.8.3.390, Immersive Engineering 0.12-98, NuclearCraft
+2.19a, Tech Reborn 2.27.3.1084 and Ender IO 5.3.72 (selftest `rawmachines`, a jar built with `-Pselftest`): 18 metals,
+every lookup finds the raw ore's own recipe at two thirds of the ore's, with the ore names on and off, and FULL.
+
+| Machine | Ore | Raw ore (REDUCED) | How it wins over the ore recipe |
+| --- | --- | --- | --- |
+| Thermal Expansion Pulverizer | 1 -> 2 dust + 10% byproduct | 3 -> 4 dust + 20% byproduct | names off: its own key (raw is no Thermal prefix); names on: a wrapper on `PulverizerManager.recipeMap` answers for raw ores first, put back after each ID remap (world load) |
+| Mekanism Enrichment Chamber | 1 -> 2 dust | 3 -> 4 dust | exact-item map: the raw ore's own key |
+| Mekanism Purification Chamber | 1 -> 3 clumps | 1 -> 2 clumps | same |
+| Mekanism Chemical Injection Chamber | 1 -> 4 shards | 3 -> 8 shards | same |
+| Mekanism Chemical Dissolution Chamber | 1 -> 1000 mB slurry | 3 -> 2000 mB | same |
+| Immersive Engineering Crusher | 1 -> 2 dust + byproducts | 1 -> 1 dust + 33% dust + byproducts at 2/3 chance | first in `CrusherRecipe.recipeList` |
+| Immersive Engineering Arc Furnace | 1 -> 2 ingots + slag | 3 -> 4 ingots, 1 -> 1 ingot | first in `ArcFurnaceRecipe.recipeList` |
+| NuclearCraft Manufactory | 1 -> 2 dust | 3 -> 4 dust | appended, cache rebuilt: the last recipe for an item wins |
+| NuclearCraft Melter | 1 -> 360 mB | 1 -> 240 mB | same |
+| Tech Reborn Grinder | 1 -> 2 dust | 3 -> 4 dust, 1 -> 1 dust | first in its recipe queue |
+| Tech Reborn Industrial Grinder | 1 + fluid -> 2 dust + small dusts | 3 + 2x fluid -> 4 dust + byproducts at 2/3 (rounded down) | first in `RecipeHandler.recipeList`, matched by item only |
+| Ender IO SAG Mill | 1 -> 2 dust + byproducts | 1 -> 1 dust + 33% dust + byproducts at 2/3 chance | first in its recipe list |
+
+FULL copies the ore recipe unchanged for the raw ore where the ore names are off; with them on, the ore recipe already
+matches. Not covered (full yield through the ore names when they are on, nothing but the furnace when they are off):
+Thermal's Induction Smelter and the rest of its machines, Tinkers' Construct's smeltery, AE2's grindstone, Actually
+Additions' crusher, IC2's macerator and any other mod's machine. Thermal Expansion builds its recipes in its own
+post-init, so most of its raw ore recipes are added at load-complete, after JEI may have read them: they work in the
+machine, and may be missing from JEI's Pulverizer page.
+
+## 6. Art shipped
+
+Files in `assets/cavesandcliffsbackport/textures/item/raw_ores/<1.12 modid>/`, converted to 8-bit RGBA, each folder
+with its license; credited in `mcmod.info` (`mod_credits`) and the CurseForge description.
+
+| Folder (1.12.2 mod ID) | Textures | From (commit) | License file |
+| --- | --- | --- | --- |
+| `mekanism` | raw_osmium, raw_tin | mekanism/Mekanism 1.20.x @96c7362 | `LICENSE-mekanism.txt` (MIT) |
+| `techreborn` | raw_tin, raw_lead, raw_silver, raw_iridium | TechReborn/TechReborn 26.3 @ba52743 | `LICENSE-techreborn.txt` (MIT) |
+| `galacticraftcore` | raw_aluminum, raw_tin | TeamGalacticraft/Galacticraft main @6f2620e | `LICENSE-galacticraft.txt` (MIT) |
+| `iceandfire` | raw_silver | AlexModGuy/Ice_and_Fire 1.20 @0526aad | `LICENSE-iceandfire.txt` (LGPL-3.0) + `LICENSE-gpl-3.0.txt` |
+| `forestry` | raw_tin | thedarkcolour/ForestryCE 1.21.1 @85800f8 | `LICENSE-forestry.txt` (LGPL-3.0 and GPL-3.0) |
+
+A licensed texture is used only when that mod's ore is one that drops the raw ore in the game, in the order
+Mekanism, Tech Reborn, Forestry, Galacticraft, Ice and Fire. Everything else is generated (section 2), including
+NuclearCraft's metals: Neoteric's MIT raw textures may come from the original NuclearCraft artists (its CREDITS), which
+was not checked.
+
+## 7. Settings
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `deepslate.moddedRawOres` | true | the items, blocks, drops and recipes (restart) |
+| `deepslate.moddedRawOreDrops` | true | other mods' metal ores drop their raw ore (Fortune; Silk Touch keeps the ore) |
+| `deepslate.moddedRawOresExtra` | empty | more metals by ore dictionary name (restart) |
+| `deepslate.rawOreOreNames` | mekanism, botania, astralsorcery, customoregen, orestages | section 4 (restart) |
+| `deepslate.rawOreMachineYield` | REDUCED | section 5 (restart) |
+
+The modded-ores report (`config/cavesandcliffsbackport-modded-ores.txt`) lists each raw ore, the mods whose ores drop
+it, its ore names and every machine that got recipes.
+

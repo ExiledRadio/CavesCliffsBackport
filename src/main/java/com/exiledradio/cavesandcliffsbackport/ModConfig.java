@@ -150,7 +150,45 @@ public final class ModConfig {
                 "Nether and End ores stay out."})
         @Config.LangKey("config.cavesandcliffsbackport.deepslate.moddedOresInclude")
         public String[] moddedOresInclude = {};
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Other mods' metal ores get raw ores, as 1.17 gave iron, gold and copper: raw tin, raw lead and so on, with raw ore blocks.",
+                "A raw ore smelts into one ingot. Needs moddedOres. The list is in config/cavesandcliffsbackport-modded-ores.txt."})
+        @Config.LangKey("config.cavesandcliffsbackport.deepslate.moddedRawOres")
+        public boolean moddedRawOres = true;
+
+        @Config.Comment({"Other mods' metal ores drop their raw ore instead of themselves, with Fortune, as 1.17's do.",
+                "Silk Touch still gives the ore. Off, they drop themselves and the raw ores are only made from raw ore blocks."})
+        @Config.LangKey("config.cavesandcliffsbackport.deepslate.moddedRawOreDrops")
+        public boolean moddedRawOreDrops = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"More metals to give raw ores, by ore dictionary name (Tin, ColdIron): an ore listed as ore<Name> then drops raw_<name>.",
+                "Tin, silver, lead, aluminum, nickel, platinum, iridium, mithril, uranium, osmium, thorium, boron, lithium, magnesium, zinc,",
+                "tungsten, titanium, cobalt, bismuth, antimony, cadmium, manganese, chromium, yellorium, adamantine and cold iron are built in."})
+        @Config.LangKey("config.cavesandcliffsbackport.deepslate.moddedRawOresExtra")
+        public String[] moddedRawOresExtra = {};
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"Raw ores are also listed under their ore's ore dictionary names (oreTin), so every machine that processes ores takes them.",
+                "Mod IDs here turn that off while the mod is installed: by default Mekanism (its Oredictionificator would turn raw ores into ore blocks)",
+                "and mods that place blocks by ore name. Ore names (oreTin) turn it off for that ore only; * turns it off. Raw ores keep raw<Name> either way."})
+        @Config.LangKey("config.cavesandcliffsbackport.deepslate.rawOreOreNames")
+        public String[] rawOreOreNames = {"mekanism", "botania", "astralsorcery", "customoregen", "orestages"};
+
+        @Config.Comment({"What ore-processing machines make from a raw ore. REDUCED: two thirds of what the ore gives, as current Mekanism does",
+                "(3 raw ores make 4 dust; Fortune gives more raw ores to make up for it). FULL: the same as the ore.",
+                "Machines with no raw ore recipe of their own give the full amount. The machines are listed in config/cavesandcliffsbackport-modded-ores.txt."})
+        @Config.LangKey("config.cavesandcliffsbackport.deepslate.rawOreMachineYield")
+        @Config.RequiresMcRestart
+        public RawOreYield rawOreMachineYield = RawOreYield.REDUCED;
     }
+
+    /** {@link Deepslate#rawOreMachineYield}. */
+    public enum RawOreYield {
+        REDUCED, FULL
+    }
+
 
     public static final class Copper {
         @Config.RequiresMcRestart
