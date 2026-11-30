@@ -213,6 +213,12 @@ config.cavesandcliffsbackport.height.otherModsRegionWeight=다른 모드 지역 
 config.cavesandcliffsbackport.height.otherModsRegionWeight.tooltip=다른 모든 모드의 생물 군계(Defiled Lands, Traverse, Forge BiomeManager에 있는 모든 것)가 함께 쓰는 지역의 가중치. 각각 비슷한 1.18 생물 군계의 자리에 들어갑니다.
 config.cavesandcliffsbackport.height.moddedOreHeights=다른 모드의 광석 높이
 config.cavesandcliffsbackport.height.moddedOreHeights.tooltip=1.18 지형의 Caves & Cliffs 세계에서는 1.18이 바닐라 광석을 아래로 옮긴 것처럼 다른 모드의 오버월드 광석도 아래로 옮겨집니다. 다른 모드가 y 0에서 63 사이에 생성하는 광석은 그 두 배에서 64를 뺀 높이(y 10은 -44, y 40은 16)의 돌, 심층암, 응회암 속에 놓이며, 그 모드들의 y 64 아래 광맥은 두 배가 되어 암석 블록마다 모드 본래의 광석 비율이 유지됩니다. y 63 위의 광석, 네더와 엔드의 광석, 그리고 광석이 아닌 모든 것은 모드가 놓은 자리에 그대로 있습니다.
+config.cavesandcliffsbackport.height.moddedOreVeins=다른 모드의 광맥
+config.cavesandcliffsbackport.height.moddedOreVeins.tooltip=1.18 지형의 Caves & Cliffs 세계에서 다른 모드의 금속에 큰 광맥이 생깁니다. 1.18의 구리와 철 광맥처럼 만들어지며, 모드의 광석(심층암 속에서는 심층암 형태)이 긴 띠를 이루고 2%%의 원석 블록이 섞여 있으며 화강암이나 응회암으로 둘러싸입니다. 암석이 그냥 돌이나 심층암인 곳에만 생기므로 바닐라 광맥은 그대로 남습니다. 원석(deepslate.moddedRawOres)과 광석이 게임에 있는 금속만 광맥을 얻습니다.
+config.cavesandcliffsbackport.height.moddedOreVeinMetals=다른 모드의 광맥 금속
+config.cavesandcliffsbackport.height.moddedOreVeinMetals.tooltip=광맥을 얻는 금속을 광석 사전 이름과 각자의 구간으로 지정합니다: upper(y 0에서 50, 화강암 속, 구리처럼) 또는 lower(y -60에서 -8, 응회암 속, 철처럼). 같은 구간의 금속은 그 구간의 광맥을 나눠 가지며, 각자 자기 지역에 생깁니다. 여러 모드에 광석이 있으면 세 번째 부분으로 광석을 고릅니다(Tin=upper=thermalfoundation:ore:1). 없으면 처음 찾은 것을 씁니다.
+config.cavesandcliffsbackport.height.moddedOreVeinFrequency=다른 모드의 광맥 빈도
+config.cavesandcliffsbackport.height.moddedOreVeinFrequency.tooltip=다른 모드의 광맥이 차지하는 암석의 양으로, 바닐라 구리와 철 광맥이 차지하는 양에 대한 비율입니다: 1은 거의 같고, 2는 두 배, 0.5는 절반입니다.
 config.cavesandcliffsbackport.height.defaultWorldType.tooltip='새로운 세계 만들기'가 Caves & Cliffs 세계 유형으로 시작하고, server.properties에 level-type이 없는 새 서버도 이 유형으로 세계를 만듭니다. '기본'은 1.12의 지형으로 목록에 남습니다.
 config.cavesandcliffsbackport.height.otherWorldTypes=y -64부터 시작하는 다른 월드 유형
 config.cavesandcliffsbackport.height.otherWorldTypes.tooltip=새 월드도 y -64부터 319까지인 다른 모드의 월드 유형(level.dat에 적힌 이름)입니다. y 0부터 위는 그 월드 유형의 지형 그대로이고, 그 아래에는 각 청크에 1.18의 심층암, 동굴, 대수층, 광석, 무성한 동굴, 점적석 동굴, 깊은 어둠이 들어갑니다(1.18이 옛 월드에 한 것처럼). 이름을 빼면 그 유형의 새 월드는 y 0부터 255까지로 남습니다. 기존 월드는 /cavesandcliffs upgradeworld로만 바뀝니다.

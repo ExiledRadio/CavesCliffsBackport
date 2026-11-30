@@ -615,6 +615,29 @@ public final class ModConfig {
                 "puts them."})
         @Config.LangKey("config.cavesandcliffsbackport.height.moddedOreHeights")
         public boolean moddedOreHeights = true;
+
+        @Setting.NewChunks
+        @Config.Comment({"Large ore veins for other mods' metals in Caves & Cliffs worlds with 1.18 terrain, made as 1.18 makes the",
+                "copper and iron veins: long ribbons of the mod's ore (its deepslate form in deepslate) with 2% raw ore blocks, in",
+                "granite or tuff. They go where the rock is plain stone or deepslate, so vanilla's veins stay as they are.",
+                "Only metals with a raw ore (deepslate.moddedRawOres) and an ore in the game get veins."})
+        @Config.LangKey("config.cavesandcliffsbackport.height.moddedOreVeins")
+        public boolean moddedOreVeins = true;
+
+        @Setting.NewChunks
+        @Config.Comment({"The metals that get veins, by ore dictionary name, each with its band: upper (y 0 to 50 in granite, like",
+                "copper) or lower (y -60 to -8 in tuff, like iron). A band's metals share its veins, each in regions of its own.",
+                "A third part picks the ore when several mods have one (Tin=upper=thermalfoundation:ore:1); else the first found."})
+        @Config.LangKey("config.cavesandcliffsbackport.height.moddedOreVeinMetals")
+        public String[] moddedOreVeinMetals = {"Tin=upper", "Aluminum=upper", "Zinc=upper", "Nickel=upper", "Lead=lower",
+                "Silver=lower", "Osmium=lower", "Uranium=lower", "Thorium=lower", "Yellorium=lower"};
+
+        @Setting.NewChunks
+        @Config.Comment({"How much rock the modded veins take, as a share of what vanilla's copper and iron veins take: 1 is about",
+                "the same, 2 twice, 0.5 half."})
+        @Config.LangKey("config.cavesandcliffsbackport.height.moddedOreVeinFrequency")
+        @Config.RangeDouble(min = 0.0D, max = 4.0D)
+        public double moddedOreVeinFrequency = 1.0D;
     }
 
     public static final class Changes {

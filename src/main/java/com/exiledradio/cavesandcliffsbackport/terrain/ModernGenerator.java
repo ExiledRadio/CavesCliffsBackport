@@ -111,6 +111,12 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
     /** Other backports' newer placed features (Tricky Trials' spring plants), or null for none. */
     @Nullable
     private final ModernFeatures modern;
+    /**
+     * Other mods' metals' large ore veins ({@code height.moddedOreVeins}), placed over each finished chunk's plain
+     * stone and deepslate, or null for none.
+     */
+    @Nullable
+    private final com.exiledradio.cavesandcliffsbackport.ores.OreVeins oreVeins;
     /** Game Drops' dappled forest's vegetation, in a world with its edition (else null). */
     @Nullable
     private final DappledForest dappled;
@@ -150,6 +156,10 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
                     com.exiledradio.cavesandcliffsbackport.terrain.core.Rules.name(this.rules));
         }
         this.states.resolveAll();
+        this.oreVeins = world.provider.getDimension() == 0
+                ? com.exiledradio.cavesandcliffsbackport.ores.OreVeins.of(terrain.noise, this.states.state(BlockCodes.GRANITE),
+                        this.states.state(BlockCodes.TUFF))
+                : null;
         // Dynamic Trees grows its own trees where it cancels vanilla's; the 1.18 trees step aside there. Asked on the
         // server thread, which finishes chunks.
         com.exiledradio.cavesandcliffsbackport.terrain.core.Decorator.TreeGate trees = DynamicTreesGate.of(world, terrain.map);
@@ -227,6 +237,12 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
 
     public Pipeline pipeline() {
         return pipeline;
+    }
+
+    /** Other mods' metals' ore veins in this world, or null for none. */
+    @Nullable
+    public com.exiledradio.cavesandcliffsbackport.ores.OreVeins oreVeins() {
+        return oreVeins;
     }
 
     /** Other backports' newer placed features, or null for none. */
@@ -323,6 +339,9 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         long t = System.nanoTime();
         final Chunk chunk = new Chunk(this.world, x, z);
         writeSections(chunk, p);
+        if (this.oreVeins != null) {
+            this.oreVeins.apply(chunk, p.blocks, Integer.MAX_VALUE);
+        }
         final long[][] wet = {null};
         final int[] wetCount = {0};
         column(chunk, p, new Specials() {
@@ -671,6 +690,10 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
                 s.set(lx, y & 15, lz, now);
                 touched[y >> 4] = true;
             }
+        }
+        if (this.oreVeins != null) {
+            // Below y 0 only: from 0 up the chunk keeps its old blocks (or another mod's terrain).
+            this.oreVeins.apply(chunk, p.blocks, 0);
         }
         for (int i = 0; i < 16; i++) {
             if (touched[i] && sections[i] != Chunk.NULL_BLOCK_STORAGE) {

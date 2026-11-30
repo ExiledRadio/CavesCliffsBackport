@@ -435,6 +435,9 @@ public final class ModernTerrain {
             }
         }
         if (g != null) {
+            if (g.oreVeins() != null) {
+                g.oreVeins().logPlaced();
+            }
             g.shutdown();
         }
         synchronized (ModernTerrain.class) {

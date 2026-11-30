@@ -537,6 +537,23 @@ The oracle is `tools/terrain/oracle/*.java`, copies of the sources that live in 
 `Workspaces/MC1182Reference` (ForgeGradle 5, Mojang names, JDK 17): `gradlew oracle`, and `VanillaFillDump` /
 `VanillaFillBench` through `vanilla.args` (written by `make_args.py`). Run benchmarks pinned to E-cores.
 
+## Other mods' ore veins (2026-11-30)
+
+`ModdedVeins` (docs/MODDED_ORE_VEINS.md) runs on the finished chunk, after everything above, and writes only over plain
+stone and deepslate, so the fill, surface, carvers and features are unchanged: TerrainCheck ALL IDENTICAL on the four
+seeds after the change. Its cost, on top of the noise fill (`TerrainBench`, one E-core, Java 8, 12x12 chunks, median of
+5; `BENCH_OPTS=-Dveins=10` runs the pass with 10 metals; the fill's checksum is the same):
+
+| Seed, center chunk | Fill | Fill + modded veins | Vein blocks per chunk |
+| --- | --- | --- | --- |
+| 42 at 0,0 | 2.163 ms/chunk | 2.276 ms/chunk (+5.2%) | 164 |
+| 12345 at 31,-19 | 3.225 | 3.277 (+1.6%) | 28 |
+| 8675309 at -125,94 | 2.057 | 2.094 (+1.8%) | 19 |
+
+Against the whole chunk (fill, surface, carvers and decoration) it is well under that. In the game it runs on the server
+thread when the chunk is written, only in worlds with a listed metal; with no tech mods it never runs. The first version
+(the toggle at all 5x5 corners, the random before the ribbon test) cost +12%, +3.2% and +4.9%.
+
 ## Not done
 
 Terrain, in the order to build it, each checked against the oracle the same way:

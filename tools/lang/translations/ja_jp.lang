@@ -212,6 +212,12 @@ config.cavesandcliffsbackport.height.otherModsRegionWeight=他の Mod の地域�
 config.cavesandcliffsbackport.height.otherModsRegionWeight.tooltip=他のすべての Mod のバイオーム（Defiled Lands、Traverse、Forge の BiomeManager にあるもの）が共有する地域の重み。それぞれ似ている 1.18 バイオームの場所に入ります。
 config.cavesandcliffsbackport.height.moddedOreHeights=他の Mod の鉱石の高さ
 config.cavesandcliffsbackport.height.moddedOreHeights.tooltip=1.18 の地形の Caves & Cliffs ワールドでは、1.18 がバニラの鉱石を下へ移したように、他の Mod のオーバーワールドの鉱石も下へ移ります。他の Mod が y 0 から 63 に生成する鉱石は、その 2 倍から 64 を引いた高さ（y 10 は -44、y 40 は 16）の石、深層岩、凝灰岩の中に置かれ、それらの Mod の y 64 より下の鉱脈は 2 倍になるので、岩のブロックあたりの鉱石の割合は Mod 本来のままです。y 63 より上の鉱石、ネザーとジ・エンドの鉱石、鉱石でないものはすべて、Mod が置いた場所のままです。
+config.cavesandcliffsbackport.height.moddedOreVeins=他の Mod の鉱脈
+config.cavesandcliffsbackport.height.moddedOreVeins.tooltip=1.18 の地形の Caves & Cliffs ワールドで、他の Mod の金属に大きな鉱脈ができます。1.18 の銅と鉄の鉱脈と同じ作りで、Mod の鉱石（深層岩の中では深層岩の形）が長い帯になり、2%% の原石ブロックを含み、花崗岩か凝灰岩に囲まれます。岩がただの石か深層岩の場所にだけできるので、バニラの鉱脈はそのままです。原石（deepslate.moddedRawOres）と鉱石がゲーム内にある金属だけに鉱脈ができます。
+config.cavesandcliffsbackport.height.moddedOreVeinMetals=他の Mod の鉱脈の金属
+config.cavesandcliffsbackport.height.moddedOreVeinMetals.tooltip=鉱脈ができる金属を鉱石辞書名で、それぞれの帯とともに指定します: upper（y 0 から 50、花崗岩の中、銅と同じ）または lower（y -60 から -8、凝灰岩の中、鉄と同じ）。同じ帯の金属はその帯の鉱脈を分け合い、それぞれ自分の地域に現れます。複数の Mod に鉱石がある場合は、3 つ目の部分で使う鉱石を選べます（Tin=upper=thermalfoundation:ore:1）。指定がなければ最初に見つかったものです。
+config.cavesandcliffsbackport.height.moddedOreVeinFrequency=他の Mod の鉱脈の頻度
+config.cavesandcliffsbackport.height.moddedOreVeinFrequency.tooltip=他の Mod の鉱脈が占める岩の量で、バニラの銅と鉄の鉱脈が占める量に対する割合です: 1 はほぼ同じ、2 は 2 倍、0.5 は半分。
 config.cavesandcliffsbackport.height.defaultWorldType.tooltip=「ワールド新規作成」は Caves & Cliffs ワールドタイプで始まり、server.properties に level-type のない新しいサーバーもこれでワールドを作ります。「デフォルト」は 1.12 の地形として一覧に残ります。
 config.cavesandcliffsbackport.height.otherWorldTypes=y -64 からの他のワールドタイプ
 config.cavesandcliffsbackport.height.otherWorldTypes.tooltip=新しいワールドも y -64 から 319 になる、他の Mod のワールドタイプ (level.dat に書かれた名前)。y 0 から上はそのワールドタイプ自身の地形のままで、その下には各チャンクに 1.18 の深層岩、洞窟、帯水層、鉱石、繁茂した洞窟、鍾乳洞、ディープダークが入ります (1.18 が古いワールドにしたように)。名前を外すと、そのタイプの新しいワールドは y 0 から 255 のままです。既存のワールドは /cavesandcliffs upgradeworld でのみ変わります。

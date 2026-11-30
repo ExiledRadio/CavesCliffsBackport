@@ -99,6 +99,8 @@ public final class ModdedRawOres {
         /** The ores that drop it: originals and their deepslate forms. */
         final Set<Block> oreBlocks = Collections.newSetFromMap(new java.util.IdentityHashMap<Block, Boolean>());
         final Map<Block, Set<Integer>> oreMetas = new java.util.IdentityHashMap<Block, Set<Integer>>();
+        /** The stone ores (not deepslate forms) that drop it, first confirmed first. */
+        final Set<IBlockState> stoneOres = new java.util.LinkedHashSet<IBlockState>();
         /** Every ore dictionary name of its ores (oreTin, oreAluminium...). */
         final Set<String> oreNames = new TreeSet<String>();
         final Set<String> registered = new HashSet<String>();
@@ -138,6 +140,11 @@ public final class ModdedRawOres {
 
         public Set<String> oreNames() {
             return Collections.unmodifiableSet(this.oreNames);
+        }
+
+        /** The stone ores that drop it, first confirmed first (mod load order): a modded ore vein uses the first. */
+        public List<IBlockState> stoneOres() {
+            return new ArrayList<IBlockState>(this.stoneOres);
         }
 
         public Set<String> mods() {
@@ -306,6 +313,7 @@ public final class ModdedRawOres {
             return;
         }
         add(m, f.original.getBlock(), f.meta, f.originalName.getNamespace());
+        m.stoneOres.add(f.original);
         if (f.block != null) {
             add(m, f.block, 0, f.originalName.getNamespace());
         }
