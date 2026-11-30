@@ -471,7 +471,8 @@ public final class StateMap {
         String bestId = null;
         boolean bestHidden = true;
         for (Map.Entry<ResourceLocation, Block> e : ForgeRegistries.BLOCKS.getEntries()) {
-            if (e.getKey().getPath().equals(name)) {
+            // A removed mod's name the world still lists is a dummy air block (Forge keeps its id): never that.
+            if (e.getKey().getPath().equals(name) && !(e.getValue() instanceof net.minecraft.block.BlockAir)) {
                 String id = e.getKey().toString();
                 boolean hidden = com.exiledradio.backportcore.duplicate.DuplicateBlocks.isHidden(e.getValue());
                 if (bestId == null || bestHidden && !hidden || bestHidden == hidden && id.compareTo(bestId) < 0) {

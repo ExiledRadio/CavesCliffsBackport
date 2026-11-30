@@ -65,6 +65,13 @@ public final class HeightHooks {
      * sent in its join and respawn packets, which only a Caves & Cliffs overworld has.
      */
     public static void worldConstructed(World world) {
+        if (!world.isRemote && world.provider != null && world.provider.getDimension() == 0 && world.getWorldInfo() != null) {
+            // A Farmer's Future Delight world opened without it is converted first (its own 1.18 world becomes ours).
+            File ffdDir = worldDirectory(world.getSaveHandler());
+            if (ffdDir != null) {
+                com.exiledradio.cavesandcliffsbackport.upgrade.ffd.FfdConversion.worldConstructed(world, ffdDir, world.getWorldInfo());
+            }
+        }
         if (!HeightContent.allowed() || world.provider == null || world.provider.getDimension() != 0) {
             return;
         }

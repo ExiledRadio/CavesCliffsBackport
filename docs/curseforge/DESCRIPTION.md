@@ -91,6 +91,8 @@ Every feature can be turned off in Backport Core's settings screen, under Mod Op
 
 **Biomes O' Plenty, Defiled Lands, Traverse** and any mod with biomes in Forge's BiomeManager: in Caves & Cliffs worlds their biomes replace the closest 1.18 biome in some regions, as TerraBlender does in 1.18. They keep their own top blocks, trees, plants, ores and mobs. The `height` settings set how much of the world they take (at most half), the region size, and which mods take part. Without such a mod, the terrain is exactly 1.18's.
 
+**Farmer's Future Delight**: a world made with it can be opened with this mod and the other backports instead. It is converted once as it loads: its 1.18 world becomes a Caves & Cliffs world, everything from y -64 to 319 stays, and its blocks, items and mobs become the backports'. Back up the world first.
+
 **OptiFine**: 1.18 terrain works with OptiFine HD U G5, with shaders (shadow pass included) and with Render Regions on or off.
 
 **Quark**: its marble, limestone, jasper and slate, its underground biomes and its varied dungeons all generate in Caves & Cliffs worlds. 1.18's granite, diorite and andesite blobs step aside where Quark places its own. Quark's candles, speleothems and crystals live beside ours.

@@ -1,5 +1,7 @@
 # 1.2.1
 
+*   **Worlds from Farmer's Future Delight**: open a Farmer's Future Delight world with this mod (and the other backports) instead, and it is converted once as it loads. Its 1.18 world becomes a Caves & Cliffs world with everything kept from y -64 to 319, and its blocks, items, mobs, biomes, enchantments and potions become the backports'. Chests and barrels keep their items. Waterlogged blocks stay, dry. level.dat is backed up first. Blocks no installed backport has are removed, and the log lists them.
+*   Fixed: in a world that still lists a removed mod's blocks, new Caves & Cliffs chunks could place that mod's missing kelp and seagrass (invisible) instead of Update Aquatic Backport's.
 *   **Fixed a startup crash in big packs** ("Invalid id 4096 - maximum id range exceeded"): deepslate forms of other mods' ores and raw ore blocks are no longer added once the 4096 block ids are nearly used up. The log says which were left out; JustEnoughIDs or RoughlyEnoughIDs raise the limit.
 *   Fixed: with Apotheosis, the spawners in Caves & Cliffs worlds' dungeons failed to save and lost their mob ("TileEntityMobSpawner is missing a mapping"), and could crash the game when sent to a player.
 *   **Mowzie's Mobs bosses in Caves & Cliffs worlds**: the Frostmaw and Barakoa villages (with Barako) were mostly missing or buried in rock. Mowzie's search for the ground stopped at 1.18's trees and snow, and started inside mountains taller than y 100. They now generate on the surface, within Mowzie's own height settings.
