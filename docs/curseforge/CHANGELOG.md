@@ -1,5 +1,7 @@
 # 1.2.1
 
+*   **Worlds from Farmer's Future Delight**: open a Farmer's Future Delight world with this mod (and the other backports) instead, and it is converted once as it loads. Its 1.18 world becomes a Caves & Cliffs world with everything kept from y -64 to 319, and its blocks, items, mobs, biomes, enchantments and potions become the backports'. Chests and barrels keep their items. Waterlogged blocks stay, dry. level.dat is backed up first. Blocks no installed backport has are removed, and the log lists them.
+*   Fixed: in a world that still lists a removed mod's blocks, new Caves & Cliffs chunks could place that mod's missing kelp and seagrass (invisible) instead of Update Aquatic Backport's.
 *   **Fixed a startup crash in big packs** ("Invalid id 4096 - maximum id range exceeded"): deepslate forms of other mods' ores and raw ore blocks are no longer added once the 4096 block ids are nearly used up. The log says which were left out; JustEnoughIDs or RoughlyEnoughIDs raise the limit.
 
 # 1.2.0

@@ -309,6 +309,8 @@ the new terrain's ground is 0.3 blocks from the old on average (the unblended 1.
 since the upgrade: 12 built, all clear of the old chunks; 4 emptied; the village saved before the upgrade keeps its
 pieces.
 
+A world made with Farmer's Future Delight (its own y -64..319 world type) is converted when it is opened without it, and becomes an upgraded world whose chunks are all old and done: `docs/FFD_WORLDS.md`.
+
 ## 10. Other mods' world types (RTG, OTG)
 
 New worlds of a world type in `height.otherWorldTypes` (default `RTG`, `OTG`) run from y -64 to 319 under their own

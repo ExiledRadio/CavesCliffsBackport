@@ -242,6 +242,31 @@ public final class WorldUpgrade {
         }
     }
 
+    /**
+     * A world converted from Farmer's Future Delight ({@code upgrade.ffd.FfdConversion}), whose chunks are full height
+     * already: it becomes an upgraded world whose every chunk is old and done. New chunks blend toward the old ones and
+     * no new structure reaches into them, as after the command; none is given a part below 0. Before the overworld's
+     * height is read (the same constructor call), so the switch below finds it upgraded.
+     */
+    public static void convertedFullHeight(File dir) {
+        File file = new File(new File(dir, "data"), FILE);
+        WorldUpgrade up = new WorldUpgrade(file);
+        up.scan(new File(dir, "region"));
+        for (Map.Entry<Long, long[]> e : up.old.entrySet()) {
+            up.done.put(e.getKey(), e.getValue().clone());
+        }
+        up.doneCount = up.oldCount;
+        NBTTagCompound out = up.write();
+        out.setString("State", UPGRADED);
+        out.setLong("Upgraded", System.currentTimeMillis());
+        out.setString("From", "farmers_future_delight");
+        com.exiledradio.cavesandcliffsbackport.terrain.ModernTerrain.chooseModern(dir);
+        writeHeight(dir);
+        if (!writeAtomic(file, out)) {
+            CavesAndCliffsBackport.LOGGER.error("Farmer's Future Delight world: could not write {}.", file);
+        }
+    }
+
     /** Why a marked world cannot switch now (the command checked the same when it was asked), or null. */
     @Nullable
     private static String refusalAtLoad(File dir, WorldInfo info) {
