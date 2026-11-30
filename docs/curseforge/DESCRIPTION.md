@@ -73,6 +73,8 @@ Every other mod's stone ore gets a deepslate form, as 1.18 gave vanilla's ores: 
 
 Other mods' metal ores drop raw ores, as 1.17's iron, gold and copper do: raw tin, raw lead, raw uranium and so on, with Fortune, and blocks of each. A raw ore smelts into one ingot. Machines that double ores (Thermal Expansion, Mekanism, Immersive Engineering, NuclearCraft, Tech Reborn, Ender IO) take raw ores at two thirds of the ore's output, as current Mekanism does (3 raw ores make 4 dust); the `rawOreMachineYield` setting makes it the same as the ore. Where the ore's own mod licenses its newer raw ore art for reuse, the raw ore uses it; the others are drawn from the metal's own colors.
 
+In Caves & Cliffs worlds, other mods' metals also get 1.18's large ore veins, like the copper and iron veins: long ribbons of tin, nickel or aluminum ore in granite above y 0, and lead, silver, osmium or uranium in tuff below, with raw ore blocks in them. Settings: `moddedOreVeins`, `moddedOreVeinMetals`, `moddedOreVeinFrequency`.
+
 ![Thermal Foundation, Immersive Engineering and NuclearCraft ores beside their deepslate forms](https://media.forgecdn.net/attachments/2268/934/cc-modded-deepslate-ores-jpg.jpg)
 
 ## Blocks

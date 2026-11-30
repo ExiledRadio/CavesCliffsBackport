@@ -555,6 +555,12 @@ config.cavesandcliffsbackport.height.otherModsRegionWeight=其他模組區域權
 config.cavesandcliffsbackport.height.otherModsRegionWeight.tooltip=所有其他模組的生態域（Defiled Lands、Traverse，以及 Forge BiomeManager 中的任何生態域）共用的區域的權重，每個都位於與其相似的 1.18 生態域的位置。
 config.cavesandcliffsbackport.height.moddedOreHeights=其他模組的礦石高度
 config.cavesandcliffsbackport.height.moddedOreHeights.tooltip=在使用 1.18 地形的 Caves & Cliffs 世界中，其他模組的主世界礦石會像 1.18 移動原版礦石那樣下移：其他模組在 y 0 到 63 生成的礦石會放在該高度的兩倍減 64 處（y 10 到 -44，y 40 到 16），位於石頭、深板岩或凝灰岩中；這些模組在 y 64 以下的礦脈數量加倍，使每塊岩石中的礦石比例保持模組原本的比例。y 63 以上的礦石、地獄和終界的礦石以及所有不是礦石的東西，都留在模組放置的位置。
+config.cavesandcliffsbackport.height.moddedOreVeins=其他模組的礦脈
+config.cavesandcliffsbackport.height.moddedOreVeins.tooltip=在使用 1.18 地形的 Caves & Cliffs 世界中，為其他模組的金屬生成大型礦脈，做法與 1.18 生成銅礦脈和鐵礦脈相同：由模組礦石組成的長條帶（在深板岩中為其深板岩形態），含 2%% 的原礦方塊，位於花崗岩或凝灰岩中。礦脈只生成在岩石是普通石頭或深板岩的地方，因此原版礦脈保持不變。只有擁有原礦（deepslate.moddedRawOres）且遊戲中有礦石的金屬才會獲得礦脈。
+config.cavesandcliffsbackport.height.moddedOreVeinMetals=其他模組的礦脈金屬
+config.cavesandcliffsbackport.height.moddedOreVeinMetals.tooltip=獲得礦脈的金屬，依礦物辭典名稱填寫，各帶其所在層：upper（y 0 到 50，位於花崗岩中，同銅）或 lower（y -60 到 -8，位於凝灰岩中，同鐵）。同一層的金屬共享該層的礦脈，各自佔據自己的區域。多個模組都有該礦石時，可用第三部分指定礦石（Tin=upper=thermalfoundation:ore:1）；否則使用最先找到的。
+config.cavesandcliffsbackport.height.moddedOreVeinFrequency=其他模組的礦脈頻率
+config.cavesandcliffsbackport.height.moddedOreVeinFrequency.tooltip=其他模組的礦脈佔據的岩石量，以原版銅礦脈和鐵礦脈所佔的量為基準：1 大致相同，2 為兩倍，0.5 為一半。
 config.cavesandcliffsbackport.height.otherWorldTypes=從 y -64 起的其他世界類型
 config.cavesandcliffsbackport.height.otherWorldTypes.tooltip=新世界同樣從 y -64 到 319 的其他模組的世界類型（名稱與 level.dat 中一致）。y 0 以上保留其自身的地形；其下每個區塊獲得 1.18 的深板岩、洞穴、含水層、礦石、蒼鬱洞窟、鐘乳石洞窟和深淵，如同 1.18 對舊世界所做的那樣。刪去一個名稱，該類型的新世界就保持 y 0 到 255。現有世界只有透過 /cavesandcliffs upgradeworld 才會改變。
 config.cavesandcliffsbackport.changes.monsterSpawnLight=怪物生成亮度

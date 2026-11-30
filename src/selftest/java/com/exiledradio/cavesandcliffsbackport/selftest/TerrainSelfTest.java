@@ -96,6 +96,10 @@ public final class TerrainSelfTest implements SelfTest {
         map.resolveAll();
         check.ok(map.unresolved.isEmpty(), "every 1.18 state the core makes has a 1.12 block "
                 + (map.unresolved.isEmpty() ? "" : map.unresolved.toString()));
+        // Other mods' ore veins go over the finished chunk's stone and deepslate (the stand-in tin has some).
+        com.exiledradio.cavesandcliffsbackport.ores.OreVeins veins = generator.oreVeins();
+        java.util.Map<Integer, IBlockState> veinBlocks = veins == null ? java.util.Collections.<Integer, IBlockState>emptyMap()
+                : veins.blocks(CX, CZ, p.blocks, Integer.MAX_VALUE);
         int wrong = 0;
         int lichen = 0;
         String first = null;
@@ -104,7 +108,8 @@ public final class TerrainSelfTest implements SelfTest {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = -64; y < 320; y++) {
-                    IBlockState expected = map.state(p.get(x, y, z));
+                    IBlockState vein = veinBlocks.get((x * 16 + z) * Pipeline.HEIGHT + y - Pipeline.MIN_Y);
+                    IBlockState expected = vein != null ? vein : map.state(p.get(x, y, z));
                     IBlockState actual = chunk.getBlockState(x, y, z);
                     if (expected != actual) {
                         // Glow lichen spreads from a direction order every spread in the JVM shuffles (vanilla's too).
@@ -124,6 +129,8 @@ public final class TerrainSelfTest implements SelfTest {
             }
         }
         own.shutdown();
+        com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport.LOGGER.info("Terrain self-test: {} modded ore vein blocks in chunk {}, {} ({}).", veinBlocks.size(), CX, CZ,
+                com.exiledradio.cavesandcliffsbackport.ores.OreVeins.table());
         check.eq(0, wrong, "chunk " + CX + "," + CZ + " holds the core's blocks" + (first == null ? "" : " (first: " + first + ")"));
         check.ok(lichen < 16, "glow lichen differs in at most a few blocks (" + lichen + ")");
         check.eq(256, bedrock, "bedrock at y -64 in every column");
