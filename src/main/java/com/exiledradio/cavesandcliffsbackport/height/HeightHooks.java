@@ -79,8 +79,7 @@ public final class HeightHooks {
         if (info == null) {
             return;
         }
-        boolean ours = info.getTerrainType() == HeightContent.worldType()
-                || info.getTerrainType() instanceof ExtendedHeightWorldType;
+        boolean ours = info.getTerrainType() == HeightContent.worldType();
         if (world.isRemote) {
             // The server's overworld of another mod's type, extended: it said so when the connection started.
             if (ours || serverOverworldExtended) {
