@@ -89,6 +89,7 @@ if (selftest || clienttest) {
 // they run the mod from the classpath.
 def coremod = 'com.exiledradio.cavesandcliffsbackport.height.asm.HeightCorePlugin'
 jar {
+    baseName = release_jar_name
     manifest {
         attributes 'FMLCorePlugin': coremod,
                 'FMLCorePluginContainsFMLMod': 'true'
@@ -183,7 +184,7 @@ task deployToInstance(type: Copy) {
     doFirst {
         if (deployDir && file(deployDir).isDirectory()) {
             file(deployDir).listFiles()?.each { f ->
-                if (f.name ==~ /^${archivesBaseName}-.*\.jar$/) {
+                if (f.name ==~ /^(${archivesBaseName}|${release_jar_name})-.*\.jar$/) {
                     logger.lifecycle("Removing previous build: ${f.name}")
                     f.delete()
                 }
@@ -193,7 +194,7 @@ task deployToInstance(type: Copy) {
 
     from jar.archivePath
     into deployDir ?: "$buildDir/deploy"
-    rename { "${archivesBaseName}-${project.version}.jar" }
+    rename { "${release_jar_name}-${project.version}.jar" }
 }
 
 deployToInstance.dependsOn reobfJar
