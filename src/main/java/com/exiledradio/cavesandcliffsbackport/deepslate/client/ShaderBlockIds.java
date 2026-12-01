@@ -30,7 +30,9 @@ import java.util.Properties;
  * glowing ores, for one). A modern pack names our blocks by their vanilla names ({@code deepslate_iron_ore}), which
  * 1.12 has no blocks for, and no pack names a deepslate form. Besides the pack's file, OptiFine reads
  * {@code <modid>:shaders/block.properties} from every mod's resources each time it loads the ids (a shader pack or
- * option change, a resource reload). Ours is made at that moment and served by a pack below every resource pack: the
+ * option change, a resource reload). A pack that sets an id aside for modded ores (Complementary's 10024) also gets
+ * every other mod's ore it doesn't name, and those ores' deepslate forms, under that id, so they glow too.
+ * Ours is made at that moment and served by a pack below every resource pack: the
  * shader pack's own file (and other mods' files) read with OptiFine's own macro processor and block parser; every
  * entry naming a vanilla block 1.12 lacks is repeated for our block of that name, and every form whose original an
  * entry matches is listed under that entry's id - the first one, as OptiFine takes the first match. Without OptiFine,
@@ -111,9 +113,11 @@ public final class ShaderBlockIds {
             List<Properties> files = new ArrayList<Properties>();
             Class<?> shaders = Class.forName("net.optifine.shaders.Shaders");
             Object pack = shaders.getMethod("getShaderPack").invoke(null);
+            int moddedOres = -1;
             if (pack != null) {
                 Method res = Class.forName("net.optifine.shaders.IShaderPack").getMethod("getResourceAsStream", String.class);
                 addIfPresent(files, (InputStream) res.invoke(pack, PACK_FILE), PACK_FILE);
+                moddedOres = moddedOresId((InputStream) res.invoke(pack, PACK_FILE));
             }
             // Other mods' files come after the pack's, in mod order, as OptiFine reads them.
             for (ModContainer mod : Loader.instance().getActiveModList()) {
@@ -148,6 +152,7 @@ public final class ShaderBlockIds {
                 metas[i] = b.getMetaFromState(forms.get(i).original);
             }
             Map<Integer, StringBuilder> out = new LinkedHashMap<Integer, StringBuilder>();
+            List<Object[]> entries = new ArrayList<Object[]>();
             for (Properties p : files) {
                 for (Object k : p.keySet()) {
                     String key = String.valueOf(k);
@@ -167,6 +172,7 @@ public final class ShaderBlockIds {
                     if (blocks == null) {
                         continue;
                     }
+                    entries.add(blocks);
                     for (String token : String.valueOf(p.get(k)).trim().split("\\s+")) {
                         String ours = ours(token);
                         if (ours != null && NAMED.add(ours)) {
@@ -196,13 +202,39 @@ public final class ShaderBlockIds {
                     }
                 }
             }
+            // A pack with an id for modded ores (Complementary's 10024, left empty for players to fill) gets every
+            // ore the pack doesn't name: other mods' ores by their ore dictionary names, and the deepslate forms of
+            // those ores. Complementary finds the ore pixels itself and makes them glow.
+            int matchedForms = LAST.size(), moddedOreBlocks = 0;
+            if (moddedOres >= 0) {
+                StringBuilder line = out.get(moddedOres);
+                if (line == null) {
+                    out.put(moddedOres, line = new StringBuilder());
+                }
+                for (String token : unnamedOres(entries, matches, parse, parser)) {
+                    line.append(line.length() == 0 ? "" : " ").append(token);
+                    moddedOreBlocks++;
+                }
+                for (int i = 0; i < forms.size(); i++) {
+                    String name = forms.get(i).block().getRegistryName().toString();
+                    if (!LAST.containsKey(name)) {
+                        LAST.put(name, moddedOres);
+                        line.append(line.length() == 0 ? "" : " ").append(name);
+                    }
+                }
+                if (line.length() == 0) {
+                    out.remove(moddedOres);
+                }
+            }
             StringBuilder text = new StringBuilder("# Made by Caves & Cliffs Backport: its blocks get the ids of the vanilla blocks they are,"
-                    + " and each deepslate form of a modded ore its original's.\n");
+                    + " each deepslate form of a modded ore its original's, and other mods' ores the pack's modded ore id.\n");
             for (Map.Entry<Integer, StringBuilder> e : out.entrySet()) {
                 text.append("block.").append(e.getKey()).append('=').append(e.getValue()).append('\n');
             }
-            CavesAndCliffsBackport.LOGGER.info("Shader block ids: {} entries for our blocks by their vanilla names; {} of {} deepslate forms of modded ores.",
-                    NAMED.size(), LAST.size(), forms.size());
+            CavesAndCliffsBackport.LOGGER.info("Shader block ids: {} entries for our blocks by their vanilla names; {} of {} deepslate forms of modded ores"
+                    + " have their ore's id; modded ore id {}: {} other mods' ores, {} deepslate forms.",
+                    NAMED.size(), matchedForms, forms.size(), moddedOres < 0 ? "none in this pack" : moddedOres,
+                    moddedOreBlocks, LAST.size() - matchedForms);
             return text.toString();
         } catch (ClassNotFoundException e) {
             return "";
@@ -251,6 +283,85 @@ public final class ShaderBlockIds {
             out.append(':').append(parts[i]);
         }
         return out.toString();
+    }
+
+    private static final java.util.regex.Pattern MODDED_ORES = java.util.regex.Pattern.compile(
+            "^\\s*#\\s*block\\.(\\d+)\\s*:\\s*modded ores\\b", java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.MULTILINE);
+
+    /**
+     * @return the id a pack's block.properties sets aside for modded ores, by its comment (Complementary:
+     * {@code # block.10024: Modded Ores (...)}); -1 when it has none
+     */
+    static int moddedOresId(@Nullable InputStream in) throws java.io.IOException {
+        if (in == null) {
+            return -1;
+        }
+        try {
+            java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+            byte[] chunk = new byte[8192];
+            for (int n; (n = in.read(chunk)) > 0; ) {
+                buf.write(chunk, 0, n);
+            }
+            java.util.regex.Matcher m = MODDED_ORES.matcher(new String(buf.toByteArray(), StandardCharsets.ISO_8859_1));
+            return m.find() ? Integer.parseInt(m.group(1)) : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        } finally {
+            in.close();
+        }
+    }
+
+    /**
+     * @return other mods' ores (ore dictionary {@code ore*} names) that no entry of the pack or other mods' files
+     * matches, as OptiFine block names with their metadata; never vanilla's or ours
+     */
+    private static List<String> unnamedOres(List<Object[]> entries, Method matches, Method parse, Object parser) throws Exception {
+        java.util.Set<String> tokens = new java.util.LinkedHashSet<String>();
+        for (String ore : net.minecraftforge.oredict.OreDictionary.getOreNames()) {
+            if (!ore.startsWith("ore") || ore.length() < 4 || !Character.isUpperCase(ore.charAt(3))) {
+                continue;
+            }
+            for (net.minecraft.item.ItemStack stack : net.minecraftforge.oredict.OreDictionary.getOres(ore, false)) {
+                Block b = Block.getBlockFromItem(stack.getItem());
+                ResourceLocation name = b.getRegistryName();
+                if (b == net.minecraft.init.Blocks.AIR || name == null || "minecraft".equals(name.getNamespace())
+                        || CavesAndCliffsBackport.MOD_ID.equals(name.getNamespace())) {
+                    continue;
+                }
+                int meta;
+                String token;
+                if (stack.getMetadata() == net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE) {
+                    meta = 0;
+                    token = name.toString();
+                } else {
+                    try {
+                        meta = b.getMetaFromState(b.getStateFromMeta(stack.getMetadata()));
+                    } catch (RuntimeException e) {
+                        continue;
+                    }
+                    token = name + ":" + meta;
+                }
+                if (tokens.contains(token) || matchedBy(entries, matches, Block.getIdFromBlock(b), meta)) {
+                    continue;
+                }
+                Object[] parsed = (Object[]) parse.invoke(parser, token);
+                if (parsed != null && parsed.length > 0) {
+                    tokens.add(token);
+                }
+            }
+        }
+        return new ArrayList<String>(tokens);
+    }
+
+    private static boolean matchedBy(List<Object[]> entries, Method matches, int id, int meta) throws Exception {
+        for (Object[] blocks : entries) {
+            for (Object mb : blocks) {
+                if (mb != null && (Boolean) matches.invoke(mb, id, meta)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

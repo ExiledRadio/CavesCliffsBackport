@@ -1,9 +1,10 @@
 # 1.3.0
-
 *   The coremod's shared helpers now come from Backport Core 1.6.0 (`AsmUtil`) instead of a copy in this mod. No change in game.
 *   For mod authors: the cave biome weights and the composter hand-over now use Backport Core's shared code instead of copies of it. Nothing changes in game.
-
 Needs Backport Core 1.6.0 or newer.
+# 1.2.2
+*   **Other mods' ores glow with Complementary shaders**: Complementary sets a shader id aside for modded ores and finds their ore pixels itself, but lists no ores under it. Ores from other mods that the shader pack doesn't name (by their ore dictionary names) and their deepslate forms now get that id, so they glow like vanilla's when Glowing Ores is on.
+Needs Backport Core 1.5.0 or newer.
 
 # 1.2.1
 
