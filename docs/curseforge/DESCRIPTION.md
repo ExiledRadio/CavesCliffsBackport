@@ -12,6 +12,8 @@ All of 1.17 and 1.18 Caves & Cliffs, on Minecraft 1.12.2. It needs Backport Core
 
 > 💬 [Join the Discord](https://discord.gg/kxQvMDJBTN) for bug reports and questions.
 
+![A cutaway of 1.18 terrain: mountains above, lush and dripstone caves inside, lava aquifers below](https://media.forgecdn.net/attachments/2315/523/cc-hero-cutaway-jpg.jpg)
+
 ## 1.18 terrain
 
 New worlds are Caves & Cliffs worlds, as 1.18's terrain is vanilla's default: 1.18's overworld, mountains up to y 319, caves down to bedrock at y -64, and 1.18's biomes. Seeds give the same terrain, biomes and structure spots as 1.18.2, so Chunkbase works.
@@ -20,8 +22,8 @@ The new biomes are meadows, groves, snowy slopes, jagged, frozen and stony peaks
 
 |                                                                                                                   |                                                                                                                      |
 | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| <img src="https://media.forgecdn.net/attachments/2205/647/cc-jagged-peaks-jpg.jpg" alt="Jagged peaks with goats"> | <img src="https://media.forgecdn.net/attachments/2205/649/cc-meadow-jpg.jpg" alt="A meadow below the mountains">     |
-| <img src="https://media.forgecdn.net/attachments/2205/648/cc-lush-caves-jpg.jpg" alt="A lush cave with axolotls"> | <img src="https://media.forgecdn.net/attachments/2205/644/cc-dripstone-caves-lifted-jpg.jpg" alt="A dripstone cave"> |
+| <img src="https://media.forgecdn.net/attachments/2205/647/cc-jagged-peaks-jpg.jpg" alt="Jagged peaks with goats"> | <img src="https://media.forgecdn.net/attachments/2315/524/cc-meadow-jpg.jpg" alt="A meadow below the mountains">     |
+| <img src="https://media.forgecdn.net/attachments/2315/525/cc-lush-caves-jpg.jpg" alt="A lush cave"> | <img src="https://media.forgecdn.net/attachments/2315/526/cc-dripstone-caves-jpg.jpg" alt="A dripstone cave"> |
 
 Underground there are cheese, spaghetti and noodle caves, aquifers with their own water and lava levels, ore veins, and deepslate below y 0. The ground is shaped around villages and outposts as in 1.18.
 
@@ -29,7 +31,7 @@ Generation runs on worker threads, ahead of where you're going. It is faster tha
 
 Default is still under World Type, for 1.12's terrain, and a server keeps the type it names in server.properties. A config option turns the new default off. Existing worlds keep their 0-255 height. They still get the 1.17 blocks, ores, geodes and cave biomes in new chunks.
 
-![A huge cave above a lava aquifer](https://media.forgecdn.net/attachments/2205/642/cc-deep-caves-jpg.jpg)
+![A huge cave above a lava aquifer](https://media.forgecdn.net/attachments/2315/527/cc-deep-caves-jpg.jpg)
 
 ## Upgrading an old world
 
@@ -41,7 +43,7 @@ It works on Default, RTG and OTG worlds and can't be undone, so back up the worl
 
 |                                                                                        |                                                                                         |
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| <img src="https://media.forgecdn.net/attachments/2268/908/cc-upgrade-badlands-river-jpg.jpg" alt="New 1.18 badlands beside an old 1.12 river valley"> | <img src="https://media.forgecdn.net/attachments/2268/909/cc-upgrade-taiga-badlands-jpg.jpg" alt="Old 1.12 taiga hills beside new 1.18 badlands"> |
+| <img src="https://media.forgecdn.net/attachments/2315/528/cc-upgrade-before-jpg.jpg" alt="An old 1.12 world before the upgrade"> | <img src="https://media.forgecdn.net/attachments/2315/529/cc-upgrade-after-jpg.jpg" alt="The same world after the upgrade"> |
 
 ## Mobs
 
@@ -51,15 +53,15 @@ Glow squid glow in deep, dark water. Their glow ink sacs make glow item frames a
 
 Goats live on the mountains, jump up to five blocks and ram anything that stands still. One in fifty is a screaming goat.
 
-![Axolotls in a lush cave pool](https://media.forgecdn.net/attachments/2205/640/cc-axolotls-jpg.jpg)
+![Axolotls in a lush cave pool](https://media.forgecdn.net/attachments/2315/530/cc-axolotls-jpg.jpg)
 
-![Glow squid in a flooded cave](https://media.forgecdn.net/attachments/2205/646/cc-glow-squid-jpg.jpg)
+![Glow squid in a cave lake](https://media.forgecdn.net/attachments/2315/531/cc-glow-squid-jpg.jpg)
 
 ## Amethyst
 
 Amethyst geodes are deep underground. Budding amethyst grows clusters you can mine for shards. Shards make tinted glass and the spyglass.
 
-![Inside an amethyst geode](https://media.forgecdn.net/attachments/2205/639/cc-amethyst-geode-jpg.jpg)
+![Inside an amethyst geode](https://media.forgecdn.net/attachments/2315/532/cc-amethyst-geode-jpg.jpg)
 
 ## Copper
 
@@ -75,7 +77,7 @@ Other mods' metal ores drop raw ores, as 1.17's iron, gold and copper do: raw ti
 
 In Caves & Cliffs worlds, other mods' metals also get 1.18's large ore veins, like the copper and iron veins: long ribbons of tin, nickel or aluminum ore in granite above y 0, and lead, silver, osmium or uranium in tuff below, with raw ore blocks in them. Settings: `moddedOreVeins`, `moddedOreVeinMetals`, `moddedOreVeinFrequency`.
 
-![Thermal Foundation, Immersive Engineering and NuclearCraft ores beside their deepslate forms](https://media.forgecdn.net/attachments/2268/934/cc-modded-deepslate-ores-jpg.jpg)
+![A modded lead ore vein with tin, silver, nickel and osmium ores in a mine tunnel](https://media.forgecdn.net/attachments/2315/533/cc-modded-deepslate-ores-jpg.jpg)
 
 ## Blocks
 
