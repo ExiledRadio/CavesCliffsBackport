@@ -18,7 +18,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.storage.RegionFile;
 import net.minecraft.world.storage.WorldInfo;
+import net.minecraftforge.event.world.ChunkDataEvent;
 import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import javax.annotation.Nullable;
 import java.io.DataInputStream;
@@ -31,8 +34,10 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -58,19 +63,37 @@ import java.util.regex.Pattern;
  *       terrain; the rest become old chunks of an upgraded world, already full height, so new chunks blend toward
  *       them and no new structure reaches into them.</li>
  * </ul>
- * Each region file is written whole to a temporary file and moved over the old one; each converted chunk carries
- * {@value #MARK}, so a crash part way leaves files either side of the line and a restart finishes the rest.
+ * Each region and player file is copied to {@value #BACKUP_DIR} (once, before its first rewrite), then written whole
+ * to a temporary file and moved over the old one; each converted chunk carries {@value #MARK}, so a crash part way
+ * leaves files either side of the line and a restart finishes the rest. A file that cannot be converted (locked by
+ * another program, a full disk, a broken chunk) is listed in the state file as {@value #PARTIAL} and tried again at
+ * every start until it converts; until then its chunks are converted as the game reads them ({@link #readChunk}), so
+ * none loads with FFD's numbers in it.
  */
+@Mod.EventBusSubscriber(modid = CavesAndCliffsBackport.MOD_ID)
 public final class FfdConversion {
 
     public static final String BACKUP = "level.dat.before-ffd-conversion";
-    static final String STATE_FILE = CavesAndCliffsBackport.MOD_ID + "_ffd.dat";
-    static final String MARK = CavesAndCliffsBackport.MOD_ID + ":FromFFD";
+    /** Copies of the region and player files from before the conversion, at the same paths inside it. */
+    public static final String BACKUP_DIR = "ffd-backup";
+    public static final String STATE_FILE = CavesAndCliffsBackport.MOD_ID + "_ffd.dat";
+    public static final String CONVERTED = "converted";
+    /** State of a conversion some files of which failed: they are in {@code Failed}, retried at the next start. */
+    public static final String PARTIAL = "partial";
+    /**
+     * For tests: region (or player) files to fail on purpose, after their backup, as a comma-separated list of paths
+     * inside the world ({@code region/r.0.0.mca}) or file names.
+     */
+    public static final String FAIL_PROPERTY = CavesAndCliffsBackport.MOD_ID + ".ffd.fail";
+    public static final String MARK = CavesAndCliffsBackport.MOD_ID + ":FromFFD";
     static final String FFD_WORLD_TYPE = "ffd_cac";
     private static final Pattern REGION = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private static final Pattern DIM = Pattern.compile("^DIM-?[0-9]+$");
 
     private static volatile boolean sawFfdWorld;
+    /** The conversion of the open world while some of its region files are still not converted, or null. */
+    @Nullable
+    private static volatile FfdConversion lazy;
 
     private final World world;
     private final File dir;
@@ -100,6 +123,15 @@ public final class FfdConversion {
     private int itemsRenamed;
     private final Map<String, Integer> lostItems = new TreeMap<>();
     private int players;
+    /** Files (paths inside the world) that could not be converted, with why. */
+    final Map<String, String> failed = new TreeMap<>();
+    /** Of those, the ones with no backup. */
+    private final List<String> notBackedUp = new ArrayList<>();
+    private int retried;
+    /** Not-yet-converted regions, {@code dim:rx:rz}, whose chunks are converted as they load. */
+    private final Set<String> pending = new HashSet<>();
+    private final Set<String> pendingLogged = new HashSet<>();
+    private int lazyChunks;
 
     private FfdConversion(World world, File dir, boolean extended) {
         this.world = world;
@@ -120,16 +152,21 @@ public final class FfdConversion {
 
     /**
      * From {@code HeightHooks.worldConstructed}, the overworld on the server, before its height is read: converts
-     * an FFD world that has not been converted yet.
+     * an FFD world that has not been converted yet, or retries the files an earlier conversion could not convert.
      */
     public static void worldConstructed(World world, File dir, WorldInfo info) {
+        lazy = null;
         if (world.isRemote || world.provider == null || world.provider.getDimension() != 0
                 || Loader.isModLoaded(FfdTable.MOD_ID)) {
             return;
         }
         File state = new File(new File(dir, "data"), STATE_FILE);
+        NBTTagCompound prior = null;
         if (state.isFile()) {
-            return;
+            prior = read(state);
+            if (prior == null || !PARTIAL.equals(prior.getString("State"))) {
+                return;
+            }
         }
         File backup = new File(dir, BACKUP);
         NBTTagCompound old = read(backup.isFile() ? backup : new File(dir, "level.dat"));
@@ -153,18 +190,29 @@ public final class FfdConversion {
             return;
         }
         long t = System.currentTimeMillis();
-        CavesAndCliffsBackport.LOGGER.info("Converting a Farmer's Future Delight world ({}) to Caves & Cliffs Backport and the "
-                + "installed backports. level.dat was backed up as {}. This runs once and can take a while for a big world.",
-                extended ? "its 1.18 world, y -64 to 319" : "y 0 to 255", BACKUP);
         FfdConversion c = new FfdConversion(world, dir, extended);
         c.tables(old.getCompoundTag("FML").getCompoundTag("Registries"));
-        c.dimensions();
-        c.players(info);
-        if (extended) {
-            WorldUpgrade.convertedFullHeight(dir);
+        if (prior == null) {
+            CavesAndCliffsBackport.LOGGER.info("Converting a Farmer's Future Delight world ({}) to Caves & Cliffs Backport and "
+                    + "the installed backports. level.dat was backed up as {}, and each region and player file is backed up to "
+                    + "{}/ before it is rewritten. This runs once and can take a while for a big world.",
+                    extended ? "its 1.18 world, y -64 to 319" : "y 0 to 255", BACKUP, BACKUP_DIR);
+            c.dimensions();
+            c.players(info);
+            if (extended) {
+                WorldUpgrade.convertedFullHeight(dir);
+            }
+        } else {
+            NBTTagList list = prior.getTagList("Failed", 8);
+            CavesAndCliffsBackport.LOGGER.info("Farmer's Future Delight world: trying again the {} file(s) an earlier start "
+                    + "could not convert.", list.tagCount());
+            c.retry(list);
         }
-        c.writeState(state, System.currentTimeMillis() - t);
-        c.report(System.currentTimeMillis() - t);
+        c.writeState(state, prior, System.currentTimeMillis() - t);
+        c.report(prior != null, System.currentTimeMillis() - t);
+        if (!c.failed.isEmpty()) {
+            c.startLazy();
+        }
     }
 
     private static boolean hasFfdBlocks(NBTTagCompound level) {
@@ -303,11 +351,19 @@ public final class FfdConversion {
             if (f.length() < 8192) {
                 continue;
             }
-            try {
-                convertRegion(f, overworld);
-            } catch (IOException e) {
-                CavesAndCliffsBackport.LOGGER.error("Farmer's Future Delight world: could not convert {}; it is left as it was.", f, e);
-            }
+            convertRegionSafely(f, overworld);
+        }
+    }
+
+    /** Converts one region file; a failure leaves it as it was and lists it for the next start. */
+    private void convertRegionSafely(File f, boolean overworld) {
+        String rel = rel(f);
+        try {
+            backup(f);
+            convertRegion(f, overworld);
+        } catch (IOException | RuntimeException e) {
+            failed.put(rel, e.toString());
+            CavesAndCliffsBackport.LOGGER.warn("Farmer's Future Delight world: could not convert {}; it is left as it was.", f, e);
         }
     }
 
@@ -316,6 +372,14 @@ public final class FfdConversion {
         if (tmp.exists() && !tmp.delete()) {
             throw new IOException("cannot delete " + tmp);
         }
+        if (forcedFailure(rel(f))) {
+            throw new IOException("failure forced by -D" + FAIL_PROPERTY);
+        }
+        // RegionFile only prints an error when it cannot open its file, and then has no chunks: the header is counted
+        // here, so such a file fails instead of being replaced by an empty one.
+        int saved = savedChunks(f);
+        int seen = 0;
+        boolean moved = false;
         RegionFile in = new RegionFile(f);
         RegionFile out = new RegionFile(tmp);
         try {
@@ -324,14 +388,15 @@ public final class FfdConversion {
                     if (!in.isChunkSaved(x, z)) {
                         continue;
                     }
+                    seen++;
                     NBTTagCompound root;
                     try (DataInputStream s = in.getChunkDataInputStream(x, z)) {
                         if (s == null) {
-                            continue;
+                            throw new IOException("chunk " + x + ", " + z + " in it cannot be read");
                         }
                         root = CompressedStreamTools.read(s);
                     }
-                    if (!convertChunk(root, overworld)) {
+                    if (!convertChunk(root.getCompoundTag("Level"), overworld, true)) {
                         dropped++;
                         continue;
                     }
@@ -340,21 +405,203 @@ public final class FfdConversion {
                     }
                 }
             }
+            if (seen != saved) {
+                throw new IOException("read " + seen + " of its " + saved + " chunks");
+            }
+            in.close();
+            out.close();
+            Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            moved = true;
         } finally {
             in.close();
             out.close();
+            if (!moved) {
+                tmp.delete();
+            }
         }
-        Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
-    /** @return false for a chunk to drop (FFD made it but never populated it) */
-    private boolean convertChunk(NBTTagCompound root, boolean overworld) {
-        NBTTagCompound level = root.getCompoundTag("Level");
+    /** How many chunks a region file's header lists. */
+    private static int savedChunks(File f) throws IOException {
+        byte[] header = new byte[4096];
+        try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(f, "r")) {
+            r.readFully(header);
+        }
+        int n = 0;
+        for (int i = 0; i < 4096; i += 4) {
+            if ((header[i] | header[i + 1] | header[i + 2] | header[i + 3]) != 0) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /**
+     * Copies a file to {@value #BACKUP_DIR} at the same path, unless it is there already (a copy is made once, before
+     * the file is first rewritten: a later start must not replace it with a converted file).
+     */
+    private void backup(File f) throws IOException {
+        String rel = rel(f);
+        File to = new File(new File(dir, BACKUP_DIR), rel);
+        if (to.isFile()) {
+            return;
+        }
+        try {
+            to.getParentFile().mkdirs();
+            File tmp = new File(to.getParentFile(), to.getName() + ".ffdtmp");
+            Files.copy(f.toPath(), tmp.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            Files.move(tmp.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException | RuntimeException e) {
+            notBackedUp.add(rel);
+            throw new IOException("could not back it up to " + to + ": " + e, e);
+        }
+    }
+
+    /** A file's path inside the world, with forward slashes. */
+    private String rel(File f) {
+        return dir.toPath().relativize(f.toPath()).toString().replace(File.separatorChar, '/');
+    }
+
+    private static boolean forcedFailure(String rel) {
+        String p = System.getProperty(FAIL_PROPERTY);
+        if (p == null || p.isEmpty()) {
+            return false;
+        }
+        String name = rel.substring(rel.lastIndexOf('/') + 1);
+        for (String s : p.split(",")) {
+            s = s.trim().replace('\\', '/');
+            if (!s.isEmpty() && (s.equals(rel) || s.equals(name))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The files an earlier start could not convert (paths inside the world), once more. */
+    private void retry(NBTTagList list) {
+        for (int i = 0; i < list.tagCount(); i++) {
+            String rel = list.getStringTagAt(i);
+            File f = new File(dir, rel);
+            retried++;
+            if (!f.isFile()) {
+                CavesAndCliffsBackport.LOGGER.warn("Farmer's Future Delight world: {} is gone; nothing to convert.", f);
+                continue;
+            }
+            if (rel.startsWith("playerdata/")) {
+                player(f);
+                continue;
+            }
+            int slash = rel.indexOf('/');
+            if (slash < 0 || !REGION.matcher(f.getName()).matches()) {
+                continue;
+            }
+            String top = rel.substring(0, slash);
+            if (!"region".equals(top) && !DIM.matcher(top).matches()) {
+                continue;
+            }
+            convertRegionSafely(f, "region".equals(top));
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Regions that failed: their chunks are converted as the game reads them
+
+    /** After the state file listed failed files: their regions' chunks are converted as they load, this session. */
+    private void startLazy() {
+        for (String rel : failed.keySet()) {
+            String[] parts = rel.split("/");
+            if (parts.length != 2) {
+                continue;
+            }
+            Matcher m = REGION.matcher(parts[1]);
+            if (!m.matches()) {
+                continue;
+            }
+            int dim;
+            if ("region".equals(parts[0])) {
+                dim = 0;
+            } else if (DIM.matcher(parts[0]).matches()) {
+                dim = Integer.parseInt(parts[0].substring(3));
+            } else {
+                continue;
+            }
+            pending.add(dim + ":" + m.group(1) + ":" + m.group(2));
+        }
+        if (!pending.isEmpty()) {
+            lazy = this;
+        }
+    }
+
+    @Nullable
+    private String pendingKey(World world, @Nullable File worldDir, NBTTagCompound level) {
+        if (world.provider == null || worldDir == null || !dir.getAbsoluteFile().equals(worldDir.getAbsoluteFile())) {
+            return null;
+        }
+        String key = world.provider.getDimension() + ":" + (level.getInteger("xPos") >> 5) + ":" + (level.getInteger("zPos") >> 5);
+        return pending.contains(key) ? key : null;
+    }
+
+    /** Whether a chunk read or write must ask ({@link #readChunk}, {@link #chunkSaved}). */
+    public static boolean lazyActive() {
+        return lazy != null;
+    }
+
+    /**
+     * From the head of {@code AnvilChunkLoader.readChunkFromNBT} ({@code HeightHooks.readChunk}), any thread: a chunk
+     * of a region file the conversion could not rewrite is converted now, before the game reads a block of it, so no
+     * chunk ever loads with FFD's block numbers, out-of-range sections or names in it. It is not dropped when FFD never
+     * populated it (the game is reading it already): this mod's decorator populates it.
+     */
+    public static void readChunk(World world, @Nullable File worldDir, NBTTagCompound level) {
+        FfdConversion c = lazy;
+        if (c != null && !level.getBoolean(MARK)) {
+            c.lazyChunk(world, worldDir, level);
+        }
+    }
+
+    private synchronized void lazyChunk(World world, @Nullable File worldDir, NBTTagCompound level) {
+        String key = pendingKey(world, worldDir, level);
+        if (key == null) {
+            return;
+        }
+        try {
+            convertChunk(level, world.provider.getDimension() == 0, false);
+            lazyChunks++;
+            if (pendingLogged.add(key)) {
+                CavesAndCliffsBackport.LOGGER.warn("Farmer's Future Delight world: converting the chunks of region {} as they "
+                        + "load (its file could not be converted at start).", key);
+            }
+        } catch (RuntimeException e) {
+            CavesAndCliffsBackport.LOGGER.error("Farmer's Future Delight world: could not convert chunk {}, {} of region {} as "
+                    + "it loaded.", level.getInteger("xPos"), level.getInteger("zPos"), key, e);
+        }
+    }
+
+    /**
+     * A chunk of a not-yet-converted region the game saves: it is the backports' now (converted as it loaded, or
+     * made new), so it is marked and the retry at the next start leaves it as it is.
+     */
+    @SubscribeEvent
+    public static void chunkSaved(ChunkDataEvent.Save event) {
+        FfdConversion c = lazy;
+        if (c == null || event.getWorld() == null) {
+            return;
+        }
+        NBTTagCompound level = event.getData().getCompoundTag("Level");
+        synchronized (c) {
+            if (c.pendingKey(event.getWorld(), HeightHooks.saveDirectory(event.getWorld()), level) != null) {
+                level.setBoolean(MARK, true);
+            }
+        }
+    }
+
+    /** @return false for a chunk to drop (FFD made it but never populated it, and {@code mayDrop}) */
+    private boolean convertChunk(NBTTagCompound level, boolean overworld, boolean mayDrop) {
         if (level.getBoolean(MARK)) {
             return true;
         }
         boolean full = overworld && extended;
-        if (full && !level.getBoolean("TerrainPopulated")) {
+        if (full && mayDrop && !level.getBoolean("TerrainPopulated")) {
             return false;
         }
         chunks++;
@@ -682,64 +929,114 @@ public final class FfdConversion {
             return;
         }
         for (File f : files) {
-            NBTTagCompound tag = read(f);
-            if (tag == null) {
-                continue;
+            player(f);
+        }
+    }
+
+    private void player(File f) {
+        String rel = rel(f);
+        NBTTagCompound tag = read(f);
+        if (tag == null) {
+            failed.put(rel, "could not read it");
+            return;
+        }
+        walk(tag);
+        try {
+            backup(f);
+            if (forcedFailure(rel)) {
+                throw new IOException("failure forced by -D" + FAIL_PROPERTY);
             }
-            walk(tag);
-            if (write(f, tag)) {
-                players++;
-            }
+        } catch (IOException e) {
+            failed.put(rel, e.toString());
+            return;
+        }
+        if (write(f, tag)) {
+            players++;
+        } else {
+            failed.put(rel, "could not write it");
         }
     }
 
     // ---------------------------------------------------------------------------------------------
     // State and report
 
-    private void writeState(File file, long ms) {
-        NBTTagCompound tag = new NBTTagCompound();
-        tag.setString("State", "converted");
-        tag.setLong("Converted", System.currentTimeMillis());
+    /**
+     * The state file: {@value #CONVERTED} once every file is converted, otherwise {@value #PARTIAL} with the files left
+     * in {@code Failed} (tried again at the next start). A retry adds its counts to the earlier ones.
+     */
+    private void writeState(File file, @Nullable NBTTagCompound prior, long ms) {
+        NBTTagCompound tag = prior == null ? new NBTTagCompound() : prior.copy();
+        tag.setString("State", failed.isEmpty() ? CONVERTED : PARTIAL);
+        NBTTagList list = new NBTTagList();
+        for (String rel : failed.keySet()) {
+            list.appendTag(new net.minecraft.nbt.NBTTagString(rel));
+        }
+        tag.setTag("Failed", list);
+        if (failed.isEmpty()) {
+            tag.setLong("Converted", System.currentTimeMillis());
+        }
         tag.setBoolean("Extended", extended);
-        tag.setInteger("Chunks", chunks);
-        tag.setInteger("Dropped", dropped);
-        tag.setLong("Blocks", converted);
-        tag.setInteger("MovedSections", movedSections);
-        tag.setInteger("LostSections", lostSections);
-        NBTTagCompound lost = new NBTTagCompound();
+        tag.setInteger("Chunks", tag.getInteger("Chunks") + chunks);
+        tag.setInteger("Dropped", tag.getInteger("Dropped") + dropped);
+        tag.setLong("Blocks", tag.getLong("Blocks") + converted);
+        tag.setInteger("MovedSections", tag.getInteger("MovedSections") + movedSections);
+        tag.setInteger("LostSections", tag.getInteger("LostSections") + lostSections);
+        NBTTagCompound lost = tag.getCompoundTag("LostBlocks");
         for (Map.Entry<String, Long> e : lostBlocks.entrySet()) {
-            lost.setLong(e.getKey(), e.getValue());
+            lost.setLong(e.getKey(), lost.getLong(e.getKey()) + e.getValue());
         }
         tag.setTag("LostBlocks", lost);
-        NBTTagCompound items = new NBTTagCompound();
+        NBTTagCompound items = tag.getCompoundTag("LostItems");
         for (Map.Entry<String, Integer> e : lostItems.entrySet()) {
-            items.setInteger(e.getKey(), e.getValue());
+            items.setInteger(e.getKey(), items.getInteger(e.getKey()) + e.getValue());
         }
         tag.setTag("LostItems", items);
-        tag.setLong("Millis", ms);
+        tag.setLong("Millis", tag.getLong("Millis") + ms);
         file.getParentFile().mkdirs();
-        write(file, tag);
+        if (!write(file, tag)) {
+            CavesAndCliffsBackport.LOGGER.error("Farmer's Future Delight world: could not write {}; the next start converts "
+                    + "again (converted chunks are skipped).", file);
+        }
     }
 
-    private void report(long ms) {
-        CavesAndCliffsBackport.LOGGER.info("Farmer's Future Delight world converted in {} s: {} chunks ({} never populated "
-                + "dropped, made again by this mod's terrain), {} blocks now the backports', {} sections below 0 and above "
-                + "255 kept{}; {} waterlogged blocks of other mods kept, dry; {} tile entities renamed, {} removed; {} mobs "
-                + "renamed, {} removed; {} item stacks renamed; {} player files.", ms / 1000, chunks, dropped, converted,
-                movedSections, lostSections > 0 ? " (" + lostSections + " outside the world's height dropped)" : "",
-                driedBlocks, tilesRenamed,
-                tilesRemoved, entitiesRenamed, entitiesRemoved, itemsRenamed, players);
+    private void report(boolean retry, long ms) {
+        if (retry) {
+            CavesAndCliffsBackport.LOGGER.info("Farmer's Future Delight world: {} of {} file(s) tried again converted in {} s: "
+                    + "{} chunks, {} blocks now the backports'.", retried - failed.size(), retried, ms / 1000, chunks, converted);
+        } else {
+            CavesAndCliffsBackport.LOGGER.info("Farmer's Future Delight world converted in {} s: {} chunks ({} never populated "
+                    + "dropped, made again by this mod's terrain), {} blocks now the backports', {} sections below 0 and above "
+                    + "255 kept{}; {} waterlogged blocks of other mods kept, dry; {} tile entities renamed, {} removed; {} mobs "
+                    + "renamed, {} removed; {} item stacks renamed; {} player files.", ms / 1000, chunks, dropped, converted,
+                    movedSections, lostSections > 0 ? " (" + lostSections + " outside the world's height dropped)" : "",
+                    driedBlocks, tilesRenamed,
+                    tilesRemoved, entitiesRenamed, entitiesRemoved, itemsRenamed, players);
+        }
         if (!lostBlocks.isEmpty()) {
             CavesAndCliffsBackport.LOGGER.warn("Farmer's Future Delight blocks no installed backport has, now air: {}", lostBlocks);
         }
         if (!lostItems.isEmpty()) {
             CavesAndCliffsBackport.LOGGER.warn("Farmer's Future Delight items no installed backport has, removed: {}", lostItems);
         }
+        File backups = new File(dir, BACKUP_DIR);
+        if (!failed.isEmpty()) {
+            List<String> names = new ArrayList<>();
+            for (Map.Entry<String, String> e : failed.entrySet()) {
+                names.add(e.getKey() + (notBackedUp.contains(e.getKey()) ? " (NOT backed up)" : "") + ": " + e.getValue());
+            }
+            CavesAndCliffsBackport.LOGGER.error("Farmer's Future Delight world: NOT fully converted. {} file(s) could not be "
+                    + "converted and were left as they were: [{}]. Their originals are in {} (except any marked NOT backed up). "
+                    + "Their chunks are converted as the game loads them, and the files are tried again every time the world "
+                    + "opens until they convert: fix the cause (a file open in another program, a full disk) and restart.",
+                    failed.size(), String.join("; ", names), backups);
+            return;
+        }
         List<String> notes = new ArrayList<>();
-        if (extended) {
+        if (extended && !retry) {
             notes.add("the world is a Caves & Cliffs world now (y -64 to 319)");
         }
         notes.add("level.dat from before is " + BACKUP);
+        notes.add("region and player files from before are in " + backups);
         CavesAndCliffsBackport.LOGGER.info("Farmer's Future Delight conversion done: {}.", String.join("; ", notes));
     }
 
