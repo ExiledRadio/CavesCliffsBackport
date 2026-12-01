@@ -6,9 +6,10 @@
 *   **Fixed a startup crash in big packs** ("Invalid id 4096 - maximum id range exceeded"): deepslate forms of other mods' ores and raw ore blocks are no longer added once the 4096 block ids are nearly used up. The log says which were left out; JustEnoughIDs or RoughlyEnoughIDs raise the limit.
 *   Fixed: with Apotheosis, the spawners in Caves & Cliffs worlds' dungeons failed to save and lost their mob ("TileEntityMobSpawner is missing a mapping"), and could crash the game when sent to a player.
 *   **Mowzie's Mobs bosses in Caves & Cliffs worlds**: the Frostmaw and Barakoa villages (with Barako) were mostly missing or buried in rock. Mowzie's search for the ground stopped at 1.18's trees and snow, and started inside mountains taller than y 100. They now generate on the surface, including on 1.18's higher ground: Mowzie's default ceiling of y 100 is lifted to the top of the world in Caves & Cliffs worlds (a ceiling you changed in Mowzie's config is kept). Every spot that passes Mowzie's own 80% chance now gets its boss. Seed 1234, 300 x 300 chunks: 11 Frostmaws and 15 Barakoa villages, against 12 and 4 in a 1.12 world; the counts differ because 1.18's biome layout puts different spots in snowy biomes and savannas.
-*   **Mowzie's Mobs bosses in Caves & Cliffs worlds**: the Frostmaw and Barakoa villages (with Barako) were mostly missing or buried in rock. Mowzie's search for the ground stopped at 1.18's trees and snow, and started inside mountains taller than y 100. They now generate on the surface, within Mowzie's own height settings.
 *   Farmer's Future Delight worlds: stripped logs, wood trapdoors, buttons and pressure plates, blue ice and sea pickles become Backport Core 1.5.1's when it has them.
 *   **Cave biome frequency**: `biomes.weights` sets how often lush caves and dripstone caves generate in Default and other 1.12 worlds: 1 is as before, 2 doubles them, 0.5 halves them, 0 turns them off. Caves & Cliffs worlds keep 1.18's. New chunks only.
+
+Needs Backport Core 1.5.0 or newer.
 
 # 1.2.0
 
