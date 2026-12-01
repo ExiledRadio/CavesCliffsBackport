@@ -1,6 +1,6 @@
 # 1.3.0
 
-*   **The 1.18 height in other dimensions and world types**: `height.dimensions` lists dimension ids (the Nether -1, the End 1, other mods' dimensions) whose new worlds run from y -64 to 319. Their own terrain stays from y 0 to 255; below and above is empty, room to build. A dimension generated before keeps y 0 to 255, and the log says why. `height.otherWorldTypes` takes any world type by name, vanilla's Large Biomes and Amplified too, not only RTG and OTG. The config says why the range itself stays y -64 to 319.
+*   **The 1.18 height in other dimensions and world types**: `height.dimensions` lists dimension ids (the Nether -1, the End 1, other mods' dimensions) whose new worlds run from y -64 to 319. Their own terrain stays from y 0 to 255; below and above is empty, room to build. Mobs try to spawn from the new bottom up, as in 1.18, so with nothing built below 0 they come a little less often. A dimension generated before keeps y 0 to 255, and the log says why. `height.otherWorldTypes` takes any world type by name, vanilla's Large Biomes and Amplified too, not only RTG and OTG. The config says why the range itself stays y -64 to 319.
 
 Needs Backport Core 1.5.0 or newer.
 

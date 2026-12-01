@@ -173,10 +173,15 @@ public final class HeightDimensionsSelfTest implements SelfTest {
         blocksAndLight(check, nether, "the Nether");
         Random r = new Random(1);
         int lowest = Integer.MAX_VALUE;
+        int highest = Integer.MIN_VALUE;
         for (int i = 0; i < 5000; i++) {
-            lowest = Math.min(lowest, Heights.spawnY(r, 128, nether));
+            int y = Heights.spawnY(r, 128, nether);
+            lowest = Math.min(lowest, y);
+            highest = Math.max(highest, y);
         }
-        check.ok(lowest >= 0, "mob spawn attempts in the Nether stay from y 0 up (lowest " + lowest + "), as vanilla");
+        check.ok(lowest == -64 && highest == 127, "mob spawn attempts in the Nether run from its bottom, as 1.18's "
+                + "(y " + lowest + " to " + highest + ")");
+        check.ok(Heights.spawnY(new Random(1), 128, check.world) >= 0, "the overworld (Default) keeps vanilla's draw from y 0");
 
         // The End: y -64..319, its void 64 below the bottom.
         WorldServer end = load(1);

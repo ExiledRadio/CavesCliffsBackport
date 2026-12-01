@@ -396,9 +396,11 @@ vanilla type listed.
   `isOutsideBuildHeight` or `isValid`: the same probe as the overworld's, run on each such world); or extended height
   is off for the session (`HeightContent.refusal()`). Entries that are not whole numbers, and 0, are logged once and left
   out.
-* **Differences from the overworld.** Mob spawn attempts keep vanilla's draw from y 0 (`Heights.spawnY`): the terrain is
-  all from y 0 up, and draws in the empty space below would thin out the dimension's mobs by about a third. The
-  deepslate layer, if a pack lists the dimension in `deepslate.dimensions`, still runs there (its terrain is a 1.12
+* **Mob spawning.** Spawn attempts draw their height from the world's bottom, as 1.18's do and as in an extended
+  overworld (`Heights.spawnY`). With nothing built below 0 the draws there find empty space, so a dimension's mobs come
+  less often: in the Nether, with its roof at 128, about a third of the attempts land below the floor. The user chose
+  this over vanilla's draw from y 0 on 2026-12-01, so that builds below 0 get mobs too.
+* **Differences from the overworld.** The deepslate layer, if a pack lists the dimension in `deepslate.dimensions`, still runs there (its terrain is a 1.12
   one). The Nether's actual height stays 128 (its roof and portals), its world height becomes 320; portal searches run
   from 127 down to -64 (section 1.2), 1.5 times the rows. The End's void starts at -128.
 * **The client.** It extends a dimension's client world as it makes it, from the set the server sent. The set goes out
@@ -410,7 +412,7 @@ vanilla type listed.
   `heightdims1` lists -1, 1, a dimension of the test's own (1801, an overworld-like generator, as mining dimension mods
   make) and 1802 (a region file made before it loads), plus Twilight Forest's 7 when its jar is in `eclipse/mods`; it
   checks each one's height, saved height, own terrain, empty extra sections, blocks at -64, -1, 256 and 319, block light
-  at -40, spawn heights, the void, the refusal of 1802, an unlisted 1803, and the client notice. `heightdims2` empties the
+  at -40, spawn heights from the bottom, the void, the refusal of 1802, an unlisted 1803, and the client notice. `heightdims2` empties the
   list: the dimensions stay extended and their blocks at -60 and 300 load from disk. The client test (`runClient
   -Pclienttest=height`) checks a listed Nether and End on the client (extended, frustum 24 high, blocks at -60 and 300
   arrive) when the dev config lists them, and that they are not extended when it does not.

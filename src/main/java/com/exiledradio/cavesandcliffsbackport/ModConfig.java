@@ -549,7 +549,8 @@ public final class ModConfig {
         @Setting.ListOf(Setting.Kind.ANY)
         @Config.Comment({"Dimension ids (-1 is the Nether, 1 the End, others are other mods') whose new worlds also run from",
                 "y -64 to 319. Their own generator keeps making their terrain from y 0 to 255; the space below 0 and above",
-                "255 starts empty, for building. The overworld (0) follows its world type instead. A dimension that was",
+                "255 starts empty, for building. Mobs try to spawn from the new bottom up, as in 1.18, so with nothing built",
+                "below 0 they come a little less often. The overworld (0) follows its world type instead. A dimension that was",
                 "already generated (it has region files) keeps y 0 to 255, and one made with the extended height keeps it",
                 "after its id is taken out of this list. A dimension where it cannot work is left at y 0 to 255, and the",
                 "log says why."})
