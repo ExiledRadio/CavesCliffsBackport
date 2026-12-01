@@ -208,7 +208,11 @@ Automated, headless, no hand play.
    open sky and block light at 319; save a chunk to NBT and read it back (both section lists, signed `Y`);
    write `SPacketChunkData` to a buffer and check the section mask and size; change 20 blocks below 0 in one
    tick and check single-block packets go out; an entity falls into the void below -128; a non-extended world
-   behaves as vanilla (the whole existing self-test suite passes unchanged).
+   behaves as vanilla (the whole existing self-test suite passes unchanged). Mob spawner blocks
+   (`SpawnerHeightChecks`): zombie, skeleton, spider and pig spawners at y -40, -10, 5 and 100 spawn alike for a
+   survival and a creative player, and not for a spectator. With Tricky Trials Backport in `eclipse/mods`
+   (`TrialSpawnerHeightChecks`), a trial spawner's wave and reward at y -40 as at y 100. No patch was needed:
+   every read on the spawner path goes through `World` methods that are already patched.
 3. **Removal**: copy an extended test world, strip our section list from its region files with a script, load
    it on a server without the mod: it loads, 0-255 intact, no chunk regenerated.
 4. **Client**: a client self-test that creates a single-player world through the integrated server, waits for
