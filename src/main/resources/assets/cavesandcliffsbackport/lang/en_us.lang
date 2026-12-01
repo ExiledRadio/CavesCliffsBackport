@@ -356,6 +356,8 @@ config.cavesandcliffsbackport.music=Music
 config.cavesandcliffsbackport.music.tooltip=1.18's music and the Otherside music disc.
 config.cavesandcliffsbackport.caves=Cave Regions
 config.cavesandcliffsbackport.caves.tooltip=Where lush and dripstone caves are: the regions the cave streams decorate.
+config.cavesandcliffsbackport.biomes=Biomes
+config.cavesandcliffsbackport.biomes.tooltip=How often this mod's cave biomes generate.
 config.cavesandcliffsbackport.height=World Height
 config.cavesandcliffsbackport.height.tooltip=1.18's world height, y -64 to 319, for new worlds of the Caves & Cliffs world type.
 config.cavesandcliffsbackport.changes=Other Changes
@@ -526,6 +528,8 @@ config.cavesandcliffsbackport.caves.lushRegions=Lush regions
 config.cavesandcliffsbackport.caves.lushRegions.tooltip=Lush caves: moss, azaleas, cave vines, clay pools and dripleaf in some cave regions of newly generated chunks.
 config.cavesandcliffsbackport.caves.dripstoneRegions=Dripstone regions
 config.cavesandcliffsbackport.caves.dripstoneRegions.tooltip=Dripstone caves: dripstone and pointed dripstone in some cave regions of newly generated chunks.
+config.cavesandcliffsbackport.biomes.weights=Weights
+config.cavesandcliffsbackport.biomes.weights.tooltip=How often each cave biome generates, as 'biome=number': 1 is the default, 2 doubles it, 0.5 halves it, 0 turns it off. Only chunks generated from now on change; chunks already generated keep their caves. Each is about 9%% of the underground at 1, at most about 44%%. Caves & Cliffs worlds (1.18 terrain) place them by 1.18's climate instead and do not use this.
 config.cavesandcliffsbackport.height.enabled=Enabled
 config.cavesandcliffsbackport.height.enabled.tooltip=The Caves & Cliffs world type: an overworld from y -64 to 319, as in 1.18. The Nether and the End, and every world created before, keep y 0 to 255 for good. Removing this mod from such a world keeps everything from y 0 to 255 and loses everything below and above: the bedrock is at y -64, so the bottom of the world is then open at y 0. Refuses to turn on, and says so in the log, when Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, an Alfheim other than 1.6, or a Phosphor other than 0.2.6, 0.2.7 or Hesperus 0.2.9.1 to 0.2.9.3 is installed: they change the same parts of the game.
 config.cavesandcliffsbackport.height.defaultWorldType=Default world type

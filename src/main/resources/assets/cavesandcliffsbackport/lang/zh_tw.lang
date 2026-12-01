@@ -357,6 +357,8 @@ config.cavesandcliffsbackport.music=音樂
 config.cavesandcliffsbackport.music.tooltip=1.18 的音樂與 otherside 唱片。
 config.cavesandcliffsbackport.caves=洞穴區域
 config.cavesandcliffsbackport.caves.tooltip=蒼鬱洞窟與鐘乳石洞窟所在的位置：洞穴溪流所裝飾的區域。
+config.cavesandcliffsbackport.biomes=生態域
+config.cavesandcliffsbackport.biomes.tooltip=本模組的洞穴生態域的生成頻率。
 config.cavesandcliffsbackport.height=世界高度
 config.cavesandcliffsbackport.height.tooltip=1.18 的世界高度（y -64 至 319），適用於「Caves & Cliffs」世界類型的新世界。
 config.cavesandcliffsbackport.changes=其他變更
@@ -527,6 +529,8 @@ config.cavesandcliffsbackport.caves.lushRegions=蒼鬱區域
 config.cavesandcliffsbackport.caves.lushRegions.tooltip=蒼鬱洞窟：在新生成區塊的部分洞穴區域中生成苔蘚、杜鵑叢、洞穴藤蔓、黏土水池與懸葉草。
 config.cavesandcliffsbackport.caves.dripstoneRegions=鐘乳石區域
 config.cavesandcliffsbackport.caves.dripstoneRegions.tooltip=鐘乳石洞窟：在新生成區塊的部分洞穴區域中生成鐘乳石方塊與鐘乳石。
+config.cavesandcliffsbackport.biomes.weights=權重
+config.cavesandcliffsbackport.biomes.weights.tooltip=每種洞穴生態域的生成頻率，格式為「生態域=數字」：1 為預設，2 加倍，0.5 減半，0 關閉。只影響此後新生成的區塊；已生成的區塊保留原有洞穴。為 1 時每種約佔地下的 9%%，最多約 44%%。Caves & Cliffs 世界（1.18 地形）依 1.18 的氣候放置它們，不使用此項。
 config.cavesandcliffsbackport.height.enabled=啟用
 config.cavesandcliffsbackport.height.enabled.tooltip=「Caves & Cliffs」世界類型：如同 1.18，主世界的範圍為 y -64 至 319。地獄與終界，以及之前建立的所有世界，將永久維持 y 0 至 255。從這樣的世界中移除本模組後，y 0 至 255 範圍內的一切都會保留，而其下方與上方的一切都會遺失：基岩位於 y -64，因此世界底部會在 y 0 處敞開。安裝了 Cubic Chunks、Caves Not Cliffs、Farmer's Future Delight、1.6 以外的 Alfheim，或 0.2.6、0.2.7 及 Hesperus 0.2.9.1 至 0.2.9.3 以外的 Phosphor 時，此選項會拒絕開啟並在日誌中說明原因：它們修改了遊戲的相同部分。
 config.cavesandcliffsbackport.height.defaultWorldType=預設世界類型
