@@ -93,6 +93,10 @@ public final class HeightSelfTest implements SelfTest {
         voidFall(check, world);
         entities(check, world);
         pathing(check, world, X + 64, Z + 64);
+        prepare(world, X - 276, Z + 300, 4);
+        SpawnerHeightChecks.run(check, world, X - 300, Z + 300);
+        prepare(world, X - 284, Z + 340, 3);
+        TrialSpawnerHeightChecks.run(check, world, X - 300, Z + 340);
         removalMarkers(check, world);
         portals(check, world);
         precipitation(check, world);
