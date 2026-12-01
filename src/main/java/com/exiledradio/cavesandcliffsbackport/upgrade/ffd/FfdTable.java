@@ -82,10 +82,19 @@ public final class FfdTable {
                         if (metas[meta] == null) {
                             metas[meta] = new ArrayList<>(1);
                         }
+                        String core = shared(p[3]);
+                        if (core != null) {
+                            metas[meta].add(new String[] {core, p[4]});
+                        }
                         metas[meta].add(new String[] {p[3], p[4]});
                         break;
                     case "I":
-                        items.computeIfAbsent(p[1], k -> new ArrayList<>(1)).add(new String[] {p[3], p[4]});
+                        List<String[]> list = items.computeIfAbsent(p[1], k -> new ArrayList<>(1));
+                        String coreItem = shared(p[3]);
+                        if (coreItem != null) {
+                            list.add(new String[] {coreItem, p[4]});
+                        }
+                        list.add(new String[] {p[3], p[4]});
                         break;
                     case "E":
                         entities.computeIfAbsent(p[1], k -> new ArrayList<>(1)).add(p[2]);
@@ -179,6 +188,25 @@ public final class FfdTable {
             }
         }
         return counts;
+    }
+
+    /**
+     * Backport Core 1.5.1's name for a Village &amp; Pillage or Update Aquatic block it took over (its shared blocks:
+     * stripped logs and wood, the five woods' trapdoors, buttons and pressure plates, blue ice, sea pickles), tried
+     * before the older name; null for any other name. Same states and metadata, so the meta carries over.
+     */
+    @Nullable
+    static String shared(String target) {
+        int colon = target.indexOf(':');
+        String ns = target.substring(0, colon);
+        String path = target.substring(colon + 1);
+        if (!"villagerbackport".equals(ns) && !"updateaquaticbackport".equals(ns)) {
+            return null;
+        }
+        boolean shared = path.matches("stripped_(oak|spruce|birch|jungle|acacia|dark_oak)_(log|wood)")
+                || path.matches("(spruce|birch|jungle|acacia|dark_oak)_(trapdoor|button|pressure_plate)")
+                || "blue_ice".equals(path) || "sea_pickle".equals(path);
+        return shared ? "backportcore:" + path : null;
     }
 
     @Nullable
