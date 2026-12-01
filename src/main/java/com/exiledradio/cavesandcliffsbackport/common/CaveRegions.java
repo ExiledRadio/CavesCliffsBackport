@@ -1,5 +1,8 @@
 package com.exiledradio.cavesandcliffsbackport.common;
 
+import com.exiledradio.backportcore.worldgen.BiomeWeights;
+import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
+
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -160,8 +163,8 @@ public final class CaveRegions {
         Cached c = cached;
         String[] now = ModConfig.biomes.weights;
         if (c.from != now) {
-            c = new Cached(now, threshold(BiomeWeights.get(now, "lush_caves")),
-                    threshold(BiomeWeights.get(now, "dripstone_caves")));
+            c = new Cached(now, threshold(BiomeWeights.parse(now, "lush_caves", CavesAndCliffsBackport.LOGGER)),
+                    threshold(BiomeWeights.parse(now, "dripstone_caves", CavesAndCliffsBackport.LOGGER)));
             cached = c;
         }
         return c;

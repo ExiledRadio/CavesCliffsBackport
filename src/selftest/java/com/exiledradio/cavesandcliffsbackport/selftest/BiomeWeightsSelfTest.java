@@ -2,7 +2,8 @@ package com.exiledradio.cavesandcliffsbackport.selftest;
 
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.ModConfig;
-import com.exiledradio.cavesandcliffsbackport.common.BiomeWeights;
+import com.exiledradio.backportcore.worldgen.BiomeWeights;
+import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.common.CaveRegions;
 import com.exiledradio.cavesandcliffsbackport.common.PacketCaveRegions;
 
@@ -45,10 +46,10 @@ final class BiomeWeightsSelfTest implements SelfTest {
 
     private void parser(Check c) {
         String[] lines = {"cavesandcliffsbackport:lush_caves=3", "dripstone_caves=nope", "other=5"};
-        c.eq(3.0D, BiomeWeights.get(lines, "lush_caves"), "a namespaced key is read");
-        c.eq(1.0D, BiomeWeights.get(lines, "dripstone_caves"), "an unreadable number is 1");
-        c.eq(1.0D, BiomeWeights.get(new String[0], "lush_caves"), "a missing line is 1");
-        c.eq(1.0D, BiomeWeights.get(new String[] {"lush_caves=-2"}, "lush_caves"), "a negative number is 1");
+        c.eq(3.0D, BiomeWeights.parse(lines, "lush_caves", CavesAndCliffsBackport.LOGGER), "a namespaced key is read");
+        c.eq(1.0D, BiomeWeights.parse(lines, "dripstone_caves", CavesAndCliffsBackport.LOGGER), "an unreadable number is 1");
+        c.eq(1.0D, BiomeWeights.parse(new String[0], "lush_caves", CavesAndCliffsBackport.LOGGER), "a missing line is 1");
+        c.eq(1.0D, BiomeWeights.parse(new String[] {"lush_caves=-2"}, "lush_caves", CavesAndCliffsBackport.LOGGER), "a negative number is 1");
     }
 
     /** The noise test as it was before weights, for comparison. */

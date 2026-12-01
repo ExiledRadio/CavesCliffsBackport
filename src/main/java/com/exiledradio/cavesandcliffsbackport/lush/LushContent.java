@@ -2,7 +2,6 @@ package com.exiledradio.cavesandcliffsbackport.lush;
 
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.ModConfig;
-import com.exiledradio.cavesandcliffsbackport.common.Compat;
 import com.exiledradio.cavesandcliffsbackport.common.Content;
 import com.exiledradio.cavesandcliffsbackport.common.ModSounds;
 import com.exiledradio.cavesandcliffsbackport.common.Owners;
@@ -156,16 +155,16 @@ public final class LushContent {
 
         // Current Java's composting chances.
         for (Block b : Arrays.asList(mossCarpet, smallDripleaf, hangingRoots, leaves)) {
-            Compat.compost(0.3F, Item.getItemFromBlock(b));
+            Content.COMPOST.add(0.3F, Item.getItemFromBlock(b));
         }
-        Compat.compost(0.3F, glowBerries);
+        Content.COMPOST.add(0.3F, glowBerries);
         for (Block b : Arrays.asList(floweringLeaves, glowLichen[0])) {
-            Compat.compost(0.5F, Item.getItemFromBlock(b));
+            Content.COMPOST.add(0.5F, Item.getItemFromBlock(b));
         }
         for (Block b : Arrays.asList(bigDripleaf, moss, sporeBlossom, azalea)) {
-            Compat.compost(0.65F, Item.getItemFromBlock(b));
+            Content.COMPOST.add(0.65F, Item.getItemFromBlock(b));
         }
-        Compat.compost(0.85F, Item.getItemFromBlock(floweringAzalea));
+        Content.COMPOST.add(0.85F, Item.getItemFromBlock(floweringAzalea));
     }
 
     @SubscribeEvent
