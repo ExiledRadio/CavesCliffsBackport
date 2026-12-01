@@ -15,7 +15,7 @@ public final class ClientHeight {
     }
 
     /**
-     * The current overworld runs from y -64 to 319: extended now; the chunk provider's stand-in for chunks it has not
+     * The current world (the overworld, or a dimension in the server's height.dimensions) runs from y -64 to 319: extended now; the chunk provider's stand-in for chunks it has not
      * got (made with the world, so with 16 sections of entity lists, which RenderGlobal.renderEntities indexes by the
      * world's slots) made again; and its render chunks laid out again.
      */
@@ -34,7 +34,12 @@ public final class ClientHeight {
         if (mc.renderGlobal != null) {
             mc.renderGlobal.loadRenderers();
         }
-        CavesAndCliffsBackport.LOGGER.info("Extended height: the server's overworld runs from y -64 to 319 ({}).",
-                world.getWorldInfo().getTerrainType().getName());
+        if (world.provider.getDimension() == 0) {
+            CavesAndCliffsBackport.LOGGER.info("Extended height: the server's overworld runs from y -64 to 319 ({}).",
+                    world.getWorldInfo().getTerrainType().getName());
+        } else {
+            CavesAndCliffsBackport.LOGGER.info("Extended height: the server's dimension {} runs from y -64 to 319.",
+                    world.provider.getDimension());
+        }
     }
 }

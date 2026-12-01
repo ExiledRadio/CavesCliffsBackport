@@ -102,7 +102,8 @@ public final class DeepslateLayer implements IWorldGenerator {
             return false;
         }
         // A hybrid world (RTG, OTG with y -64..319): its own terrain from y 0 up gets the layer, 1.18's below has its own.
-        return com.exiledradio.backportcore.terrain.WorldHeights.minY(world) >= 0
+        // So does an extended dimension (height.dimensions): its terrain is all from y 0 up.
+        return com.exiledradio.backportcore.terrain.WorldHeights.minY(world) >= 0 || dim != 0
                 || com.exiledradio.cavesandcliffsbackport.upgrade.WorldUpgrade.of(world) != null
                 && com.exiledradio.cavesandcliffsbackport.upgrade.WorldUpgrade.of(world).hybrid();
     }

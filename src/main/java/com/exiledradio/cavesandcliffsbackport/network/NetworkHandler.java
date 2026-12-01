@@ -45,5 +45,7 @@ public final class NetworkHandler {
                 com.exiledradio.cavesandcliffsbackport.terrain.PacketChunkBiomes.class, 65, net.minecraftforge.fml.relauncher.Side.CLIENT);
         channel.registerMessage(com.exiledradio.cavesandcliffsbackport.height.HeightPacket.Handler.class,
                 com.exiledradio.cavesandcliffsbackport.height.HeightPacket.class, 66, net.minecraftforge.fml.relauncher.Side.CLIENT);
+        channel.registerMessage(com.exiledradio.cavesandcliffsbackport.height.HeightDimensionsPacket.Handler.class,
+                com.exiledradio.cavesandcliffsbackport.height.HeightDimensionsPacket.class, 67, net.minecraftforge.fml.relauncher.Side.CLIENT);
     }
 }

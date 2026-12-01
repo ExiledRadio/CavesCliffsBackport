@@ -72,11 +72,25 @@ public final class HeightHooks {
                 com.exiledradio.cavesandcliffsbackport.upgrade.ffd.FfdConversion.worldConstructed(world, ffdDir, world.getWorldInfo());
             }
         }
-        if (!HeightContent.allowed() || world.provider == null || world.provider.getDimension() != 0) {
+        if (!HeightContent.allowed() || world.provider == null) {
             return;
         }
         WorldInfo info = world.getWorldInfo();
         if (info == null) {
+            return;
+        }
+        if (world.provider.getDimension() != 0) {
+            // Another dimension: only the ones in height.dimensions (or saved extended), under their own terrain.
+            if (world.isRemote) {
+                if (HeightDimensions.clientExtended(world.provider.getDimension())) {
+                    extend(world);
+                }
+                return;
+            }
+            File saveDir = worldDirectory(world.getSaveHandler());
+            if (saveDir != null) {
+                HeightDimensions.serverWorldConstructed(world, saveDir);
+            }
             return;
         }
         boolean ours = info.getTerrainType() == HeightContent.worldType();
@@ -144,7 +158,7 @@ public final class HeightHooks {
     public static volatile boolean serverOverworldExtended;
 
     /** Whether the world folder has region files (chunks saved): a world that existed before. */
-    private static boolean hasRegions(File dir) {
+    static boolean hasRegions(File dir) {
         String[] files = new File(dir, "region").list();
         if (files != null) {
             for (String f : files) {
@@ -163,7 +177,11 @@ public final class HeightHooks {
      * @return whether it was not extended before and is now
      */
     public static boolean extendClient(World world) {
-        if (!world.isRemote || world.provider.getDimension() != 0 || Heights.isExtended(world) || !HeightContent.allowed()) {
+        if (!world.isRemote || Heights.isExtended(world) || !HeightContent.allowed()) {
+            return false;
+        }
+        int dim = world.provider.getDimension();
+        if (dim == 0 ? !serverOverworldExtended : !HeightDimensions.clientExtended(dim)) {
             return false;
         }
         extend(world);
@@ -246,6 +264,11 @@ public final class HeightHooks {
         } catch (RuntimeException e) {
             return null;
         }
+    }
+
+    @Nullable
+    static NBTTagCompound readData(File file) {
+        return read(file);
     }
 
     @Nullable

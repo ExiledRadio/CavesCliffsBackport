@@ -192,6 +192,8 @@ public final class Heights {
     /**
      * {@code WorldEntitySpawner.getRandomChunkPosition}: the height a spawn attempt tries. Vanilla draws
      * {@code nextInt(bound)}, from y 0; an extended world draws from its bottom, as 1.18 does. One draw either way.
+     * In an extended dimension ({@code height.dimensions}, terrain from y 0 up) the draws below 0 find empty space
+     * unless something was built there, so its mobs come a little less often (the user's choice, 2026-12-01).
      */
     public static int spawnY(Random random, int bound, World world) {
         int min = minY(world);
