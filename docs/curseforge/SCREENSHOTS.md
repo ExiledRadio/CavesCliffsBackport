@@ -1,39 +1,94 @@
 # Caves & Cliffs Backport: screenshots
 
-Taken in the Prism instance **Backport Showcase** (OptiFine), world `Caves and Cliffs Showcase`
-(seed 650, Caves & Cliffs world type, y -64 to 319). Every scene is generated terrain with posed mobs: frozen (no AI), silent, invulnerable, and they stay
-put. Paste the teleport command; it puts you on the scene's redstone block with the exact facing. Time, weather and
-mob spawning are frozen in this world. Shaders on, F1 to hide the HUD. Save each as the name below; they get converted
-to JPEG under 2 MB afterwards. Full notes per scene: `Releases/screenshot-scenes/SCENES.md`, scenes 34-43.
+`DESCRIPTION.md` names each image by its URL. Once a new shot is on the project's Images tab, put its URL in the
+table and swap it into `DESCRIPTION.md` in place of the image it replaces.
 
-## Featured image
+Scenes are in the Prism instance **Backport Showcase**, world `Caves and Cliffs Showcase` (seed 650, Caves & Cliffs
+world type, y -64 to 319). The 2026-12 revamp (R2-R5 in `Releases/screenshot-scenes/REVAMP_PLAN.md`) replaced most of
+the shots. Its scenes were built on the `G:\VBPTest\showcase-ccdtb` rig, in `CavesAndCliffsShowcase`, a copy of that
+world, so the coordinates below are the instance's. The upgrade pair comes from two other worlds on the same rig (see
+below).
 
-The first picture on the project page. Upload it to the gallery and mark it as featured. It is not used in the
-description.
+The finals are in `Releases/screenshot-scenes/ccdtb-review/finals/`, named as below. They were shot with
+Complementary Reimagined r5.7.1 under OptiFine HD U G5, from a client with the instance's mods joined to the rig, so
+the instance itself was not used. Cave stills use gamma 1.0 (Bright). Shader settings are the defaults, except that the
+hero, the upgrade pair and the dripleaf, powder snow and Dynamic Trees GIFs were taken with atmospheric fog distance 300
+and fog multiplier 0.50. The default fog hides the lower half of the hero cutaway.
 
-| File | Teleport | Time | In frame |
+| File | Where it sits | Replaces | Scene | Brightness | Taken | URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| `cc-hero-cutaway.jpg` | featured, header | `cc-featured` | Hero cutaway | 153 | yes | |
+| `cc-jagged-peaks` | 1.18 terrain, grid top left | | 1 below, not retaken | | no | |
+| `cc-meadow.jpg` | 1.18 terrain, grid top right | `cc-meadow` | Meadow | 144 | yes | |
+| `cc-lush-caves.jpg` | 1.18 terrain, grid bottom left | `cc-lush-caves` | Lush cave | 65 | yes | |
+| `cc-dripstone-caves.jpg` | 1.18 terrain, grid bottom right | `cc-dripstone-caves-lifted` | Dripstone cave | 77 | yes | |
+| `cc-deep-caves.jpg` | 1.18 terrain, after the caves paragraph | `cc-deep-caves` | Deep caves | 72 | yes | |
+| `cc-upgrade-before.jpg` | upgrading worlds, left | `cc-upgrade-badlands-river` | Upgrade pair | 155 | yes | |
+| `cc-upgrade-after.jpg` | upgrading worlds, right | `cc-upgrade-taiga-badlands` | Upgrade pair | 150 | yes | |
+| `cc-axolotls.jpg` | Mobs | `cc-axolotls` | Axolotls | 66 | yes | |
+| `cc-gif-axolotl-play-dead.gif` | Mobs, after the axolotls | new | Axolotl GIF | | yes | |
+| `cc-glow-squid.jpg` | Mobs | `cc-glow-squid` | Glow squid | 99 | yes | |
+| `cc-amethyst-geode.jpg` | Amethyst | `cc-amethyst-geode` | Geode | 81 | yes | |
+| `cc-copper` | Copper | | 9 below, not retaken | | no | |
+| `cc-gif-big-dripleaf.gif` | Blocks | new | Dripleaf GIF | | yes | |
+| `cc-gif-powder-snow.gif` | Blocks | new | Powder snow GIF | | yes | |
+| `cc-gif-dripstone-cauldron.gif` | Blocks | new | Cauldron GIF | | yes | |
+| `cc-modded-deepslate-ores.jpg` | Modded ores | `cc-modded-deepslate-ores` | Ore vein | 70 | yes | |
+| `cc-settings` | The rest of 1.17 and 1.18 | | none | | no | |
+
+All URLs are prefixed with `https://media.forgecdn.net/attachments/`. Delete each replaced image from the Images tab
+once its replacement is live. GIFs are full frames with one palette and no transparency, 480-640 px wide, under 4 MB.
+
+`cc-jagged-peaks` and `cc-copper` were not part of this revamp and have no shader version yet. The old `cc-featured`
+and `cc-jagged-peaks` cameras stood where the hero cutaway now removes the mountain, so in the rig's world they are
+gone; the instance's world still has them.
+
+## Building the revamp scenes in the instance
+
+Each scene is a command list in `G:\VBPTest\showcase-ccdtb\scenes\<scene>.txt`, written by the script of the same
+name in `G:\VBPTest\showcase-ccdtb\tools\scenes\`. To build one in another copy of the world, copy the `.txt` into that
+server's scenes folder and run `/sch file <scene>` (ShowcaseHelper). Vanilla `/setblock` and `/fill` refuse y below 0,
+so the scripts use `/sch sb` and `/sch fl`. Never build over plain RCON.
+
+*   `r2_lushlight`, `r2_lushmoss`, `r2_glowfloor`, `r2_light`, `r2_geode`: hidden `cavesandcliffsbackport:light`
+    blocks and the cave touch-ups for the cave stills.
+*   `r2_axolotls`, `r2_glowsquid`, `r2_meadow`, `r2_meadowflowers`: the mobs and flowers.
+*   `r2_oreveins`: the mine gallery at `299..315, -34, 305..312` with the lead vein.
+*   `r3_hero`, `r3_seal`, `r3_cavelights`: the chambers, liquid seals and lights of the cutaway. The cut itself has
+    no scene file: it was `/sch fl` air over everything with z > -600 between x -930 and -350, down to y -63, with
+    lava at y -63..-56. Make the cut first and build it last of all the scenes, since it takes the old featured and
+    jagged peaks scenes with it.
+
+The world's `randomTickSpeed` is 0. A spectator camera does not make chunks random-tick, so the cauldron and Dynamic
+Trees GIFs need the chunks force-loaded (`/sch load`) while the tick speed is raised.
+
+## Stills
+
+| Scene | Teleport | Time | Notes |
 | --- | --- | --- | --- |
-| `cc-featured` | `/tp @p -636.5 254 -599.5 12 16` | `/time set 23800` | From the summit of a frozen peak at y 255, south down a packed-ice slope into a green valley ringed by jagged spires; goats on the snow below. Render distance as high as it goes |
+| Hero cutaway | `/tp @p -639.5 95 -370.5 180 0` | 4000 | Floating in the cut, 230 blocks from the face. Render distance 24, and wait two minutes for every chunk. |
+| Meadow | `/tp @p 60.5 112 30.5 95 -3` | 1000 | Donkeys, sheep, a rabbit and bees 4-7 blocks away in planted flowers. |
+| Lush cave | `/tp @p 579.5 -18 -900.5 167 10` | any | |
+| Dripstone cave | `/tp @p -977.5 17 -984.5 60 10` | any | |
+| Deep caves | `/tp @p -103.5 -46 269.5 11 10` | any | |
+| Axolotls | `/tp @p 572.5 -21 -938.5 -86 30` | any | All four colors and a baby in the clay pool. |
+| Glow squid | `/tp @p 605.5 15 500.5 7.6 22` | 6000 | Lake floor raised to 3 deep so the squid sit close. |
+| Geode | `/tp @p -283.5 -37 -43.5 -80 -5` | any | |
+| Ore vein | `/tp @p 311.5 -33 311.5 155 2` | any | A 1.18 lead vein (tuff, deepslate lead ore, raw lead blocks) across a mine tunnel, with tin, silver, nickel and osmium. Needs Thermal Foundation and Mekanism. |
 
-## Description images
+## Upgrade pair
 
-| # | File | Section | Teleport | Time | In frame |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `cc-jagged-peaks` | 1.18 terrain, grid top left | `/tp @p -645.5 225 -596.5 55 8` | `/time set 1500` | Jagged peaks and a snowy slope with spruce, framed by packed ice; a goat with one horn and a screaming goat |
-| 2 | `cc-meadow` | 1.18 terrain, grid top right | `/tp @p 60.5 112 30.5 95 -2` | `/time set 1000` | Meadow flowers rolling to a snowy peak; donkeys, sheep, a rabbit, bees |
-| 3 | `cc-lush-caves` | 1.18 terrain, grid bottom left | `/tp @p 579.5 -18 -900.5 167 4` | any | Lush cave at y -18: moss, cave vines with glow berries, spore blossoms, dripleaf over clay pools, an axolotl |
-| 4 | `cc-dripstone-caves` | 1.18 terrain, grid bottom right | `/tp @p -975.5 42 -958.5 151.7 25` | any | From a ledge 40 blocks up into a huge dripstone cave: rows of stalactites, columns, pools, mineshaft beams, a creeper by the water. Leave it dark; FOV 85 |
-| 5 | `cc-deep-caves` | 1.18 terrain, after the caves paragraph | `/tp @p -103.5 -46 269.5 11 15` | any | A cheese cave in the deepslate with floor-to-ceiling pillars over a lava aquifer at y -55 |
-| 6 | `cc-axolotls` | Mobs | `/tp @p 569.5 -21 -938.5 -86 14` | any | A clay pool in the lush cave with axolotls in all four colors and a baby |
-| 7 | `cc-glow-squid` | Mobs | `/tp @p 605.5 15 495.5 7.6 17` | any | A dark underground lake under mineshaft beams; four glow squid under the surface. No night vision |
-| 8 | `cc-amethyst-geode` | Amethyst | `/tp @p -283.5 -37 -43.5 -37 -12` | any | Inside a geode at y -37, clusters and buds everywhere, a cave cutting through its shell |
-| 9 | `cc-copper` | Copper | `/tp @p 152.5 112 29.5 45 5` | `/time set 12300` | A lookout on a meadow hill: copper pillars in all four stages, a patchy green roof, a lightning rod, lit candles, an armor stand with a spyglass |
-| 10 | `cc-settings` | The rest of 1.17 and 1.18 | (your own screen) | | Backport Core settings screen on the Caves & Cliffs page |
+Two copies of one ordinary 1.12 world (`level-type=DEFAULT`, seed 650) on the rig: `UpgradeDemoA` left as it was
+(before) and `UpgradeDemo`, upgraded with `/cavesandcliffsbackport upgradeworld` then `... confirm` and reloaded
+(after). Both are shot from `/tp @p 60.5 110 0.5 -90 10` at time 4000, render distance 24: the same valley, and after
+the upgrade a 1.18 spire, a village and cherry trees on the horizon past the old chunks. Wait at least two minutes
+after joining the upgraded world, since it generates new chunks.
 
-## Layout on the page
+## GIFs
 
-* The page opens with the text, then **1.18 terrain**: #1-#4 form the 2x2 grid under the biome list, and #5 closes the
-  section under the caves and generation paragraphs.
-* **Mobs**: #6 then #7, under the axolotl, glow squid and goat paragraphs.
-* **Amethyst**: #8. **Copper**: #9. **Blocks** has no image.
-* **The rest of 1.17 and 1.18**: #10, the settings screen, at the end, as on the other pages.
+| GIF | Camera | How |
+| --- | --- | --- |
+| Axolotl plays dead | `576.5 -21.4 -934.2`, yaw 180, pitch 33 | `tools/axogif.py`: a fresh AI axolotl chases a cod, takes Instant Damage, plays dead (`PlayDeadTicks:60`), recovers and chases a second cod. |
+| Big dripleaf | `576.9 -21.8 -944.7`, yaw 36.9, pitch 6 | A chicken summoned over the leaf lands, the leaf tips, and it drops. Swap the axolotl scene's redstone block at `572 -22 -939` for moss while filming. |
+| Powder snow | `-5.5 89.6 -232.3`, yaw 180, pitch 18, time 4000 | A villager summoned on the pit at `-6 88 -236` sinks in about six ticks. The GIF holds the first and last frames. |
+| Cauldron | `-974.6 20.4 -954.2`, yaw 175, pitch 14 | Empty cauldron at `-975 19 -958` under a stalactite with water above its root. Force-load the chunks, `randomTickSpeed 2000`, a frame every 10 ticks; fills in about 150 ticks. |
