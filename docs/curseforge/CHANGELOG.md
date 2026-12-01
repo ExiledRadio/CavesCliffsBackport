@@ -1,3 +1,9 @@
+# 1.2.3
+
+*   **Deepslate forms of other mods' ores blend into deepslate** as 1.17's own deepslate ores do. Their grey and white specks (tin, aluminum, nickel, the shading around colored specks) were left as bright as on stone and stood out, most of all on lit cave floors. They now get deepslate's darker greys, as Mojang redrew vanilla's, and keep the contrast they have on stone. Colored specks are unchanged.
+
+Needs Backport Core 1.5.0 or newer.
+
 # 1.2.1
 
 *   **Large ore veins for other mods' metals** in Caves & Cliffs worlds, made as 1.18 makes the copper and iron veins: long ribbons of the ore (its deepslate form in deepslate) with raw ore blocks, in granite from y 0 to 50 (tin, aluminum, zinc, nickel) or in tuff from y -60 to -8 (lead, silver, osmium, uranium, thorium, yellorium). They take about as much rock as vanilla's veins and leave vanilla's where they are. In RTG, OTG and upgraded worlds only the deep ones, below y 0. Settings: `moddedOreVeins`, `moddedOreVeinMetals` (which metals, which band, which mod's ore), `moddedOreVeinFrequency`. New chunks only.

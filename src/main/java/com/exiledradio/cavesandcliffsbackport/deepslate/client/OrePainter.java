@@ -147,6 +147,9 @@ final class OrePainter {
     static BufferedImage paint(BufferedImage ore, List<int[]> bases, BufferedImage deepslate, boolean[] oreMask) {
         int w = ore.getWidth(), h = ore.getHeight(), f = frame(ore);
         int[] ds = scaled(deepslate, w, f);
+        // How much darker deepslate is than the stone the ore was drawn on: what its grey pixels move by.
+        double stoneLuma = bases.isEmpty() ? 0 : meanLuma(bases.get(0));
+        int shift = stoneLuma == 0 ? 0 : (int) Math.round(meanLuma(ds) - stoneLuma);
         // The stone's own shades: an ore drawn on a moved or older copy of the stone keeps them, off their places.
         java.util.Set<Integer> shades = new java.util.HashSet<Integer>();
         for (int[] b : bases) {
@@ -164,7 +167,7 @@ final class OrePainter {
                 boolean stone = (p >>> 24) < 128;
                 if (oreMask != null) {
                     stone |= local >= oreMask.length || !oreMask[local];
-                    out.setRGB(x, y, stone ? ds[local] | 0xFF000000 : p | 0xFF000000);
+                    out.setRGB(x, y, stone ? ds[local] | 0xFF000000 : onDeepslate(p, shift));
                     continue;
                 }
                 for (int[] b : bases) {
@@ -178,9 +181,46 @@ final class OrePainter {
                         }
                     }
                 }
-                out.setRGB(x, y, stone ? ds[local] | 0xFF000000 : p | 0xFF000000);
+                out.setRGB(x, y, stone ? ds[local] | 0xFF000000 : onDeepslate(p, shift));
             }
         }
         return out;
+    }
+
+    /** A pixel of this chroma (largest channel minus smallest) or less is grey and moves the whole shift. */
+    static final int GREY = 8;
+    /** A pixel of this chroma or more is colored and keeps its color. */
+    static final int COLORED = 64;
+
+    /**
+     * An ore pixel as 1.17 draws it on deepslate. Mojang kept the colored pixels of each speck and redrew the grey ones
+     * (the speck's shading, silver and white specks) in deepslate's own greys: each keeps its contrast with the rock
+     * around it, moved by deepslate's brightness minus the stone's (stone's 162 / 143 / 92 became 121 / 100 / 48).
+     * Here the move is weighted by how grey the pixel is.
+     */
+    static int onDeepslate(int p, int shift) {
+        int r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
+        int chroma = Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b));
+        double weight = chroma <= GREY ? 1 : chroma >= COLORED ? 0 : (COLORED - chroma) / (double) (COLORED - GREY);
+        int d = (int) Math.round(shift * weight);
+        return 0xFF000000 | channel(r, d) << 16 | channel(g, d) << 8 | channel(b, d);
+    }
+
+    /** One channel moved by d; a dark one never below a quarter of itself (vanilla's coal: 37 became 10). */
+    private static int channel(int c, int d) {
+        return Math.min(255, Math.max(c + d, c / 4));
+    }
+
+    /** The mean luminance of the defined (opaque) pixels. */
+    static double meanLuma(int[] px) {
+        double sum = 0;
+        int n = 0;
+        for (int c : px) {
+            if ((c >>> 24) >= 128) {
+                sum += 0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255);
+                n++;
+            }
+        }
+        return n == 0 ? 0 : sum / n;
     }
 }
