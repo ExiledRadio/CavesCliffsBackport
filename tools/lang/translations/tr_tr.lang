@@ -186,6 +186,10 @@ config.cavesandcliffsbackport.caves.lushRegions=Yemyeşil Bölgeler
 config.cavesandcliffsbackport.caves.lushRegions.tooltip=Yemyeşil Mağaralar: yeni oluşturulan yığınların bazı mağara bölgelerinde Yosun, Açelyalar, Mağara Sarmaşıkları, Kil havuzları ve Damla Yaprağı.
 config.cavesandcliffsbackport.caves.dripstoneRegions=Damla Taş Bölgeleri
 config.cavesandcliffsbackport.caves.dripstoneRegions.tooltip=Damla Taş Mağaraları: yeni oluşturulan yığınların bazı mağara bölgelerinde Damla Taş ve Sivri Damla Taş.
+config.cavesandcliffsbackport.biomes=Biyomlar
+config.cavesandcliffsbackport.biomes.tooltip=Bu modun mağara biyomlarının ne sıklıkla oluştuğu.
+config.cavesandcliffsbackport.biomes.weights=Ağırlıklar
+config.cavesandcliffsbackport.biomes.weights.tooltip=Her mağara biyomunun ne sıklıkla oluştuğu, 'biyom=sayı' biçiminde: 1 varsayılandır, 2 iki katına çıkarır, 0.5 yarıya indirir, 0 kapatır. Yalnızca bundan sonra oluşturulan chunk'lar değişir; önceden oluşturulmuş chunk'lar mağaralarını korur. 1'de her biri yeraltının yaklaşık %%9'u, en fazla yaklaşık %%44'üdür. Caves & Cliffs dünyaları (1.18 arazisi) bunları 1.18'in iklimine göre yerleştirir ve bunu kullanmaz.
 config.cavesandcliffsbackport.height.enabled=Etkin
 config.cavesandcliffsbackport.height.enabled.tooltip=Caves & Cliffs dünya türü: 1.18'deki gibi y -64 ile 319 arasında bir Üst Dünya. Nether ile End ve daha önce oluşturulan her dünya kalıcı olarak y 0 ile 255 arasında kalır. Bu modu böyle bir dünyadan kaldırmak y 0 ile 255 arasındaki her şeyi korur, altındaki ve üstündeki her şeyi kaybeder: Katman Kayası y -64'te olduğundan dünyanın tabanı o zaman y 0'da açık kalır. Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, 1.6 dışında bir Alfheim veya 0.2.6, 0.2.7 ve Hesperus 0.2.9.1-0.2.9.3 dışında bir Phosphor yüklüyse açılmayı reddeder ve bunu günlüğe yazar: bunlar oyunun aynı kısımlarını değiştirir.
 config.cavesandcliffsbackport.height.defaultWorldType=Varsayılan dünya türü

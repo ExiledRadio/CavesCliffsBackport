@@ -357,6 +357,8 @@ config.cavesandcliffsbackport.music=音楽
 config.cavesandcliffsbackport.music.tooltip=1.18 の音楽と、レコード「otherside」。
 config.cavesandcliffsbackport.caves=洞窟の領域
 config.cavesandcliffsbackport.caves.tooltip=繁茂した洞窟と鍾乳洞ができる場所：洞窟の水流が装飾する領域です。
+config.cavesandcliffsbackport.biomes=バイオーム
+config.cavesandcliffsbackport.biomes.tooltip=このModの洞窟バイオームが生成される頻度。
 config.cavesandcliffsbackport.height=ワールドの高さ
 config.cavesandcliffsbackport.height.tooltip=1.18 のワールドの高さ（y -64 から 319）。ワールドタイプ「Caves & Cliffs」の新しいワールドに適用されます。
 config.cavesandcliffsbackport.changes=その他の変更
@@ -527,6 +529,8 @@ config.cavesandcliffsbackport.caves.lushRegions=繁茂した領域
 config.cavesandcliffsbackport.caves.lushRegions.tooltip=繁茂した洞窟：新しく生成されたチャンクの一部の洞窟の領域に、苔、ツツジ、洞窟のツタ、粘土の池、ドリップリーフが生成されます。
 config.cavesandcliffsbackport.caves.dripstoneRegions=鍾乳洞の領域
 config.cavesandcliffsbackport.caves.dripstoneRegions.tooltip=鍾乳洞：新しく生成されたチャンクの一部の洞窟の領域に、鍾乳石ブロックと鍾乳石が生成されます。
+config.cavesandcliffsbackport.biomes.weights=重み
+config.cavesandcliffsbackport.biomes.weights.tooltip=各洞窟バイオームが生成される頻度。「バイオーム=数値」の形式で、1が既定、2で2倍、0.5で半分、0でオフ。これから生成されるチャンクだけが変わり、生成済みのチャンクは洞窟をそのまま保ちます。1ではそれぞれ地下の約9%%、最大で約44%%。Caves & Cliffs のワールド（1.18の地形）は1.18の気候で配置し、この設定は使いません。
 config.cavesandcliffsbackport.height.enabled=有効
 config.cavesandcliffsbackport.height.enabled.tooltip=ワールドタイプ「Caves & Cliffs」：1.18 と同じく、y -64 から 319 までのオーバーワールド。ネザーとジ・エンド、およびそれ以前に作成されたすべてのワールドは、永久に y 0 から 255 のままです。そのようなワールドからこのModを削除すると、y 0 から 255 の範囲はすべて残り、その上下にあるものはすべて失われます。岩盤は y -64 にあるため、ワールドの底は y 0 で開いた状態になります。Cubic Chunks、Caves Not Cliffs、Farmer's Future Delight、1.6 以外の Alfheim、0.2.6・0.2.7・Hesperus 0.2.9.1～0.2.9.3 以外の Phosphor のいずれかが導入されている場合は、ゲームの同じ部分を変更するため、有効化を拒否してログにその旨を記録します。
 config.cavesandcliffsbackport.height.defaultWorldType=デフォルトのワールドタイプ

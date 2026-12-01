@@ -23,6 +23,14 @@ import net.minecraft.world.WorldType;
  * {@code -THRESHOLD}: the two tails of one noise, so the two kinds never overlap and never touch. Each tail is
  * 9% of the underground (measured), in blobs two hundred to several hundred blocks across and a few tens tall.
  *
+ * <h2>Weights</h2>
+ * {@code biomes.weights} scales each tail's share: weight w moves that tail's threshold to where the noise is past it
+ * w times as often as past {@link #THRESHOLD} ({@link #threshold}). The noise is not uniform, so the threshold comes
+ * from its distribution, measured once on a fixed grid under fixed keys (no world involved, the same in every game).
+ * Weight 1 is exactly {@link #THRESHOLD}, so default worlds are unchanged to the block; 0 is no region. No threshold
+ * goes under {@link #MIN_THRESHOLD}, so the tails still never touch. Clients get the server's thresholds in
+ * {@link PacketCaveRegions}.
+ *
  * <h2>The key</h2>
  * The noise is keyed by the first eight bytes of the SHA-256 of the world seed, not by the seed: clients need the
  * regions (music) and get the key in {@link PacketCaveRegions}, and the seed itself never leaves the server, as in
@@ -39,6 +47,11 @@ public final class CaveRegions {
     }
 
     public static final double THRESHOLD = 0.40;
+    /**
+     * The lowest threshold a weight can give: the two tails then stay at least 0.1 of noise apart, which is at
+     * least {@code 0.1 / SLOPE_XZ}, 6 blocks.
+     */
+    public static final double MIN_THRESHOLD = 0.05;
     public static final int COVER = 4;
 
     /**
@@ -66,10 +79,30 @@ public final class CaveRegions {
 
     private static volatile Keyed last = new Keyed(0, hash(0));
 
-    /** What the server told this client: whether it has spoken, its key and its two region switches. */
+    /** The thresholds for one {@code biomes.weights} array (compared by identity: a config sync makes a new one). */
+    private static final class Cached {
+        final String[] from;
+        final double lush, dripstone;
+
+        Cached(String[] from, double lush, double dripstone) {
+            this.from = from;
+            this.lush = lush;
+            this.dripstone = dripstone;
+        }
+    }
+
+    private static volatile Cached cached = new Cached(null, THRESHOLD, THRESHOLD);
+
+    /** Distribution bins of |noise| over 0..1. */
+    private static final int BINS = 4096;
+    /** {@code tail[i]}: the samples with |noise| in bin i or above; measured on first use. */
+    private static volatile long[] tail;
+
+    /** What the server told this client: whether it has spoken, its key, its two region switches and thresholds. */
     private static volatile boolean clientKnown;
     private static volatile long clientKey;
     private static volatile boolean clientLush, clientDripstone;
+    private static volatile double clientLushThreshold = THRESHOLD, clientDripstoneThreshold = THRESHOLD;
 
     private CaveRegions() {
     }
@@ -101,9 +134,112 @@ public final class CaveRegions {
         return 0.75 * value(key, x * XZ, y * Y, z * XZ) + 0.25 * value(key + 1, x * XZ2, y * Y2, z * XZ2);
     }
 
+    /** By this server's {@code biomes.weights}. */
     public static Region atKeyed(long key, int x, int y, int z) {
+        Cached t = thresholds();
+        return atKeyed(key, x, y, z, t.lush, t.dripstone);
+    }
+
+    /** With explicit thresholds: lush below {@code -lush}, dripstone above {@code dripstone}. */
+    public static Region atKeyed(long key, int x, int y, int z, double lush, double dripstone) {
         double n = noiseKeyed(key, x, y, z);
-        return n > THRESHOLD ? Region.DRIPSTONE : n < -THRESHOLD ? Region.LUSH : Region.NONE;
+        return n > dripstone ? Region.DRIPSTONE : n < -lush ? Region.LUSH : Region.NONE;
+    }
+
+    /** @return this server's lush threshold, from {@code biomes.weights} (infinite: no lush regions) */
+    public static double lushThreshold() {
+        return thresholds().lush;
+    }
+
+    /** @return this server's dripstone threshold, from {@code biomes.weights} (infinite: no dripstone regions) */
+    public static double dripstoneThreshold() {
+        return thresholds().dripstone;
+    }
+
+    private static Cached thresholds() {
+        Cached c = cached;
+        String[] now = ModConfig.biomes.weights;
+        if (c.from != now) {
+            c = new Cached(now, threshold(BiomeWeights.get(now, "lush_caves")),
+                    threshold(BiomeWeights.get(now, "dripstone_caves")));
+            cached = c;
+        }
+        return c;
+    }
+
+    /**
+     * @return the threshold at which a tail of the noise is {@code weight} times its share at {@link #THRESHOLD}:
+     *         exactly {@link #THRESHOLD} for 1, infinite (no region) for 0, never under {@link #MIN_THRESHOLD}
+     */
+    public static double threshold(double weight) {
+        if (weight == 1.0D) {
+            return THRESHOLD;
+        }
+        if (!(weight > 0.0D)) {
+            return Double.POSITIVE_INFINITY;
+        }
+        long[] t = distribution();
+        double target = weight * tailAt(t, THRESHOLD);
+        if (target >= t[0]) {
+            return MIN_THRESHOLD;
+        }
+        int i = 0;
+        while (i < BINS && t[i + 1] >= target) {
+            i++;
+        }
+        // t[i] >= target > t[i + 1]: inside bin i, linearly
+        double width = t[i] - t[i + 1];
+        double at = (i + (width > 0 ? (t[i] - target) / width : 0.0D)) / BINS;
+        return Math.max(MIN_THRESHOLD, at);
+    }
+
+    /** @return the measured share of the noise past {@code threshold} in one tail (0..0.5) */
+    public static double share(double threshold) {
+        long[] t = distribution();
+        return 0.5 * tailAt(t, threshold) / t[0];
+    }
+
+    private static double tailAt(long[] t, double threshold) {
+        if (threshold <= 0) {
+            return t[0];
+        }
+        if (threshold >= 1) {
+            return 0;
+        }
+        double f = threshold * BINS;
+        int i = (int) f;
+        return t[i] - (f - i) * (t[i] - t[i + 1]);
+    }
+
+    /**
+     * The noise's distribution: |noise| under 16 fixed keys, each on a 64 x 16 x 64 grid 97 blocks across and 17 up
+     * (steps that line up with no lattice), about 24 x 6 x 24 cells of the coarse octave a key. The noise is the
+     * same field in every world, shifted by the key, so this stands for every world. About a million samples, once,
+     * and only when a weight is not 1.
+     */
+    private static long[] distribution() {
+        long[] t = tail;
+        if (t != null) {
+            return t;
+        }
+        long[] hist = new long[BINS + 1];
+        for (int k = 0; k < 16; k++) {
+            long key = hash(0x43617665L + k);
+            for (int x = 0; x < 64; x++) {
+                for (int z = 0; z < 64; z++) {
+                    for (int y = 0; y < 16; y++) {
+                        double n = Math.abs(noiseKeyed(key, x * 97, y * 17, z * 97));
+                        hist[Math.min(BINS, (int) (n * BINS))]++;
+                    }
+                }
+            }
+        }
+        t = new long[BINS + 2];
+        for (int i = BINS; i >= 0; i--) {
+            t[i] = t[i + 1] + hist[i];
+        }
+        tail = t;
+        return t;
     }
 
     /**
@@ -115,12 +251,16 @@ public final class CaveRegions {
      */
     public static boolean mayContain(long seed, Region kind, int minX, int minZ, int minY, int maxY) {
         long key = key(seed);
+        double threshold = kind == Region.LUSH ? lushThreshold() : dripstoneThreshold();
+        if (Double.isInfinite(threshold)) {
+            return false;
+        }
         double margin = 8 * SLOPE_XZ + 2 * SLOPE_Y;
         for (int x = minX; x <= minX + 16; x += 8) {
             for (int z = minZ; z <= minZ + 16; z += 8) {
                 for (int y = minY; y <= maxY + 3; y += 4) {
                     double n = noiseKeyed(key, x, y, z);
-                    if (kind == Region.LUSH ? n < -THRESHOLD + margin : n > THRESHOLD - margin) {
+                    if (kind == Region.LUSH ? n < -threshold + margin : n > threshold - margin) {
                         return true;
                     }
                 }
@@ -159,26 +299,25 @@ public final class CaveRegions {
                         : com.exiledradio.cavesandcliffsbackport.terrain.core.Biomes.DRIPSTONE_CAVES);
             }
         }
-        long key;
         if (world.isRemote) {
             if (!clientKnown || !(kind == Region.LUSH ? clientLush : clientDripstone)) {
                 return false;
             }
-            key = clientKey;
-        } else {
-            if (!(kind == Region.LUSH ? ModConfig.caves.lushRegions : ModConfig.caves.dripstoneRegions)) {
-                return false;
-            }
-            key = key(world.getSeed());
+            return atKeyed(clientKey, x, y, z, clientLushThreshold, clientDripstoneThreshold) == kind;
         }
-        return atKeyed(key, x, y, z) == kind;
+        if (!(kind == Region.LUSH ? ModConfig.caves.lushRegions : ModConfig.caves.dripstoneRegions)) {
+            return false;
+        }
+        return atKeyed(key(world.getSeed()), x, y, z) == kind;
     }
 
-    /** From {@link PacketCaveRegions}, on a client. */
-    static void receive(long key, boolean lush, boolean dripstone) {
+    /** From {@link PacketCaveRegions}, on a client: the server's key, switches and thresholds. */
+    static void receive(long key, boolean lush, boolean dripstone, double lushThreshold, double dripstoneThreshold) {
         clientKey = key;
         clientLush = lush;
         clientDripstone = dripstone;
+        clientLushThreshold = lushThreshold;
+        clientDripstoneThreshold = dripstoneThreshold;
         clientKnown = true;
     }
 

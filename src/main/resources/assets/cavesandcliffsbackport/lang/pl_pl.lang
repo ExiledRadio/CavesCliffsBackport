@@ -357,6 +357,8 @@ config.cavesandcliffsbackport.music=Muzyka
 config.cavesandcliffsbackport.music.tooltip=Muzyka z 1.18 i płyta muzyczna „otherside”.
 config.cavesandcliffsbackport.caves=Regiony jaskiń
 config.cavesandcliffsbackport.caves.tooltip=Gdzie znajdują się bujne i naciekowe jaskinie: regiony, które ozdabiają jaskiniowe strumienie.
+config.cavesandcliffsbackport.biomes=Biomy
+config.cavesandcliffsbackport.biomes.tooltip=Jak często generują się jaskiniowe biomy tego moda.
 config.cavesandcliffsbackport.height=Wysokość świata
 config.cavesandcliffsbackport.height.tooltip=Wysokość świata z 1.18, od y -64 do 319, dla nowych światów typu „Caves & Cliffs”.
 config.cavesandcliffsbackport.changes=Inne zmiany
@@ -527,6 +529,8 @@ config.cavesandcliffsbackport.caves.lushRegions=Regiony bujne
 config.cavesandcliffsbackport.caves.lushRegions.tooltip=Bujne jaskinie: mech, azalie, jaskiniowe pnącza, gliniane sadzawki i spadkoliść w niektórych regionach jaskiń nowo wygenerowanych chunków.
 config.cavesandcliffsbackport.caves.dripstoneRegions=Regiony naciekowe
 config.cavesandcliffsbackport.caves.dripstoneRegions.tooltip=Jaskinie naciekowe: bloki nacieku i spiczasty naciek w niektórych regionach jaskiń nowo wygenerowanych chunków.
+config.cavesandcliffsbackport.biomes.weights=Wagi
+config.cavesandcliffsbackport.biomes.weights.tooltip=Jak często generuje się każdy jaskiniowy biom, jako 'biom=liczba': 1 to wartość domyślna, 2 podwaja, 0.5 zmniejsza o połowę, 0 wyłącza. Zmieniają się tylko chunki generowane od teraz; już wygenerowane zachowują swoje jaskinie. Przy 1 każdy zajmuje około 9%% podziemi, najwyżej około 44%%. Światy Caves & Cliffs (teren z 1.18) rozmieszczają je według klimatu z 1.18 i nie używają tego ustawienia.
 config.cavesandcliffsbackport.height.enabled=Włączone
 config.cavesandcliffsbackport.height.enabled.tooltip=Typ świata „Caves & Cliffs”: powierzchnia od y -64 do 319, jak w 1.18. Nether i End oraz każdy świat utworzony wcześniej zachowują na stałe y od 0 do 255. Usunięcie tego moda z takiego świata zachowuje wszystko od y 0 do 255 i traci wszystko poniżej i powyżej: skała macierzysta leży na y -64, więc dno świata jest wtedy otwarte na y 0. Nie włącza się i informuje o tym w logu, gdy zainstalowany jest Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, Alfheim w wersji innej niż 1.6 lub Phosphor w wersji innej niż 0.2.6, 0.2.7 i Hesperus 0.2.9.1–0.2.9.3: zmieniają one te same części gry.
 config.cavesandcliffsbackport.height.defaultWorldType=Domyślny typ świata
