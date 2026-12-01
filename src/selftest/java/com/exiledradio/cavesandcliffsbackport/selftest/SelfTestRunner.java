@@ -82,6 +82,8 @@ public final class SelfTestRunner {
             new HybridSelfTest("hybridreload"),
             new HybridSelfTest("hybridold1"),
             new HybridSelfTest("hybridold2"),
+            new HeightDimensionsSelfTest("heightdims1"),
+            new HeightDimensionsSelfTest("heightdims2"),
             new LightEngineSelfTest("alfheimlight1"),
             new LightEngineSelfTest("alfheimlight2"),
             new LightEngineSelfTest("alfheimdump"),
@@ -154,7 +156,7 @@ public final class SelfTestRunner {
             // (tools/height/upgrade.sh): never part of "all".
             boolean all = this.wanted.contains("all") && !(test instanceof RestartSelfTest) && !(test instanceof LightEngineSelfTest)
                     && !(test instanceof UpgradeSelfTest) && !(test instanceof IdsSelfTest)
-                    && !(test instanceof HybridSelfTest)
+                    && !(test instanceof HybridSelfTest) && !(test instanceof HeightDimensionsSelfTest)
                     && !(test instanceof FlatSelfTest) && !(test instanceof StructSnowSelfTest);
             if (all || this.wanted.contains(test.name())) {
                 check.section(test.name());

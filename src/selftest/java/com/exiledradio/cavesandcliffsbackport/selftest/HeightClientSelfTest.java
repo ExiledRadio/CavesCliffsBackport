@@ -813,7 +813,32 @@ public final class HeightClientSelfTest {
                 }
                 eq(this.respawnDim, mc.world == null ? null : mc.world.provider.getDimension(),
                         "the client is in dimension " + this.respawnDim);
-                ok(!Heights.isExtended(mc.world), "the client's dimension " + this.respawnDim + " is not extended");
+                // height.dimensions (the integrated server's config is this client's): a listed Nether or End is extended
+                // on both sides, with blocks at -60 and 300 reaching the client; unlisted ones keep 0-255.
+                boolean listed = com.exiledradio.cavesandcliffsbackport.height.HeightDimensions.isListed(this.respawnDim);
+                if (listed && !this.dimChecked) {
+                    ok(Heights.isExtended(mc.world), "the client's dimension " + this.respawnDim + " is extended (height.dimensions)");
+                    frustum(mc);
+                    final int d = this.respawnDim;
+                    server(mc, world -> {
+                        WorldServer w = world.getMinecraftServer().getWorld(d);
+                        ok(Heights.isExtended(w), "the server's dimension " + d + " is extended (height.dimensions)");
+                        w.setBlockState(new BlockPos(2, -60, 2), Blocks.GOLD_BLOCK.getDefaultState(), 3);
+                        w.setBlockState(new BlockPos(2, 300, 2), Blocks.GOLD_BLOCK.getDefaultState(), 3);
+                    });
+                    this.dimChecked = true;
+                    this.wait = 100;
+                    return;
+                }
+                if (listed) {
+                    this.dimChecked = false;
+                    eq(Blocks.GOLD_BLOCK, mc.world.getBlockState(new BlockPos(2, -60, 2)).getBlock(),
+                            "dimension " + this.respawnDim + ": the client has the block at y -60");
+                    eq(Blocks.GOLD_BLOCK, mc.world.getBlockState(new BlockPos(2, 300, 2)).getBlock(),
+                            "dimension " + this.respawnDim + ": the client has the block at y 300");
+                } else {
+                    ok(!Heights.isExtended(mc.world), "the client's dimension " + this.respawnDim + " is not extended");
+                }
                 this.wait = 100;
                 server(mc, world -> {
                     for (EntityPlayerMP p : world.getMinecraftServer().getPlayerList().getPlayers()) {
@@ -907,6 +932,8 @@ public final class HeightClientSelfTest {
 
     /** The dimension the respawn phase sends the player to; ticks left for the client's chunks to settle. */
     private int respawnDim;
+    /** The listed dimension's blocks at -60 and 300 are placed; the next pass checks the client has them. */
+    private boolean dimChecked;
     private int settle = 200;
     private int afterRespawn;
     private EntityPlayerMP witness;

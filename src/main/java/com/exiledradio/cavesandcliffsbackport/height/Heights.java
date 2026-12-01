@@ -191,11 +191,13 @@ public final class Heights {
 
     /**
      * {@code WorldEntitySpawner.getRandomChunkPosition}: the height a spawn attempt tries. Vanilla draws
-     * {@code nextInt(bound)}, from y 0; an extended world draws from its bottom, as 1.18 does. One draw either way.
+     * {@code nextInt(bound)}, from y 0; an extended overworld draws from its bottom, as 1.18 does. One draw either way.
+     * Another extended dimension ({@code height.dimensions}) keeps vanilla's draw: its terrain is all from y 0 up, so
+     * draws below 0 would only find empty space and thin out its mobs.
      */
     public static int spawnY(Random random, int bound, World world) {
         int min = minY(world);
-        return min == 0 ? random.nextInt(bound) : min + random.nextInt(bound - min);
+        return min == 0 || world.provider.getDimension() != 0 ? random.nextInt(bound) : min + random.nextInt(bound - min);
     }
 
     /**

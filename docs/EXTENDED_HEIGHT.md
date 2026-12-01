@@ -98,8 +98,9 @@ slot, boundary flags two sections to a bit).
 ### 1.6 Which worlds, and existing worlds
 
 * Extended height is a property of a world, chosen when it is created: a world type "Caves & Cliffs"
-  (`cavesandcliffs`), and a config switch that makes it the default for new worlds. Only the overworld;
-  the Nether and End keep 0-255.
+  (`cavesandcliffs`), and a config switch that makes it the default for new worlds. Other mods' world types join it
+  through `height.otherWorldTypes` (section 10), other dimensions through `height.dimensions` (section 11). By
+  default the Nether and the End keep 0-255.
 * **Existing worlds keep 0-255** unless an operator upgrades them with `/cavesandcliffs upgradeworld` (section 9),
   the way 1.18 upgraded old worlds. Adding the mod to an old world changes nothing by itself.
 * The 1.17 streams already built (deepslate layer, ores, geodes) keep working in old worlds within 0-255. In an
@@ -369,3 +370,96 @@ caves and aquifers from their surface down, was not built.
     (`RespawnProbe`);
   - `hybridold1`: a 0-255 world of the type, then the command;
   - `hybridold2`: the upgrade.
+
+**Other world types, beyond RTG and OTG (1.3.0).** Any world type can be listed by its level.dat name, vanilla's too
+(`largeBiomes`, `amplified`, `customized`), as long as it is not `default` (that is section 9's upgrade). The hybrid
+rule needs nothing from RTG or OTG: it takes the chunk the world's own generator made, and gives 1.18's part below 0 to
+any chunk with bedrock at y 0 (section 9's retrogen rule). A world type with no bedrock at y 0 (a void or sky world)
+stays empty below 0. `tools/height/worldtypes.sh <type>` runs `hybridnew` and `hybridreload` on the dev server with that
+vanilla type listed.
+
+## 11. Other dimensions (1.3.0)
+
+`height.dimensions` (dimension ids, empty by default) gives other dimensions y -64 to 319. Code: `height.HeightDimensions`
+(the server's decision, the saved height), `height.HeightDimensionsPacket` (packet 67, the client's notice).
+
+* **Which dimensions.** A listed dimension made for the first time: no saved height and no region files in its folder.
+  Its height is saved in its own `data/` (`DIM-1/data/cavesandcliffsbackport_height.dat`), so deleting the folder starts
+  it again. A dimension made extended stays extended when its id leaves the list; the log says so. One generated before
+  keeps 0-255, and the log names its folder. The overworld (0) is never listed: it goes by its world type.
+* **What fills the extra height.** Nothing. The dimension's own generator makes its terrain from y 0 to 255 as before
+  (a 1.12 `ChunkPrimer` holds nothing else), and the 8 extra sections start empty: room to build below the floor and
+  above the roof. 1.18 never extended the Nether or the End either (its Nether is 0-255 with the roof at 128), so there
+  is no 1.18 terrain to put there.
+* **Refusals.** A listed dimension stays 0-255, with a log line naming the dimension and the reason, when: it was
+  generated before; its world answers the build height itself (a mod's World subclass or a mixin overriding
+  `isOutsideBuildHeight` or `isValid`: the same probe as the overworld's, run on each such world); or extended height
+  is off for the session (`HeightContent.refusal()`). Entries that are not whole numbers, and 0, are logged once and left
+  out.
+* **Differences from the overworld.** Mob spawn attempts keep vanilla's draw from y 0 (`Heights.spawnY`): the terrain is
+  all from y 0 up, and draws in the empty space below would thin out the dimension's mobs by about a third. The
+  deepslate layer, if a pack lists the dimension in `deepslate.dimensions`, still runs there (its terrain is a 1.12
+  one). The Nether's actual height stays 128 (its roof and portals), its world height becomes 320; portal searches run
+  from 127 down to -64 (section 1.2), 1.5 times the rows. The End's void starts at -128.
+* **The client.** It extends a dimension's client world as it makes it, from the set the server sent. The set goes out
+  when the connection starts (every loaded extended dimension, and every listed one that will be extended when it
+  loads: the player's own dimension is loaded just before), to every player whenever a dimension becomes extended as
+  it loads (a portal or a respawn loads the target first, then sends the respawn packet), and when a player joins an
+  extended dimension (a fallback that extends the current client world).
+* **Tests.** `sh tools/height/dimensions.sh` (`HeightDimensionsSelfTest`, two servers on one Default world):
+  `heightdims1` lists -1, 1, a dimension of the test's own (1801, an overworld-like generator, as mining dimension mods
+  make) and 1802 (a region file made before it loads), plus Twilight Forest's 7 when its jar is in `eclipse/mods`; it
+  checks each one's height, saved height, own terrain, empty extra sections, blocks at -64, -1, 256 and 319, block light
+  at -40, spawn heights, the void, the refusal of 1802, an unlisted 1803, and the client notice. `heightdims2` empties the
+  list: the dimensions stay extended and their blocks at -60 and 300 load from disk. The client test (`runClient
+  -Pclienttest=height`) checks a listed Nether and End on the client (extended, frustum 24 high, blocks at -60 and 300
+  arrive) when the dev config lists them, and that they are not extended when it does not.
+
+## 12. A configurable top (research only, not built)
+
+Asked 2026-12-01 (code quality plan, Q5 phase B): what would a top other than 319, e.g. up to 511, cost? The bottom
+stays -64 here; a lower bottom moves vanilla's section 0 and is not considered.
+
+**What is per world already.** The world's min and max are fields on each `World` (`HeightWorld`), saved in its
+`data/`, and every patched site asks `Heights` for them. Section 1.1's layout is the part that is fixed: `HeightLayout`
+maps y to a slot with constants (slots 0-19 for y 0-319, 20-23 for y -64..-1), and the compat patches find a section from
+a section y alone (`HeightHooks.sectionAt` for Celeritas, Nothirium, OptiFine, PaperFixes), with no world at hand. A
+taller top makes the low slots move (to 32-35 for a top of 511), so the mapping would have to come from the section
+array's length, which every one of those sites can see. That part is mechanical: `HeightLayout` and its 9 callers, and
+the -64/320/24 constants in 7 files (and the literal -64 and 320 in a few terrain classes).
+
+**What breaks at 32 sections (a top of 447).** Up to y 447 the chunk has 32 sections and these still fit:
+
+| Limit | Where | Up to 447 | 511 (36 sections) |
+| --- | --- | --- | --- |
+| Section mask, an `int` | `SPacketChunkData`, our `fullChunkFilter` | 32 bits, all set (-1) | does not fit: the packet needs a second mask, a format change every packet-reading mod (proxies, replay mods, Celeritas' and OptiFine's chunk receive) sees |
+| Alfheim and Phosphor boundary flags, a `short`, two sections to a bit | our Alfheim and Phosphor patches, saved in each chunk | 16 bits x 2 = 32 sections, same save format | three sections to a bit (more boundary checks, same format) or an `int` (a save format change their worlds would keep) |
+| Alfheim and Phosphor queue key, 9 bits of y | `AlfheimKey`, `PhosphorHooks` | -64..447 exactly | 10 bits: bit 59 is spare, so x and z keep their range |
+| Section `Y` in our save list, a signed byte | `HeightHooks.writeSection` | fits | fits (to y 2047) |
+| `PlayerChunkMapEntry`'s changed-section bits | vanilla, sections 0-15 only | ours go through the side list | the same |
+
+**What costs at any taller top.**
+
+* **Client memory and frame time.** Vanilla's `ViewFrustum` allocates render chunks for the whole height at every render
+  distance: 33 x 33 x 24 = 26,136 at 16 chunks now, 34,848 at a top of 447 (x1.33), 39,204 at 511 (x1.5). Celeritas,
+  Nothirium and OptiFine size their section grids the same way. Empty render chunks are cheap to draw but each holds
+  its objects and is visited by the visibility walk every frame.
+* **Every renderer patch again.** Celeritas, Nothirium, OptiFine (with and without Render Regions and shaders),
+  Valkyrie, PaperFixes, Alfheim, Phosphor and the ID mods (section 3) were each built and tested against 24 sections;
+  each would need the matrix of tops tested, in the Dregora Cleanroom instances and on Forge.
+* **Sky light.** It enters at the top and fills down to the first opaque block; above the terrain the sections stay
+  unallocated, so the cost is the walk, not storage.
+* **The 1.18 terrain.** Its noise is 1.18's, -64..320 (`NoiseSettings` height 384, the top slide). A taller world
+  gets the same terrain with more air above it; taller mountains would be a terrain change of its own, against seed
+  parity with Chunkbase.
+* **Mods that ask the height.** `world.getHeight()` answers the new top; mods that size arrays from it (map mods,
+  structure scanners) need checking again. Backport Core's `WorldHeights` passes the real range to the family.
+* **Changing an existing world's top.** Growing it is possible in principle (the new sections start empty, the save
+  list is keyed by section y), shrinking never (blocks above would be lost). It would need its own command, as
+  section 9's.
+
+**Estimate.** A configurable top up to 447, per world and chosen at creation: about 2 weeks (the length-based layout,
+the constants, a `height.maxY` setting with the allowed values 320, 384 and 448, the client notice carrying the range,
+then the full height suite and the renderer matrix at each top). 511: the same plus a chunk packet format change and
+the Alfheim/Phosphor flag layout, and the compat retest that comes with a packet change; at least twice that. The
+range stays fixed until a pack asks for one of these with a reason the empty space above 319 does not already meet.

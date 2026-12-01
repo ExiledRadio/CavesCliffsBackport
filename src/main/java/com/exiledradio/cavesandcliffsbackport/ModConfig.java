@@ -518,8 +518,13 @@ public final class ModConfig {
 
     public static final class Height {
         @Config.RequiresMcRestart
-        @Config.Comment({"The Caves & Cliffs world type: an overworld from y -64 to 319, as in 1.18. The Nether and the End,",
-                "and every world created before, keep y 0 to 255 for good.",
+        @Config.Comment({"The Caves & Cliffs world type: an overworld from y -64 to 319, as in 1.18. Other world types and",
+                "dimensions join it through height.otherWorldTypes and height.dimensions; every world created before keeps",
+                "y 0 to 255 for good.",
+                "The range itself is fixed at y -64 to 319: a chunk keeps vanilla's 16 sections for y 0 to 255 where every",
+                "1.12 mod expects them, and adds 4 above and 4 below in a 24-section layout that the save, the network, the",
+                "lighting and the renderers (and their patches for Alfheim, Phosphor, Celeritas, Nothirium, OptiFine) are",
+                "all built and tested for. Another range would need another layout and all of that checked again.",
                 "Removing this mod from such a world keeps everything from y 0 to 255 and loses everything below and above:",
                 "the bedrock is at y -64, so the bottom of the world is then open at y 0.",
                 "Refuses to turn on, and says so in the log, when Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight,",
@@ -533,12 +538,23 @@ public final class ModConfig {
         @Config.LangKey("config.cavesandcliffsbackport.height.defaultWorldType")
         public boolean defaultWorldType = true;
 
-        @Config.Comment({"Other mods' world types (their names, as in level.dat) whose new worlds also run from y -64 to 319.",
+        @Config.Comment({"Other world types (their names, as in level.dat: other mods' such as RTG and OTG, or vanilla's",
+                "largeBiomes and amplified) whose new worlds also run from y -64 to 319.",
                 "Their own terrain stays from y 0 up; below it each chunk gets 1.18's deepslate, caves, aquifers, ores,",
                 "lush caves, dripstone caves and the deep dark, as 1.18 gave old worlds. Remove a name to keep its new",
                 "worlds at y 0 to 255. Existing worlds change only with /cavesandcliffs upgradeworld."})
         @Config.LangKey("config.cavesandcliffsbackport.height.otherWorldTypes")
         public String[] otherWorldTypes = {"RTG", "OTG"};
+
+        @Setting.ListOf(Setting.Kind.ANY)
+        @Config.Comment({"Dimension ids (-1 is the Nether, 1 the End, others are other mods') whose new worlds also run from",
+                "y -64 to 319. Their own generator keeps making their terrain from y 0 to 255; the space below 0 and above",
+                "255 starts empty, for building. The overworld (0) follows its world type instead. A dimension that was",
+                "already generated (it has region files) keeps y 0 to 255, and one made with the extended height keeps it",
+                "after its id is taken out of this list. A dimension where it cannot work is left at y 0 to 255, and the",
+                "log says why."})
+        @Config.LangKey("config.cavesandcliffsbackport.height.dimensions")
+        public String[] dimensions = {};
 
         @Config.RequiresWorldRestart
         @Config.Comment({"Worker threads that build the 1.18 terrain of a Caves & Cliffs world ahead of the server thread.",

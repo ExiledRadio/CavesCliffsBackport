@@ -232,6 +232,19 @@ public final class HybridSelfTest implements SelfTest {
         }
     }
 
+    /** One section's blocks (section y -4..19), for telling which part of a chunk changed. */
+    static long sectionHash(Chunk c, int sy) {
+        long h = 1125899906842597L;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = sy << 4; y < (sy << 4) + 16; y++) {
+                    h = 31 * h + OldChunks.stateId(c.getBlockState(x, y, z));
+                }
+            }
+        }
+        return h;
+    }
+
     static long hash(Chunk c) {
         long h = 1125899906842597L;
         for (int x = 0; x < 16; x++) {
@@ -382,6 +395,9 @@ public final class HybridSelfTest implements SelfTest {
                 for (int z = Z0; z < Z0 + SIDE; z++) {
                     out.writeLong(hash(world.getChunk(x, z)));
                     out.writeInt(host.biome3d((x << 4) + 6, -30, (z << 4) + 6));
+                    for (int sy = -4; sy < 20; sy++) {
+                        out.writeLong(sectionHash(world.getChunk(x, z), sy));
+                    }
                 }
             }
         }
@@ -466,6 +482,7 @@ public final class HybridSelfTest implements SelfTest {
         int before = host.upgradedChunks;
         int same = 0;
         int sameBiome = 0;
+        int[] changedSections = new int[24];
         try (DataInputStream in = new DataInputStream(new FileInputStream(file(world, "hybrid-area.bin")))) {
             for (int x = X0; x < X0 + SIDE; x++) {
                 for (int z = Z0; z < Z0 + SIDE; z++) {
@@ -475,6 +492,11 @@ public final class HybridSelfTest implements SelfTest {
                     if (hash(c) == h) {
                         same++;
                     }
+                    for (int sy = -4; sy < 20; sy++) {
+                        if (in.readLong() != sectionHash(c, sy)) {
+                            changedSections[sy + 4]++;
+                        }
+                    }
                     if (host.biome3d((x << 4) + 6, -30, (z << 4) + 6) == b) {
                         sameBiome++;
                     }
@@ -482,6 +504,7 @@ public final class HybridSelfTest implements SelfTest {
             }
         }
         check.eq(0, host.upgradedChunks - before, "no chunk of the area got its part below 0 again");
+        info("sections changed since the save, by section y -4..19: " + java.util.Arrays.toString(changedSections));
         check.eq(SIDE * SIDE, same, "every chunk of the area loads as it was saved, y -64 to 319");
         check.eq(SIDE * SIDE, sameBiome, "the 3D biomes below 0 come back with the chunks");
         // New chunks after the restart.
@@ -661,7 +684,7 @@ public final class HybridSelfTest implements SelfTest {
             }
         }
         // The world was made with the type out of the config (so y 0-255); now it is back in, as a player would add it.
-        com.exiledradio.cavesandcliffsbackport.ModConfig.height.otherWorldTypes = new String[] {"RTG", "OTG"};
+        com.exiledradio.cavesandcliffsbackport.ModConfig.height.otherWorldTypes = new String[] {"RTG", "OTG", type.getName()};
         UpgradeSelfTest.Sender sender = new UpgradeSelfTest.Sender(world.getMinecraftServer());
         world.getMinecraftServer().getCommandManager().executeCommand(sender, "cavesandcliffs upgradeworld");
         check.ok(sender.all().contains("confirm within 60 seconds") && sender.all().contains(type.getName() + "'s terrain"),
