@@ -25,11 +25,21 @@ import net.minecraft.world.gen.ChunkProviderServer;
  * 300 x 300 chunks: 5 Frostmaws, 3 of them at y 101 in rock, against 12 in a 1.12 world).
  *
  * <p>In a world with 1.18's terrain {@link #findGenHeight} finds the column's ground from the world's top instead,
- * looking past leaves, takes the blocks 1.18's surface rules put there (snow block, ice, packed ice, coarse dirt,
- * podzol, gravel, sand, terracotta, and stone of any kind) as ground, and keeps the config's height window: ground
- * above it fails the attempt instead of burying the boss. Everywhere else it is Mowzie's own method, line for line.
+ * looking past leaves, and takes the blocks 1.18's surface rules put there (snow block, ice, packed ice, coarse dirt,
+ * podzol, gravel, sand, terracotta, and stone of any kind) as ground. Everywhere else it is Mowzie's own method, line
+ * for line.
+ *
+ * <p>Mowzie's shipped ceiling, y 100, is 1.12's surface: its snowy biomes and savannas lie at y 63 to about 100. 1.18
+ * lifts both: a grove or a snowy taiga beside the mountains sits at y 120 to 170, a savanna plateau at 105 to 160. With
+ * the ceiling kept, those attempts failed (seed 1234, 300 x 300 chunks: 3 of the 14 Frostmaw spots, 5 of the 22
+ * Barakoa village spots). In a world with 1.18's terrain the shipped ceiling is therefore the world's top; a ceiling
+ * set to anything else in Mowzie's config is kept, and ground above it fails the attempt instead of burying the boss.
+ * The floor (y 50) is kept as set.
  */
 public final class MowzieHooks {
+
+    /** The Frostmaw's and the Barakoa village's {@code height_max} as Mowzie's Mobs 1.5.x ships it. */
+    private static final int SHIPPED_HEIGHT_MAX = 100;
 
     private MowzieHooks() {
     }
@@ -38,6 +48,9 @@ public final class MowzieHooks {
     public static int findGenHeight(World world, BlockPos pos, int heightMax, int heightMin) {
         if (!modern(world)) {
             return legacy(world, pos, heightMax, heightMin);
+        }
+        if (heightMax == SHIPPED_HEIGHT_MAX) {
+            heightMax = Heights.maxY(world) - 1;
         }
         Biome biome = world.getBiome(pos);
         IBlockState top = biome.topBlock;
