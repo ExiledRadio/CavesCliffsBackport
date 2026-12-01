@@ -4,6 +4,8 @@
 Needs Backport Core 1.6.0 or newer.
 # 1.2.2
 *   **Other mods' ores glow with Complementary shaders**: Complementary sets a shader id aside for modded ores and finds their ore pixels itself, but lists no ores under it. Ores from other mods that the shader pack doesn't name (by their ore dictionary names) and their deepslate forms now get that id, so they glow like vanilla's when Glowing Ores is on.
+# 1.2.3
+*   **Deepslate forms of other mods' ores blend into deepslate** as 1.17's own deepslate ores do. Their grey and white specks (tin, aluminum, nickel, the shading around colored specks) were left as bright as on stone and stood out, most of all on lit cave floors. They now get deepslate's darker greys, as Mojang redrew vanilla's, and keep the contrast they have on stone. Colored specks are unchanged.
 Needs Backport Core 1.5.0 or newer.
 
 # 1.2.1

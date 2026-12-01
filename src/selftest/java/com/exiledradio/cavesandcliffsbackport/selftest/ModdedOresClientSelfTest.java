@@ -90,6 +90,7 @@ public final class ModdedOresClientSelfTest {
                     return;
                 }
                 mc.gameSettings.pauseOnLostFocus = false;
+                bigWindow(mc);
                 checkAssets(mc, "at startup");
                 mc.getSaveLoader().deleteWorldDirectory(WORLD);
                 mc.launchIntegratedServer(WORLD, WORLD, new WorldSettings(1718L, GameType.CREATIVE, false, false, WorldType.FLAT));
@@ -132,8 +133,40 @@ public final class ModdedOresClientSelfTest {
                 this.wait = 5;
                 this.state = 7;
                 return;
+            case 7:
+                // In deepslate, as they generate: a floor seen from above (their top faces), then a wall face on.
+                lookAtScene(mc, true);
+                this.wait = 60;
+                this.state = 8;
+                return;
+            case 8:
+                this.shot = "cc_moddedores_floor.png";
+                this.wait = 5;
+                this.state = 9;
+                return;
+            case 9:
+                lookAtScene(mc, false);
+                this.wait = 60;
+                this.state = 10;
+                return;
+            case 10:
+                this.shot = "cc_moddedores_wall.png";
+                this.wait = 5;
+                this.state = 11;
+                return;
             default:
                 finish(mc);
+        }
+    }
+
+    /** 1920 x 1080, so a screenshot shows a texture's pixels. */
+    private static void bigWindow(Minecraft mc) {
+        try {
+            org.lwjgl.opengl.Display.setDisplayMode(new org.lwjgl.opengl.DisplayMode(1920, 1080));
+            java.lang.reflect.Method resize = net.minecraftforge.fml.relauncher.ReflectionHelper.findMethod(Minecraft.class, "resize", "func_71370_a", int.class, int.class);
+            resize.invoke(mc, 1920, 1080);
+        } catch (Exception e) {
+            CavesAndCliffsBackport.LOGGER.info("CLIENT SELFTEST window kept at {} x {}", mc.displayWidth, mc.displayHeight, e);
         }
     }
 
@@ -276,6 +309,7 @@ public final class ModdedOresClientSelfTest {
                 int row = i / FORMS_PER_ROW, col = i % FORMS_PER_ROW;
                 w.setBlockState(fo.add(FORMS_PER_ROW / 2 - 1 - col, 1 + (this.formRows - 1 - row), 10), forms.get(i));
             }
+            buildScenes(w, p, forms);
             w.setWorldTime(6000);
             // Moved by the server, which would otherwise set a client-side move back.
             net.minecraft.entity.player.EntityPlayerMP sp = server.getPlayerList().getPlayers().get(0);
@@ -289,6 +323,35 @@ public final class ModdedOresClientSelfTest {
     }
 
     private static final int FORMS_X = -60, FORMS_PER_ROW = 12;
+    /** The deepslate scenes: a floor (seen from above) and a wall, each with the ores set in a checkerboard. */
+    private static final int SCENE_X = 60, SCENE = 9;
+
+    private static void buildScenes(WorldServer w, BlockPos p, List<IBlockState> forms) {
+        IBlockState deepslate = DeepslateContent.BLOCKS.get("deepslate").getDefaultState();
+        BlockPos floor = p.add(SCENE_X, 0, 0), wall = p.add(SCENE_X + 30, 0, 12);
+        int n = 0;
+        for (int a = 0; a < SCENE; a++) {
+            for (int b = 0; b < SCENE; b++) {
+                IBlockState s = (a + b) % 2 == 1 && n < forms.size() ? forms.get(n++) : deepslate;
+                w.setBlockState(floor.add(a - SCENE / 2, 0, b), s);
+            }
+        }
+        n = 0;
+        for (int a = 0; a < SCENE; a++) {
+            for (int b = 0; b < SCENE; b++) {
+                IBlockState s = (a + b) % 2 == 1 && n < forms.size() ? forms.get(n++) : deepslate;
+                w.setBlockState(wall.add(a - SCENE / 2, 1 + b, 0), s);
+            }
+        }
+    }
+
+    private void lookAtScene(Minecraft mc, boolean floor) {
+        IntegratedServer server = mc.getIntegratedServer();
+        BlockPos o = floor ? this.origin.add(SCENE_X, 0, 0) : this.origin.add(SCENE_X + 30, 0, 12);
+        double x = o.getX() + 0.5, y = floor ? o.getY() + 7.5 : o.getY() + 1 + SCENE / 2.0 - mc.player.getEyeHeight(), z = floor ? o.getZ() + SCENE / 2.0 + 0.5 : o.getZ() - 7.5;
+        float pitch = floor ? 90 : 0;
+        server.addScheduledTask(() -> server.getPlayerList().getPlayers().get(0).connection.setPlayerLocation(x, y, z, 0, pitch));
+    }
     private BlockPos origin;
     private int gridRows, formRows;
 

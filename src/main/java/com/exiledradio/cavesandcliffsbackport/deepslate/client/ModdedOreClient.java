@@ -66,7 +66,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <ul>
  *   <li>{@code cavesandcliffsbackport:block/deepslate_ores/<modid>/<texture path>}: one per texture the original's
  *       model uses. The texture minus the stone it was drawn on (vanilla's, in the current pack or the default one,
- *       or the mod's own stone: what most of its ore textures share) is drawn over deepslate. Overlay layers (mostly
+ *       or the mod's own stone: what most of its ore textures share) is drawn over deepslate, its grey pixels moved to
+ *       deepslate's darker greys as 1.17's own deepslate ores were ({@link OrePainter#onDeepslate}). Overlay layers (mostly
  *       see-through textures, such as glowing ore bits) are used as they are; a texture with no stone to subtract
  *       is kept and listed in the log.</li>
  *   <li>{@code cavesandcliffsbackport:block/deepslate_ores/_form/<modid>/<name>}: the same for the model's main
