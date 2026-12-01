@@ -357,8 +357,6 @@ config.cavesandcliffsbackport.music=Musik
 config.cavesandcliffsbackport.music.tooltip=Die Musik aus 1.18 und die Schallplatte „Otherside“.
 config.cavesandcliffsbackport.caves=Höhlenregionen
 config.cavesandcliffsbackport.caves.tooltip=Wo üppige Höhlen und Tropfsteinhöhlen liegen: die Regionen, die die Höhlenströme ausgestalten.
-config.cavesandcliffsbackport.biomes=Biome
-config.cavesandcliffsbackport.biomes.tooltip=Wie oft die Höhlenbiome dieser Mod generiert werden.
 config.cavesandcliffsbackport.height=Welthöhe
 config.cavesandcliffsbackport.height.tooltip=Die Welthöhe aus 1.18, y -64 bis 319, für neue Welten des Welttyps „Caves & Cliffs“.
 config.cavesandcliffsbackport.changes=Weitere Änderungen
@@ -529,8 +527,6 @@ config.cavesandcliffsbackport.caves.lushRegions=Üppige Regionen
 config.cavesandcliffsbackport.caves.lushRegions.tooltip=Üppige Höhlen: Moos, Azaleen, Höhlenranken, Tonteiche und Tropfblatt in einigen Höhlenregionen neu generierter Chunks.
 config.cavesandcliffsbackport.caves.dripstoneRegions=Tropfsteinregionen
 config.cavesandcliffsbackport.caves.dripstoneRegions.tooltip=Tropfsteinhöhlen: Tropfsteinblöcke und spitzer Tropfstein in einigen Höhlenregionen neu generierter Chunks.
-config.cavesandcliffsbackport.biomes.weights=Gewichtung
-config.cavesandcliffsbackport.biomes.weights.tooltip=Wie oft jedes Höhlenbiom generiert wird, als 'biom=zahl': 1 ist der Standard, 2 verdoppelt es, 0.5 halbiert es, 0 schaltet es ab. Nur ab jetzt generierte Chunks ändern sich; bereits generierte Chunks behalten ihre Höhlen. Bei 1 ist jedes etwa 9%% des Untergrunds, höchstens etwa 44%%. Caves-&-Cliffs-Welten (1.18-Gelände) platzieren sie stattdessen nach dem Klima von 1.18 und nutzen dies nicht.
 config.cavesandcliffsbackport.height.enabled=Aktiviert
 config.cavesandcliffsbackport.height.enabled.tooltip=Der Welttyp „Caves & Cliffs“: eine Oberwelt von y -64 bis 319 wie in 1.18. Andere Welttypen und Dimensionen kommen über height.otherWorldTypes und height.dimensions hinzu; jede zuvor erstellte Welt behält dauerhaft y 0 bis 255. Der Bereich selbst ist fest, y -64 bis 319: Ein Chunk behält die 16 Abschnitte von Vanilla für y 0 bis 255, wo jede 1.12-Mod sie erwartet, und bekommt 4 darüber und 4 darunter in einer Anordnung mit 24 Abschnitten, für die Speichern, Netzwerk, Beleuchtung und Renderer (und ihre Anpassungen für Alfheim, Phosphor, Celeritas, Nothirium, OptiFine) gebaut und getestet sind. Ein anderer Bereich bräuchte eine andere Anordnung, und all das müsste erneut geprüft werden. Entfernt man diese Mod aus einer solchen Welt, bleibt alles von y 0 bis 255 erhalten und alles darunter und darüber geht verloren: Das Grundgestein liegt bei y -64, sodass der Grund der Welt dann bei y 0 offen ist. Lässt sich nicht aktivieren und meldet dies im Log, wenn Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, ein anderes Alfheim als 1.6 oder ein anderes Phosphor als 0.2.6, 0.2.7 oder Hesperus 0.2.9.1 bis 0.2.9.3 installiert ist: Sie verändern dieselben Teile des Spiels.
 config.cavesandcliffsbackport.height.defaultWorldType=Standard-Welttyp

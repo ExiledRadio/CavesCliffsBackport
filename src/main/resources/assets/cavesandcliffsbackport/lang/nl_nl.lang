@@ -357,8 +357,6 @@ config.cavesandcliffsbackport.music=Muziek
 config.cavesandcliffsbackport.music.tooltip=De muziek van 1.18 en de muziekplaat otherside.
 config.cavesandcliffsbackport.caves=Grotgebieden
 config.cavesandcliffsbackport.caves.tooltip=Waar weelderige grotten en druipsteengrotten liggen: de gebieden die de grotstromen versieren.
-config.cavesandcliffsbackport.biomes=Biomen
-config.cavesandcliffsbackport.biomes.tooltip=Hoe vaak de grotbiomen van deze mod gegenereerd worden.
 config.cavesandcliffsbackport.height=Wereldhoogte
 config.cavesandcliffsbackport.height.tooltip=De wereldhoogte van 1.18, y -64 tot 319, voor nieuwe werelden van het wereldtype Caves & Cliffs.
 config.cavesandcliffsbackport.changes=Overige wijzigingen
@@ -529,8 +527,6 @@ config.cavesandcliffsbackport.caves.lushRegions=Weelderige gebieden
 config.cavesandcliffsbackport.caves.lushRegions.tooltip=Weelderige grotten: mos, azalea's, grottenlianen, kleipoelen en druipblad in sommige grotgebieden van nieuw gegenereerde chunks.
 config.cavesandcliffsbackport.caves.dripstoneRegions=Druipsteengebieden
 config.cavesandcliffsbackport.caves.dripstoneRegions.tooltip=Druipsteengrotten: druipsteen en puntige druipsteen in sommige grotgebieden van nieuw gegenereerde chunks.
-config.cavesandcliffsbackport.biomes.weights=Gewichten
-config.cavesandcliffsbackport.biomes.weights.tooltip=Hoe vaak elk grotbioom gegenereerd wordt, als 'bioom=getal': 1 is de standaard, 2 verdubbelt het, 0.5 halveert het, 0 zet het uit. Alleen chunks die vanaf nu gegenereerd worden veranderen; al gegenereerde chunks houden hun grotten. Bij 1 is elk ongeveer 9%% van de ondergrond, hoogstens ongeveer 44%%. Caves & Cliffs-werelden (1.18-terrein) plaatsen ze in plaats daarvan volgens het klimaat van 1.18 en gebruiken dit niet.
 config.cavesandcliffsbackport.height.enabled=Ingeschakeld
 config.cavesandcliffsbackport.height.enabled.tooltip=Het wereldtype Caves & Cliffs: een bovenwereld van y -64 tot 319, zoals in 1.18. Andere wereldtypes en dimensies sluiten aan via height.otherWorldTypes en height.dimensions; elke eerder gemaakte wereld houdt voorgoed y 0 tot 255. Het bereik zelf ligt vast op y -64 tot 319: een chunk houdt de 16 secties van vanilla voor y 0 tot 255, waar elke 1.12-mod ze verwacht, en krijgt er 4 boven en 4 onder bij in een indeling van 24 secties waarvoor opslaan, netwerk, belichting en renderers (en hun patches voor Alfheim, Phosphor, Celeritas, Nothirium, OptiFine) gebouwd en getest zijn. Een ander bereik vraagt een andere indeling en dat alles opnieuw nagekeken. Als je deze mod uit zo'n wereld verwijdert, blijft alles van y 0 tot 255 behouden en gaat alles daaronder en daarboven verloren: de bodemsteen ligt op y -64, dus de bodem van de wereld ligt dan open op y 0. Weigert in te schakelen, en meldt dat in het logboek, als Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, een andere Alfheim dan 1.6 of een andere Phosphor dan 0.2.6, 0.2.7 of Hesperus 0.2.9.1 tot 0.2.9.3 is geïnstalleerd: die veranderen dezelfde delen van het spel.
 config.cavesandcliffsbackport.height.defaultWorldType=Standaardwereldtype

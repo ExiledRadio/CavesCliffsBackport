@@ -357,8 +357,6 @@ config.cavesandcliffsbackport.music=音乐
 config.cavesandcliffsbackport.music.tooltip=1.18 的音乐和 otherside 音乐唱片。
 config.cavesandcliffsbackport.caves=洞穴区域
 config.cavesandcliffsbackport.caves.tooltip=繁茂洞穴和溶洞所在的位置：洞穴溪流所装饰的区域。
-config.cavesandcliffsbackport.biomes=生物群系
-config.cavesandcliffsbackport.biomes.tooltip=本模组的洞穴生物群系的生成频率。
 config.cavesandcliffsbackport.height=世界高度
 config.cavesandcliffsbackport.height.tooltip=1.18 的世界高度（y -64 至 319），用于“Caves & Cliffs”世界类型的新世界。
 config.cavesandcliffsbackport.changes=其他更改
@@ -529,8 +527,6 @@ config.cavesandcliffsbackport.caves.lushRegions=繁茂区域
 config.cavesandcliffsbackport.caves.lushRegions.tooltip=繁茂洞穴：在新生成区块的部分洞穴区域中生成苔藓、杜鹃花丛、洞穴藤蔓、黏土水池和垂滴叶。
 config.cavesandcliffsbackport.caves.dripstoneRegions=溶洞区域
 config.cavesandcliffsbackport.caves.dripstoneRegions.tooltip=溶洞：在新生成区块的部分洞穴区域中生成滴水石块和滴水石锥。
-config.cavesandcliffsbackport.biomes.weights=权重
-config.cavesandcliffsbackport.biomes.weights.tooltip=每种洞穴生物群系的生成频率，格式为“生物群系=数字”：1 为默认，2 加倍，0.5 减半，0 关闭。只影响此后新生成的区块；已生成的区块保留原有洞穴。为 1 时每种约占地下的 9%%，最多约 44%%。Caves & Cliffs 世界（1.18 地形）按 1.18 的气候放置它们，不使用此项。
 config.cavesandcliffsbackport.height.enabled=启用
 config.cavesandcliffsbackport.height.enabled.tooltip=“Caves & Cliffs”世界类型：与 1.18 中一样，主世界的范围为 y -64 至 319。其他世界类型和维度可通过 height.otherWorldTypes 和 height.dimensions 加入；之前创建的所有世界将永久保持 y 0 至 255。范围本身固定为 y -64 至 319：区块在 y 0 至 255 保留原版的 16 个区段（每个 1.12 模组都预期它们在那里），并在上方和下方各增加 4 个，组成 24 区段的布局；存档、网络、光照和渲染器（以及针对 Alfheim、Phosphor、Celeritas、Nothirium、OptiFine 的补丁）都是按此布局构建和测试的。换成其他范围需要另一种布局，并重新检查以上所有内容。从这样的世界中移除本模组后，y 0 至 255 范围内的一切都会保留，而其下方和上方的一切都会丢失：基岩位于 y -64，因此世界底部会在 y 0 处敞开。当安装了 Cubic Chunks、Caves Not Cliffs、Farmer's Future Delight、1.6 以外的 Alfheim，或 0.2.6、0.2.7 及 Hesperus 0.2.9.1 至 0.2.9.3 以外的 Phosphor 时，此选项拒绝开启并在日志中说明原因：它们修改了游戏的相同部分。
 config.cavesandcliffsbackport.height.defaultWorldType=默认世界类型

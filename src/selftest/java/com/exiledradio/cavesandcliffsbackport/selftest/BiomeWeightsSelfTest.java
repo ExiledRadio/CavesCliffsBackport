@@ -1,7 +1,6 @@
 package com.exiledradio.cavesandcliffsbackport.selftest;
 
-import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
-import com.exiledradio.cavesandcliffsbackport.ModConfig;
+import com.exiledradio.backportcore.CoreConfig;
 import com.exiledradio.backportcore.worldgen.BiomeWeights;
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.common.CaveRegions;
@@ -13,7 +12,7 @@ import io.netty.buffer.Unpooled;
 import java.util.Random;
 
 /**
- * {@code biomes.weights} on the 1.12 cave regions: weight 1 is today's regions to the block, 0 none, 2 about twice
+ * Backport Core's {@code biomes.weights} on the 1.12 cave regions: weight 1 is today's regions to the block, 0 none, 2 about twice
  * the share; the thresholds reach clients; and the census of seed 12345 (every 16 blocks over +-8192, three heights)
  * for weights 1, 0 and 3, logged as "SELFTEST CENSUS".
  */
@@ -26,7 +25,7 @@ final class BiomeWeightsSelfTest implements SelfTest {
 
     @Override
     public void run(Check c) throws Exception {
-        String[] saved = ModConfig.biomes.weights;
+        String[] saved = CoreConfig.biomes.weights;
         try {
             parser(c);
             weightOne(c);
@@ -36,20 +35,26 @@ final class BiomeWeightsSelfTest implements SelfTest {
             packet(c);
             census(c);
         } finally {
-            ModConfig.biomes.weights = saved;
+            CoreConfig.biomes.weights = saved;
         }
     }
 
     private static void set(String lush, String dripstone) {
-        ModConfig.biomes.weights = new String[] {"lush_caves=" + lush, "dripstone_caves=" + dripstone};
+        CoreConfig.biomes.weights = new String[] {"cavesandcliffsbackport:lush_caves=" + lush, "cavesandcliffsbackport:dripstone_caves=" + dripstone};
     }
 
     private void parser(Check c) {
-        String[] lines = {"cavesandcliffsbackport:lush_caves=3", "dripstone_caves=nope", "other=5"};
-        c.eq(3.0D, BiomeWeights.parse(lines, "lush_caves", CavesAndCliffsBackport.LOGGER), "a namespaced key is read");
-        c.eq(1.0D, BiomeWeights.parse(lines, "dripstone_caves", CavesAndCliffsBackport.LOGGER), "an unreadable number is 1");
-        c.eq(1.0D, BiomeWeights.parse(new String[0], "lush_caves", CavesAndCliffsBackport.LOGGER), "a missing line is 1");
-        c.eq(1.0D, BiomeWeights.parse(new String[] {"lush_caves=-2"}, "lush_caves", CavesAndCliffsBackport.LOGGER), "a negative number is 1");
+        String id = CavesAndCliffsBackport.MOD_ID;
+        String[] lines = {"cavesandcliffsbackport:lush_caves=3", "dripstone_caves=nope", "other=5", "gamedropsbackport:dripstone_caves=0"};
+        c.eq(3.0D, BiomeWeights.parse(lines, id, "lush_caves", 1.0D, CavesAndCliffsBackport.LOGGER), "a namespaced key is read");
+        c.eq(1.0D, BiomeWeights.parse(lines, id, "dripstone_caves", 1.0D, CavesAndCliffsBackport.LOGGER),
+                "an unreadable number is 1, and another mod's line is not this mod's");
+        c.eq(1.0D, BiomeWeights.parse(new String[0], id, "lush_caves", 1.0D, CavesAndCliffsBackport.LOGGER), "a missing line is 1");
+        c.eq(1.0D, BiomeWeights.parse(new String[] {"lush_caves=-2"}, id, "lush_caves", 1.0D, CavesAndCliffsBackport.LOGGER), "a negative number is 1");
+        c.ok(BiomeWeights.registered(id, "lush_caves") != null && BiomeWeights.registered(id, "dripstone_caves") != null,
+                "both cave biomes are on Core's Biome Weights page");
+        CoreConfig.biomes.weights = new String[] {"cavesandcliffsbackport:lush_caves=2"};
+        c.eq(2.0D, CavesAndCliffsBackport.BIOME_WEIGHTS.get("lush_caves"), "Core's list is what this mod reads");
     }
 
     /** The noise test as it was before weights, for comparison. */
@@ -59,7 +64,7 @@ final class BiomeWeightsSelfTest implements SelfTest {
     }
 
     private void weightOne(Check c) {
-        ModConfig.biomes.weights = new String[] {"lush_caves=1", "dripstone_caves=1"};
+        CoreConfig.biomes.weights = new String[] {"lush_caves=1", "dripstone_caves=1"};
         c.ok(CaveRegions.threshold(1.0D) == CaveRegions.THRESHOLD, "weight 1 is exactly the old threshold");
         c.ok(CaveRegions.lushThreshold() == 0.40 && CaveRegions.dripstoneThreshold() == 0.40, "both at 0.40 by default");
         long seed = 12345L, key = CaveRegions.key(seed);
@@ -78,7 +83,7 @@ final class BiomeWeightsSelfTest implements SelfTest {
         c.eq(0, differ, "weight 1 gives today's regions at 200000 positions");
         c.ok(inRegions > 20000, "and those include regions: " + inRegions);
         // An empty list is weight 1 too.
-        ModConfig.biomes.weights = new String[0];
+        CoreConfig.biomes.weights = new String[0];
         c.ok(CaveRegions.lushThreshold() == 0.40 && CaveRegions.dripstoneThreshold() == 0.40, "no lines: the old threshold");
     }
 

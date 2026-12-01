@@ -77,10 +77,6 @@ public final class ModConfig {
     @Config.LangKey("config.cavesandcliffsbackport.caves")
     @Config.Comment("Where lush and dripstone caves are: the regions the cave streams decorate.")
     public static final Caves caves = new Caves();
-    @Setting.Feature(icon = "cavesandcliffsbackport:moss_block|cavesandcliffsbackport:pointed_dripstone")
-    @Config.LangKey("config.cavesandcliffsbackport.biomes")
-    @Config.Comment("How often this mod's cave biomes generate.")
-    public static final Biomes biomes = new Biomes();
     @Setting.Feature(icon = "minecraft:bedrock")
     @Config.LangKey("config.cavesandcliffsbackport.height")
     @Config.Comment("1.18's world height, y -64 to 319, for new worlds of the Caves & Cliffs world type.")
@@ -193,7 +189,6 @@ public final class ModConfig {
         REDUCED, FULL
     }
 
-
     public static final class Copper {
         @Config.RequiresMcRestart
         @Config.Comment("Copper ore, raw copper, the copper blocks and lightning rods. Off, nothing is registered.")
@@ -302,7 +297,6 @@ public final class ModConfig {
         @Config.Comment("Glow lichen grows on cave walls in newly generated chunks.")
         @Config.LangKey("config.cavesandcliffsbackport.lush.glowLichen")
         public boolean glowLichen = true;
-
 
         @Setting.NewChunks
         @Config.Comment("Azalea trees grow on the surface above lush caves, with rooted dirt running down to the cave.")
@@ -503,17 +497,6 @@ public final class ModConfig {
         @Setting.NewChunks
         @Config.LangKey("config.cavesandcliffsbackport.caves.dripstoneRegions")
         public boolean dripstoneRegions = true;
-    }
-
-    public static final class Biomes {
-        @Config.RequiresWorldRestart
-        @Config.Comment({"How often each cave biome generates, as 'biome=number': 1 is the default, 2 doubles it, 0.5 halves it, 0",
-                "turns it off. Only chunks generated from now on change; chunks already generated keep their caves.",
-                "Each is about 9% of the underground at 1, at most about 44%. Caves & Cliffs worlds (1.18 terrain) place",
-                "them by 1.18's climate instead and do not use this."})
-        @Setting.NewChunks
-        @Config.LangKey("config.cavesandcliffsbackport.biomes.weights")
-        public String[] weights = {"lush_caves=1", "dripstone_caves=1"};
     }
 
     public static final class Height {
