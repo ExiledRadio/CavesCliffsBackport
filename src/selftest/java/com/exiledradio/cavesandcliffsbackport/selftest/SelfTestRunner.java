@@ -108,6 +108,7 @@ public final class SelfTestRunner {
             new RawMachinesSelfTest(),
             new ParityGapsSelfTest(),
             new LegacyLoadSelfTest(),
+            new FfdSafetySelfTest(),
     };
 
     private final List<String> wanted;

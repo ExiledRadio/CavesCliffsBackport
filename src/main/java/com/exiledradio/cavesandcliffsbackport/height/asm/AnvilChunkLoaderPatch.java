@@ -13,7 +13,8 @@ import static com.exiledradio.cavesandcliffsbackport.height.asm.Asm.*;
 /**
  * {@code AnvilChunkLoader}: vanilla's {@code Sections} list keeps exactly the 16 sections of y 0-255, written as
  * vanilla writes them; the sections below 0 and above 255 go to {@code cavesandcliffsbackport:Sections} with a signed
- * {@code Y}, which vanilla never reads ({@code height.HeightHooks}).
+ * {@code Y}, which vanilla never reads ({@code height.HeightHooks}). Reading a chunk first lets a Farmer's Future
+ * Delight region that could not be converted convert it ({@code upgrade.ffd.FfdConversion#readChunk}).
  */
 final class AnvilChunkLoaderPatch extends ClassPatch {
 
@@ -39,6 +40,9 @@ final class AnvilChunkLoaderPatch extends ClassPatch {
         }
 
         m = method(node, "readChunkFromNBT", "func_75823_a", "(" + WORLD_DESC + NBT_DESC + ")" + CHUNK_DESC);
+        // First: a chunk of a Farmer's Future Delight region not converted yet is converted before it is read.
+        m.instructions.insert(list(new VarInsnNode(Opcodes.ALOAD, 1), new VarInsnNode(Opcodes.ALOAD, 2),
+                hooks("readChunk", "(" + WORLD_DESC + NBT_DESC + ")V")));
         for (AbstractInsnNode n : expect("read.sections", m, 1, icst(16),
                 x -> x.getOpcode() == Opcodes.ANEWARRAY && EBS.equals(((TypeInsnNode) x).desc))) {
             replace(m, n, list(new VarInsnNode(Opcodes.ALOAD, 1), heights("sections", "(" + WORLD_DESC + ")I")));

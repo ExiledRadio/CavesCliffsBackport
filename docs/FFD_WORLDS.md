@@ -33,8 +33,8 @@ there (so the bottom is open at y 0), and FFD's items and mobs are gone.
 
 `FfdConversion.worldConstructed`, from `HeightHooks.worldConstructed` (the overworld's constructor, server side), before
 the world's height is read and before any chunk loads. It runs when `level.dat` lists FFD blocks, FFD is not installed,
-and `data/cavesandcliffsbackport_ffd.dat` does not exist; and only if `WorldUpgrade.refusal()` is null (extended
-height on). Otherwise nothing is changed and FML asks as before.
+and `data/cavesandcliffsbackport_ffd.dat` does not exist or says `State` `partial`; and only if
+`WorldUpgrade.refusal()` is null (extended height on). Otherwise nothing is changed and FML asks as before.
 
 1. `level.dat` is copied to `level.dat.before-ffd-conversion`. The old id tables are read from that copy, so a
    restart after a crash reads the same ones.
@@ -42,7 +42,10 @@ height on). Otherwise nothing is changed and FML asks as before.
    (Forge keeps their ids reserved as dummy air blocks); items, entities, enchantments, potions and potion types are
    remapped to the backports' (Forge keeps the FFD name as an alias, so anything not rewritten still loads). An item
    target two FFD items share (FFD's four dyes are 1.12's one) cannot take two ids, so those are only rewritten.
-3. **Every region file of every dimension**, chunk by chunk, into a temporary file moved over the old one:
+3. **Every region file of every dimension**, chunk by chunk, into a temporary file moved over the old one. Each file
+   is first copied to `ffd-backup/` at the same path (`ffd-backup/region/r.0.0.mca`, `ffd-backup/DIM-1/region/...`),
+   once: a copy already there is never replaced, so it is always the file from before the conversion. The world needs
+   room for a second copy of its region files. A file whose backup fails is not converted. Per file:
    * blocks: old state (id, meta) to new through `ffd/mapping.txt` (`FfdTable`); `Palette` too, for RoughlyEnoughIDs and
      JustEnoughIDs; an FFD block with no installed counterpart becomes air and is counted;
    * other mods' blocks (vanilla's mostly) at an unused meta: FFD's wet form, now the dry block (1.12 reads an unused
@@ -58,12 +61,35 @@ height on). Otherwise nothing is changed and FML asks as before.
      an item with none becomes an empty stack;
    * the chunk gets `cavesandcliffsbackport:FromFFD`, and one that has it is copied as it is: a restart after a crash
      finishes the rest without converting anything twice.
-4. Player files (`playerdata/`, and a single player's tag in `level.dat`) get the same item and mob renames.
+4. Player files (`playerdata/`, and a single player's tag in `level.dat`) get the same item and mob renames; each
+   `playerdata/` file is backed up to `ffd-backup/playerdata/` first.
 5. **Height** (`ffd_cac` only): `WorldUpgrade.convertedFullHeight` makes it an upgraded world whose every chunk is
    old and done: the height file says -64..319, the terrain file 1.18, and the world type becomes Caves & Cliffs. New
    chunks blend toward the old ones and no new structure reaches into them, as after `/cavesandcliffs upgradeworld`,
    but no chunk is given a new part below 0 (they have FFD's).
 6. The state file is written last, with the counts; the log says what was converted and lists what was lost.
+
+### A file that fails
+
+A region or player file that cannot be converted (open in another program, a full disk, a chunk that cannot be read,
+a header listing more chunks than `RegionFile` could open) is left as it was. The state file then says `State`
+`partial` and lists the file in `Failed` (paths inside the world), and the log has one ERROR line naming every such
+file with why, and pointing to `ffd-backup/` (a file whose backup failed is marked `NOT backed up`).
+
+* **Next start**: only the files in `Failed` are converted again (with the same id tables, read from
+  `level.dat.before-ffd-conversion`); the state becomes `converted` when none fails, and the retry's counts are added.
+  This repeats at every start until they convert.
+* **Meanwhile** (the session that failed and every one until the retry succeeds): the game must not read a chunk of
+  such a region with FFD's numbers in it: FFD's block ids are dummy air to it, its sections below 0 are in a list it
+  does not read, and saving the chunk would lose all of that for good. So `AnvilChunkLoader.readChunkFromNBT` starts
+  with `HeightHooks.readChunk`, which converts the chunk's tag (`FfdConversion.readChunk`) before the game reads it,
+  any chunk of a region still listed, on whatever thread reads it. Such a chunk is not dropped when FFD never
+  populated it (it is being read already); this mod's decorator populates it. When the game saves a chunk of a listed
+  region (`ChunkDataEvent.Save`), it gets `cavesandcliffsbackport:FromFFD`, so the retry copies it as it is instead
+  of converting it twice. Chunks the game never loaded are left for the retry.
+* A file the game itself cannot open (still locked) is out of reach of both: the game makes its chunks again, as for
+  any unreadable region file. The original is in `ffd-backup/` unless the log says it is not.
+* `-Dcavesandcliffsbackport.ffd.fail=<path or file name>[,...]` makes those files fail after their backup, for tests.
 
 A world FFD made with another type (0-255) gets steps 1-4 and stays 0-255.
 
@@ -121,6 +147,25 @@ against the world before, through the table; `tools/ffd/census.py` counts blocks
 * A second start does not convert again.
 * Found by the test: Caves & Cliffs' terrain took FFD's dummy kelp and seagrass (first by name) for new ocean chunks;
   `StateMap.byModernName` now skips dummy blocks.
+
+### Failed files (2026-11-30)
+
+Rig `G:\VBPTest\ffdsafety` (a copy of `ffdfamily` with this build), each world a copy of `world-ffd-pristine`:
+
+* Clean: the same counts as above, `ffd-backup/region/` holds the four region files, and `census.py` of the result is
+  identical in every field to the same world converted by the 1.2.1 build before this change.
+* `-Dcavesandcliffsbackport.ffd.fail=region/r.0.-1.mca` (the spawn region): state `partial`, `Failed`
+  `[region/r.0.-1.mca]`, the ERROR line, the backup byte-identical to the original. The markers (all in that region)
+  load as the backports' blocks, the chest keeps its items. On disk afterwards: the 55 chunks the game loaded are
+  converted and marked, the 224 it never loaded are FFD's still. Next start without the property: `1 of 1 file(s)
+  tried again converted`, state `converted`, no FFD id in any chunk, backup still the original; `compare.py` gives
+  the same 270 differences as the clean run (double plant tops), and `census.py` is identical to the clean world's
+  but for the number of chunks carrying `FromFFD`.
+* `r.-1.0.mca` read-only (a real failure): `RegionFile` cannot open it and prints an error; the header check fails
+  it (`read 0 of its 79 chunks`) instead of moving an empty file over it; the file is unchanged. Read-only cleared,
+  the next start converts it and `compare.py` again gives only the 270.
+* Self-test `ffdsafety` (`./gradlew runServer -Pselftest=ffdsafety`, part of `all`): a one-chunk FFD world in a
+  temporary folder, forced failure, read-time conversion, retry, and a third start that changes nothing (20 checks).
 
 Not tested: a single-player world (same code, integrated server), a 0-255 world FFD made, RoughlyEnoughIDs or
 JustEnoughIDs together with FFD, worlds of FFD before 1.6.1 (the table is 1.6.1's; the 347 block names of an FFD 1.4.6

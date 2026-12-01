@@ -223,6 +223,22 @@ public final class HeightHooks {
         return overridden;
     }
 
+    /** A world's save directory (the overworld's, for every dimension), or null. */
+    @Nullable
+    public static File saveDirectory(World world) {
+        return worldDirectory(world.getSaveHandler());
+    }
+
+    /**
+     * Head of {@code AnvilChunkLoader.readChunkFromNBT}, any thread, with the chunk's {@code Level} tag: a chunk of a
+     * Farmer's Future Delight region file the conversion could not rewrite is converted before it is read.
+     */
+    public static void readChunk(World world, NBTTagCompound level) {
+        if (com.exiledradio.cavesandcliffsbackport.upgrade.ffd.FfdConversion.lazyActive()) {
+            com.exiledradio.cavesandcliffsbackport.upgrade.ffd.FfdConversion.readChunk(world, saveDirectory(world), level);
+        }
+    }
+
     @Nullable
     private static File worldDirectory(@Nullable ISaveHandler handler) {
         try {
