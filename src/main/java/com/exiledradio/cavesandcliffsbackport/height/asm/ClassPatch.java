@@ -1,7 +1,6 @@
 package com.exiledradio.cavesandcliffsbackport.height.asm;
 
-import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.ClassWriter;
+import com.exiledradio.backportcore.asm.AsmUtil;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -45,8 +44,7 @@ public abstract class ClassPatch {
     }
 
     public final byte[] transform(byte[] bytes) {
-        ClassNode node = new ClassNode();
-        new ClassReader(bytes).accept(node, 0);
+        ClassNode node = AsmUtil.read(bytes);
         this.complete = true;
         try {
             apply(node);
@@ -67,10 +65,8 @@ public abstract class ClassPatch {
         }
         // Frames are kept, not recomputed: computing them would load classes from inside a transformer. Every patch
         // either keeps the stack at each jump as it was, or adds its own frame.
-        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
-        node.accept(writer);
         HeightCorePlugin.LOG.debug("Extended height: patched {}.", this.target);
-        return writer.toByteArray();
+        return AsmUtil.write(node);
     }
 
     /** Records one site as found or not. */

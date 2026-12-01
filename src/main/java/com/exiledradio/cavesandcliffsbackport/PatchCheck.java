@@ -4,8 +4,6 @@ import com.exiledradio.cavesandcliffsbackport.height.asm.ChangesTransformer;
 import com.exiledradio.cavesandcliffsbackport.height.asm.HeightCorePlugin;
 import com.exiledradio.cavesandcliffsbackport.height.asm.HeightTransformer;
 
-import net.minecraftforge.fml.common.FMLCommonHandler;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +16,8 @@ import java.util.Map;
  * <p>Why: Mojang's classes that Forge does not patch keep ProGuard's stack-map frames, which mark a local TOP once
  * vanilla stops reading it. A patch that loads such a local is a VerifyError only in the real game, and only once the
  * class is linked: the dev runs recompile Minecraft with javac and never show it, and extended height's own start-up
- * check loads its targets without linking them. Without the property this does nothing.
+ * check loads its targets without linking them. Without the property this does nothing. The check itself is
+ * Backport Core's.
  */
 public final class PatchCheck {
 
@@ -42,25 +41,9 @@ public final class PatchCheck {
         return out;
     }
 
-    /** Runs the check when the property asks for it. */
+    /** Runs the check when the property asks for it (Core's {@code PatchCheck.verifyPatchedClasses}). */
     static void runIfAsked() {
-        if (!Boolean.getBoolean(PROPERTY)) {
-            return;
-        }
-        boolean client = FMLCommonHandler.instance().getSide().isClient();
-        List<String> targets = targets(client);
-        int failed = 0;
-        for (String target : targets) {
-            try {
-                Class.forName(target, true, PatchCheck.class.getClassLoader());
-            } catch (Throwable t) {
-                failed++;
-                CavesAndCliffsBackport.LOGGER.error("PATCHCHECK FAIL {}: {}", target, t.toString().split("\n")[0], t);
-            }
-        }
-        if (failed == 0) {
-            CavesAndCliffsBackport.LOGGER.info("PATCHCHECK ok {} patched classes loaded and verified ({}{}).", targets.size(),
-                    client ? "client" : "server", HeightCorePlugin.active() ? ", extended height on" : "");
-        }
+        com.exiledradio.backportcore.util.PatchCheck.verifyPatchedClasses(CavesAndCliffsBackport.MOD_ID, CavesAndCliffsBackport.LOGGER,
+                PatchCheck::targets, java.util.Collections.<String>emptyList(), HeightCorePlugin.active() ? ", extended height on" : "");
     }
 }

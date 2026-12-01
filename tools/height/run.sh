@@ -23,6 +23,9 @@ cp="$cp$sep$(find_jar com.google.code.findbugs/jsr305 jsr305-3.0.1.jar)$sep$(win
 # Mixin's API, for height.asm.StellarCoreMixinPlugin (any 0.8 copy in the cache; only compiled against).
 cp="$cp$sep$(win "$(find "$g/modules-2/files-2.1/org.spongepowered/mixin" -name 'mixin-0.8*.jar' | head -1)")"
 cp="$cp$sep$(find_jar com.google.code.gson/gson gson-2.8.0.jar)"
+# Backport Core's dev jar (deps/, as for the build), for asm.AsmUtil: the coremod helpers the patches share.
+core="$(sed -n 's/^core_version=//p' "$root/gradle.properties" | tr -d '\r')"
+cp="$cp$sep$(win "$root/deps/BackportCore-$core-dev.jar")"
 mkdir -p "$out"
 src="$root/src/main/java/com/exiledradio/cavesandcliffsbackport/height"
 "$javac" -nowarn -proc:none -encoding UTF-8 -cp "$cp" -d "$out" "$src"/HeightLayout.java "$src"/AlfheimKey.java "$src"/asm/*.java "$here"/*.java

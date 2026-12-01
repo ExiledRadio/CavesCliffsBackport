@@ -1,10 +1,9 @@
 package com.exiledradio.cavesandcliffsbackport.height.asm;
 
+import com.exiledradio.backportcore.asm.AsmUtil;
 import net.minecraft.launchwrapper.IClassTransformer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -122,18 +121,6 @@ public final class ChangesTransformer implements IClassTransformer {
 
     // ------------------------------------------------------------------------------------------
 
-    private static ClassNode read(byte[] bytes) {
-        ClassNode node = new ClassNode();
-        new ClassReader(bytes).accept(node, 0);
-        return node;
-    }
-
-    private static byte[] write(ClassNode node) {
-        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
-        node.accept(writer);
-        return writer.toByteArray();
-    }
-
     private static List<AbstractInsnNode> sites(String what, MethodNode m, int count, P... pattern) {
         List<AbstractInsnNode> found = find(m, pattern);
         if (count >= 0 ? found.size() != count : found.isEmpty()) {
@@ -154,7 +141,7 @@ public final class ChangesTransformer implements IClassTransformer {
 
     /** Minecarts in water (1.17). */
     private static byte[] cart(byte[] bytes) {
-        ClassNode node = read(bytes);
+        ClassNode node = AsmUtil.read(bytes);
         MethodNode update = method(node, "onUpdate", "func_70071_h_", "()V");
         MethodNode max = method(node, "getMaximumSpeed", "func_174898_m", "()D");
         MethodNode forgeMax = method(node, "getMaxSpeed", "getMaxSpeed", "()D");
@@ -175,12 +162,12 @@ public final class ChangesTransformer implements IClassTransformer {
         for (AbstractInsnNode r : dragRet) {
             drag.instructions.insertBefore(r, self(hook("cartDrag", "(" + CART_DESC + ")V")));
         }
-        return write(node);
+        return AsmUtil.write(node);
     }
 
     /** Shulker box items spill their contents when destroyed (1.17). */
     private static byte[] item(byte[] bytes) {
-        ClassNode node = read(bytes);
+        ClassNode node = AsmUtil.read(bytes);
         MethodNode m = method(node, "attackEntityFrom", "func_70097_a", "(Lnet/minecraft/util/DamageSource;F)Z");
         List<AbstractInsnNode> dead = sites("EntityItem.attackEntityFrom", m, 1,
                 aload(0), invoke(Opcodes.INVOKEVIRTUAL, "setDead", "func_70106_y", "()V"));
@@ -188,12 +175,12 @@ public final class ChangesTransformer implements IClassTransformer {
             return null;
         }
         m.instructions.insertBefore(dead.get(0), self(hook("itemDestroyed", "(Lnet/minecraft/entity/item/EntityItem;)V")));
-        return write(node);
+        return AsmUtil.write(node);
     }
 
     /** Plants on mycelium (1.17): {@code canSustainPlant} is super's answer through the hook. */
     private static byte[] mycelium(byte[] bytes) {
-        ClassNode node = read(bytes);
+        ClassNode node = AsmUtil.read(bytes);
         String desc = "(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;"
                 + "Lnet/minecraft/util/EnumFacing;Lnet/minecraftforge/common/IPlantable;)Z";
         if (method(node, "canSustainPlant", "canSustainPlant", desc) != null) {
@@ -213,12 +200,12 @@ public final class ChangesTransformer implements IClassTransformer {
         m.maxStack = 6;
         m.maxLocals = 6;
         node.methods.add(m);
-        return write(node);
+        return AsmUtil.write(node);
     }
 
     /** Anvil names of 50 characters (1.17): the server's limit. */
     private static byte[] net(byte[] bytes) {
-        ClassNode node = read(bytes);
+        ClassNode node = AsmUtil.read(bytes);
         MethodNode m = method(node, "processCustomPayload", "func_147349_a", "(Lnet/minecraft/network/play/client/CPacketCustomPayload;)V");
         List<AbstractInsnNode> limit = sites("NetHandlerPlayServer.processCustomPayload anvil name", m, 1,
                 invoke(Opcodes.INVOKEVIRTUAL, "length", "length", "()I"), icst(35), op(Opcodes.IF_ICMPGT));
@@ -226,7 +213,7 @@ public final class ChangesTransformer implements IClassTransformer {
             return null;
         }
         replace(m, next(limit.get(0)), list(hook("anvilNameLimit", "()I")));
-        return write(node);
+        return AsmUtil.write(node);
     }
 
     /**
@@ -234,7 +221,7 @@ public final class ChangesTransformer implements IClassTransformer {
      * updateEquipmentIfNeeded}, {@code canEquipItem}'s answer goes through a hook with the mob and the item entity.
      */
     private static byte[] living(byte[] bytes) {
-        ClassNode node = read(bytes);
+        ClassNode node = AsmUtil.read(bytes);
         MethodNode m = method(node, "updateEquipmentIfNeeded", "func_175445_a", "(Lnet/minecraft/entity/item/EntityItem;)V");
         List<AbstractInsnNode> equip = sites("EntityLiving.updateEquipmentIfNeeded canEquipItem", m, 1,
                 invoke(Opcodes.INVOKEVIRTUAL, "canEquipItem", "func_175448_a", "(Lnet/minecraft/item/ItemStack;)Z"));
@@ -243,12 +230,12 @@ public final class ChangesTransformer implements IClassTransformer {
         }
         m.instructions.insert(equip.get(0), list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 1),
                 hook("mayPickUp", "(ZLnet/minecraft/entity/EntityLiving;Lnet/minecraft/entity/item/EntityItem;)Z")));
-        return write(node);
+        return AsmUtil.write(node);
     }
 
     /** Absorption hearts under Poison and Wither (1.17). */
     private static byte[] gui(byte[] bytes) {
-        ClassNode node = read(bytes);
+        ClassNode node = AsmUtil.read(bytes);
         MethodNode m = method(node, "renderHealth", "renderHealth", "(II)V");
         List<AbstractInsnNode> full = sites("GuiIngameForge.renderHealth absorption", m, 1, icst(144), op(Opcodes.IADD));
         List<AbstractInsnNode> half = sites("GuiIngameForge.renderHealth absorption half", m, 1, icst(153), op(Opcodes.IADD));
@@ -258,12 +245,12 @@ public final class ChangesTransformer implements IClassTransformer {
         for (AbstractInsnNode n : new AbstractInsnNode[] {full.get(0), half.get(0)}) {
             m.instructions.insert(next(n), new MethodInsnNode(Opcodes.INVOKESTATIC, CLIENT_HOOKS, "absorptionU", "(I)I", false));
         }
-        return write(node);
+        return AsmUtil.write(node);
     }
 
     /** Sprinting past walls (1.18). */
     private static byte[] playerSP(byte[] bytes) {
-        ClassNode node = read(bytes);
+        ClassNode node = AsmUtil.read(bytes);
         MethodNode m = method(node, "onLivingUpdate", "func_70636_d", "()V");
         List<AbstractInsnNode> hit = sites("EntityPlayerSP.onLivingUpdate sprint", m, 1,
                 aload(0), field(Opcodes.GETFIELD, "collidedHorizontally", "field_70123_F"));
@@ -272,7 +259,7 @@ public final class ChangesTransformer implements IClassTransformer {
         }
         replace(m, next(hit.get(0)), list(new MethodInsnNode(Opcodes.INVOKESTATIC, CLIENT_HOOKS, "sprintBlocked",
                 "(Lnet/minecraft/client/entity/EntityPlayerSP;)Z", false)));
-        return write(node);
+        return AsmUtil.write(node);
     }
 
     /**
@@ -281,7 +268,7 @@ public final class ChangesTransformer implements IClassTransformer {
      * (only {@code this}). The hooks pose only an entity holding a spyglass up.
      */
     private static byte[] biped(byte[] bytes) {
-        ClassNode node = read(bytes);
+        ClassNode node = AsmUtil.read(bytes);
         MethodNode m = method(node, "setRotationAngles", "func_78087_a", "(FFFFFFLnet/minecraft/entity/Entity;)V");
         if (m == null) {
             LOG.warn("Other Changes: ModelBiped.setRotationAngles not found; the spyglass pose is skipped.");
@@ -300,7 +287,7 @@ public final class ChangesTransformer implements IClassTransformer {
         }
         m.instructions.insert(list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 7),
                 new MethodInsnNode(Opcodes.INVOKESTATIC, SPYGLASS_POSE, "pre", "(" + model + "Lnet/minecraft/entity/Entity;)V", false)));
-        return write(node);
+        return AsmUtil.write(node);
     }
 
     /** The names, for the self-test's report. */

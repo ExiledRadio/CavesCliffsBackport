@@ -1,5 +1,6 @@
 package com.exiledradio.cavesandcliffsbackport.height.asm;
 
+import com.exiledradio.backportcore.asm.AsmUtil;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
@@ -60,6 +61,12 @@ public final class HeightCorePlugin implements IFMLLoadingPlugin {
 
     @Override
     public String[] getASMTransformerClass() {
+        // AsmUtil.RESOURCE is a constant, so this loads nothing. With an older Core (or none) no transformer is
+        // registered, and FML reaches its missing-dependency screen instead of failing on the first patched class.
+        if (HeightCorePlugin.class.getClassLoader().getResource(AsmUtil.RESOURCE) == null) {
+            LOG.error("Backport Core 1.6.0 or later is not on the class path: no patch registered.");
+            return new String[0];
+        }
         return new String[] {HeightTransformer.class.getName(), ChangesTransformer.class.getName()};
     }
 

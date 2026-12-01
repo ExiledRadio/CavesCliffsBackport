@@ -1,5 +1,6 @@
 package com.exiledradio.cavesandcliffsbackport.height.asm;
 
+import com.exiledradio.backportcore.asm.AsmUtil;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.FieldInsnNode;
@@ -17,7 +18,8 @@ import java.util.List;
 /**
  * The pattern language the patches are written in. A pattern is a run of consecutive real instructions (labels,
  * line numbers and frames between them are skipped); members match by MCP name (dev) or SRG name (an instance), plus
- * descriptor. Nothing here loads a class.
+ * descriptor. Nothing here loads a class. The plain helpers underneath (matching a name, finding a method, the next
+ * real instruction, reading and writing classes) are Backport Core's {@link AsmUtil}.
  */
 public final class Asm {
 
@@ -102,7 +104,7 @@ public final class Asm {
     }
 
     public static boolean is(String name, String mcp, String srg) {
-        return name.equals(mcp) || name.equals(srg);
+        return AsmUtil.named(name, mcp, srg);
     }
 
     static Integer intValue(AbstractInsnNode n) {
@@ -120,21 +122,12 @@ public final class Asm {
     }
 
     public static MethodNode method(org.objectweb.asm.tree.ClassNode node, String mcp, String srg, String desc) {
-        for (MethodNode m : node.methods) {
-            if (is(m.name, mcp, srg) && desc.equals(m.desc)) {
-                return m;
-            }
-        }
-        return null;
+        return AsmUtil.method(node, mcp, srg, desc);
     }
 
     /** The next real instruction after {@code n}, or null. */
     public static AbstractInsnNode next(AbstractInsnNode n) {
-        AbstractInsnNode i = n.getNext();
-        while (i != null && i.getOpcode() < 0) {
-            i = i.getNext();
-        }
-        return i;
+        return AsmUtil.next(n);
     }
 
     /** The real instruction {@code k} steps after {@code n} (0 is {@code n}). */
