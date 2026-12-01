@@ -131,6 +131,8 @@ Every feature can be turned off in Backport Core's settings screen, under Mod Op
 
 **[Game Drops Backport](https://www.curseforge.com/minecraft/mc-mods/game-drops-backport)**: installed when a world is created, it adds the dappled forest and the sulfur caves. Baby goats and axolotls get 26.1's baby models.
 
+Mods tested with the backports, with versions: [COMPATIBILITY.md](https://github.com/ExiledRadio/BackportCore/blob/main/docs/COMPATIBILITY.md). Report others in the Discord.
+
 ## Requirements
 
 Minecraft 1.12.2 with Forge 14.23.5.2847 or newer, and [Backport Core](https://www.curseforge.com/minecraft/mc-mods/backport-core) 1.5.0 or newer. The CurseForge app installs Backport Core with it. [Fluidlogged API](https://www.curseforge.com/minecraft/mc-mods/fluidlogged-api) 3.3.3 or newer is optional, for waterlogged blocks. [Alfheim](https://www.curseforge.com/minecraft/mc-mods/alfheim-lighting-engine) 1.6 is optional and recommended, for faster world generation.
