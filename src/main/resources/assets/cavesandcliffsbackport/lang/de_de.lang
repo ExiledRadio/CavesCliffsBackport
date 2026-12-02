@@ -314,16 +314,6 @@ subtitles.cavesandcliffsbackport.item.ink_sac.use=Tintenbeutel kleckst
 # --- goat ---
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.description=Steige in ein Boot und mach mit einer Ziege die Fliege
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.title=Ohne Geiß kein Preis!
-entity.cavesandcliffsbackport.goat.name=Ziege
-subtitles.cavesandcliffsbackport.entity.goat.ambient=Ziege meckert
-subtitles.cavesandcliffsbackport.entity.goat.death=Ziege stirbt
-subtitles.cavesandcliffsbackport.entity.goat.eat=Ziege frisst
-subtitles.cavesandcliffsbackport.entity.goat.hurt=Ziege nimmt Schaden
-subtitles.cavesandcliffsbackport.entity.goat.long_jump=Ziege springt
-subtitles.cavesandcliffsbackport.entity.goat.milk=Ziege wird gemolken
-subtitles.cavesandcliffsbackport.entity.goat.prepare_ram=Ziege stampft
-subtitles.cavesandcliffsbackport.entity.goat.ram_impact=Ziege rammt
-subtitles.cavesandcliffsbackport.entity.goat.screaming.ambient=Ziege schreit
 # --- blocks ---
 advancements.cavesandcliffsbackport.fall_from_world_height.description=Stürze im freien Fall von der Weltobergrenze (die maximale Bauhöhe) bis zur Weltuntergrenze und überlebe
 advancements.cavesandcliffsbackport.fall_from_world_height.title=Höhlen & Klippen

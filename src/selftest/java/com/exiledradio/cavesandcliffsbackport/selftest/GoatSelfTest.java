@@ -1,10 +1,11 @@
 package com.exiledradio.cavesandcliffsbackport.selftest;
 
+import com.exiledradio.backportcore.goat.EntityAIGoatRam;
+import com.exiledradio.backportcore.goat.EntityGoat;
+import com.exiledradio.backportcore.goat.Goats;
 import com.exiledradio.cavesandcliffsbackport.ModConfig;
 import com.exiledradio.cavesandcliffsbackport.common.Advancements;
 import com.exiledradio.cavesandcliffsbackport.common.Content;
-import com.exiledradio.cavesandcliffsbackport.goat.EntityAIGoatRam;
-import com.exiledradio.cavesandcliffsbackport.goat.EntityGoat;
 import com.exiledradio.cavesandcliffsbackport.goat.GoatContent;
 
 import net.minecraft.entity.Entity;
@@ -124,11 +125,18 @@ public final class GoatSelfTest implements SelfTest {
     // ------------------------------------------------------------------------------------------
 
     private void registration(Check c) {
-        EntityEntry entry = ForgeRegistries.ENTITIES.getValue(Content.id("goat"));
-        if (!c.ok(entry != null && entry.getEntityClass() == EntityGoat.class, "entity cavesandcliffsbackport:goat")) {
+        EntityEntry entry = ForgeRegistries.ENTITIES.getValue(Goats.GOAT);
+        if (!c.ok(entry != null && entry.getEntityClass() == EntityGoat.class, "entity backportcore:goat (Core's since 1.6.0)")) {
             return;
         }
-        c.eq(15, EntityRegistry.instance().lookupModSpawn(EntityGoat.class, false).getModEntityId(), "entity id");
+        EntityEntry old = ForgeRegistries.ENTITIES.getValue(Content.id("goat"));
+        c.ok(old == null || old == entry, "no goat of our own under cavesandcliffsbackport:goat");
+        c.ok(Goats.requesters().contains(Content.id("x").getNamespace()), "we asked Core for it: " + Goats.requesters());
+        c.ok(Goats.legacy() == null, "no older backport's goat beside it");
+        c.eq(3, EntityRegistry.instance().lookupModSpawn(EntityGoat.class, false).getModEntityId(), "Core's entity id");
+        Goats.Settings used = Goats.settings();
+        c.ok(used != null && used.spawnWeight() == ModConfig.goats.spawnWeight && used.ramming() == ModConfig.goats.ramming
+                && java.util.Arrays.equals(used.spawnBiomes(), ModConfig.goats.spawnBiomes), "Core uses our goat settings");
         c.ok(entry.getEgg() != null, "spawn egg");
         if (entry.getEgg() != null) {
             c.eq(0xA59B8E, entry.getEgg().primaryColor, "egg color");
@@ -136,11 +144,12 @@ public final class GoatSelfTest implements SelfTest {
         }
         int sounds = 0;
         for (String e : new String[] {"ambient", "death", "eat", "hurt", "long_jump", "milk", "prepare_ram", "ram_impact"}) {
-            sounds += ForgeRegistries.SOUND_EVENTS.containsKey(Content.id("entity.goat." + e)) ? 1 : 0;
-            sounds += ForgeRegistries.SOUND_EVENTS.containsKey(Content.id("entity.goat.screaming." + e)) ? 1 : 0;
+            sounds += ForgeRegistries.SOUND_EVENTS.containsKey(core("entity.goat." + e)) ? 1 : 0;
+            sounds += ForgeRegistries.SOUND_EVENTS.containsKey(core("entity.goat.screaming." + e)) ? 1 : 0;
+            sounds += ForgeRegistries.SOUND_EVENTS.containsKey(Content.id("entity.goat." + e)) ? 100 : 0;
         }
-        sounds += ForgeRegistries.SOUND_EVENTS.containsKey(Content.id("entity.goat.step")) ? 1 : 0;
-        c.eq(17, sounds, "sound events");
+        sounds += ForgeRegistries.SOUND_EVENTS.containsKey(core("entity.goat.step")) ? 1 : 0;
+        c.eq(17, sounds, "Core's 17 sound events, none of ours");
 
         EntityGoat goat = new EntityGoat(c.world);
         c.eq(10.0F, goat.getMaxHealth(), "health");
@@ -154,6 +163,10 @@ public final class GoatSelfTest implements SelfTest {
         c.eq(1.0D, goat.ramDamage(), "kid ram damage");
         c.eq(0.45F, goat.width, "kid width");
         c.eq(0.65F, goat.height, "kid height");
+    }
+
+    private static net.minecraft.util.ResourceLocation core(String path) {
+        return new net.minecraft.util.ResourceLocation("backportcore", path);
     }
 
     private void savedData(Check c) {

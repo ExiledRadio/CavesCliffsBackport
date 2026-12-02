@@ -6,7 +6,7 @@ import com.exiledradio.cavesandcliffsbackport.babies.client.model.BabyAxolotlMod
 import com.exiledradio.cavesandcliffsbackport.babies.client.model.BabyGoatModel;
 import com.exiledradio.cavesandcliffsbackport.babies.client.render.BabyRender;
 import com.exiledradio.cavesandcliffsbackport.babies.client.render.BabyWrapper;
-import com.exiledradio.cavesandcliffsbackport.goat.EntityGoat;
+import com.exiledradio.backportcore.goat.EntityGoat;
 
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;

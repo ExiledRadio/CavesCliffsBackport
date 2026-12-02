@@ -7,7 +7,7 @@ import com.exiledradio.backportcore.client.model.MeshDefinition;
 import com.exiledradio.backportcore.client.model.ModelPart;
 import com.exiledradio.backportcore.client.model.PartDefinition;
 import com.exiledradio.backportcore.client.model.PartPose;
-import com.exiledradio.cavesandcliffsbackport.goat.EntityGoat;
+import com.exiledradio.backportcore.goat.EntityGoat;
 
 /**
  * 26.3's {@code BabyGoatModel}: {@code QuadrupedModel.setupAnim} and {@code GoatModel}'s horns (the baby has small

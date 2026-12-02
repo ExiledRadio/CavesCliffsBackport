@@ -1,4 +1,4 @@
-"""Stream Gt assets: the goat texture, its sounds, its name and the boat advancement.
+"""Stream Gt assets: the boat advancement. The goat itself (texture, sounds, name) is Backport Core's since Core 1.6.0.
 
     python tools/goat/generate.py
 """
@@ -10,8 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import assets  # noqa: E402
 
 M = assets.MODID
-lang = ["entity.%s.goat.name=%s" % (M, assets.name("entity.minecraft.goat"))]
-assets.texture("entity/goat/goat")
+lang = []
 
 # 1.17's "Whatever Floats Your Goat!". It has no item of ours to hang an item_exists condition on, so it
 # loads only when our own condition (goat/GoatCondition, named in advancements/_factories.json) says goats are on.
@@ -26,11 +25,5 @@ data = json.load(open(full, encoding="utf-8"))
 data["conditions"] = [{"type": "%s:goats" % M}]
 assets.write_json("advancements/%s.json" % path, data)
 
-events = {}
-for e in ("ambient", "death", "eat", "hurt", "long_jump", "milk", "prepare_ram", "ram_impact"):
-    events["entity.goat." + e] = assets.copy_sound("entity.goat." + e)
-    events["entity.goat.screaming." + e] = assets.copy_sound("entity.goat.screaming." + e)
-events["entity.goat.step"] = assets.copy_sound("entity.goat.step")
-assets.merge_sounds("goat", events)
-assets.merge_lang("goat", sorted(lang) + assets.subtitle_lines(events))
-print("goat: %d lang lines, %d sound events" % (len(lang), len(events)))
+assets.merge_lang("goat", sorted(lang))
+print("goat: %d lang lines" % len(lang))

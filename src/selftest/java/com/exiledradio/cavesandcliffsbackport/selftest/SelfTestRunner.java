@@ -118,6 +118,7 @@ public final class SelfTestRunner {
             new LegacyLoadSelfTest(),
             new FfdSafetySelfTest(),
             new LocateBiomesSelfTest(),
+            new GoatCarrySelfTest(),
     };
 
     private final List<String> wanted;
@@ -164,7 +165,8 @@ public final class SelfTestRunner {
                     && !(test instanceof UpgradeSelfTest) && !(test instanceof IdsSelfTest)
                     && !(test instanceof HybridSelfTest) && !(test instanceof HeightDimensionsSelfTest)
                     && !(test instanceof FlatSelfTest) && !(test instanceof StructSnowSelfTest)
-                    && !(test instanceof LocateBiomesSelfTest);
+                    && !(test instanceof LocateBiomesSelfTest)
+                    && !(test instanceof SelfTest.ByNameOnly);
             if (all || this.wanted.contains(test.name())) {
                 check.section(test.name());
                 clearEntities(world);

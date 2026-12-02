@@ -314,16 +314,6 @@ subtitles.cavesandcliffsbackport.item.ink_sac.use=イカスミで染める
 # --- goat ---
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.description=ヤギと一緒にボートに乗り、浮かぶ
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.title=あなたのヤギたい様に！
-entity.cavesandcliffsbackport.goat.name=ヤギ
-subtitles.cavesandcliffsbackport.entity.goat.ambient=ヤギが鳴く
-subtitles.cavesandcliffsbackport.entity.goat.death=ヤギが死ぬ
-subtitles.cavesandcliffsbackport.entity.goat.eat=ヤギが食べる
-subtitles.cavesandcliffsbackport.entity.goat.hurt=ヤギがダメージを受ける
-subtitles.cavesandcliffsbackport.entity.goat.long_jump=ヤギが跳ねる
-subtitles.cavesandcliffsbackport.entity.goat.milk=ヤギが搾乳される
-subtitles.cavesandcliffsbackport.entity.goat.prepare_ram=ヤギが足を踏み鳴らす
-subtitles.cavesandcliffsbackport.entity.goat.ram_impact=ヤギがぶつかる
-subtitles.cavesandcliffsbackport.entity.goat.screaming.ambient=ヤギが鳴く
 # --- blocks ---
 advancements.cavesandcliffsbackport.fall_from_world_height.description=ワールドの頂上（限界高度）からワールドの底へ落下し、生き残る
 advancements.cavesandcliffsbackport.fall_from_world_height.title=洞窟と崖

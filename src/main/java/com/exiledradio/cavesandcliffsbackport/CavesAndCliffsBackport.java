@@ -68,6 +68,8 @@ public final class CavesAndCliffsBackport {
         // placement).
         com.exiledradio.backportcore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         NetworkHandler.init();
+        // Goats are Backport Core's since 1.6.0: ask for them with our settings.
+        com.exiledradio.cavesandcliffsbackport.goat.GoatContent.preInit();
         com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateContent.preInit();
         com.exiledradio.cavesandcliffsbackport.copper.CopperContent.preInit();
         com.exiledradio.cavesandcliffsbackport.amethyst.AmethystContent.preInit();
@@ -101,7 +103,6 @@ public final class CavesAndCliffsBackport {
         com.exiledradio.cavesandcliffsbackport.lush.LushContent.init();
         com.exiledradio.cavesandcliffsbackport.powdersnow.PowderSnowContent.init();
         com.exiledradio.cavesandcliffsbackport.glowsquid.GlowSquidContent.init();
-        com.exiledradio.cavesandcliffsbackport.goat.GoatContent.init();
         if (com.exiledradio.cavesandcliffsbackport.candle.CandleContent.enabled()) {
             com.exiledradio.cavesandcliffsbackport.candle.CandleDispense.register();
         }

@@ -103,7 +103,7 @@ public final class VanillaAdvancements {
         try {
             if (two != null && two != twoByTwo) {
                 changed |= bred(two, AXOLOTL_CRITERION, Content.id("axolotl"));
-                changed |= bred(two, GOAT_CRITERION, Content.id("goat"));
+                changed |= bred(two, GOAT_CRITERION, com.exiledradio.backportcore.goat.Goats.GOAT);
             }
             if (diet != null && diet != balancedDiet && ForgeRegistries.ITEMS.containsKey(Content.id("glow_berries"))) {
                 JsonObject item = new JsonObject();

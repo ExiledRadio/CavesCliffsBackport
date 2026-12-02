@@ -314,16 +314,6 @@ subtitles.cavesandcliffsbackport.item.ink_sac.use=Чорнило нанесен�
 # --- goat ---
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.description=Сядьте в човен і пливіть із козою
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.title=Вовк, коза і капуста
-entity.cavesandcliffsbackport.goat.name=Коза
-subtitles.cavesandcliffsbackport.entity.goat.ambient=Коза мекає
-subtitles.cavesandcliffsbackport.entity.goat.death=Коза гине
-subtitles.cavesandcliffsbackport.entity.goat.eat=Коза їсть
-subtitles.cavesandcliffsbackport.entity.goat.hurt=Козу поранено
-subtitles.cavesandcliffsbackport.entity.goat.long_jump=Коза скаче
-subtitles.cavesandcliffsbackport.entity.goat.milk=Коза доїться
-subtitles.cavesandcliffsbackport.entity.goat.prepare_ram=Коза тупає
-subtitles.cavesandcliffsbackport.entity.goat.ram_impact=Коза буцає
-subtitles.cavesandcliffsbackport.entity.goat.screaming.ambient=Коза волає
 # --- blocks ---
 advancements.cavesandcliffsbackport.fall_from_world_height.description=Впадіть із найвищої точки світу (ліміт будівництва) до самого низу і виживіть
 advancements.cavesandcliffsbackport.fall_from_world_height.title=Печери та скелі
