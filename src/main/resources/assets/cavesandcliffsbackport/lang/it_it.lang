@@ -357,8 +357,6 @@ config.cavesandcliffsbackport.music=Musica
 config.cavesandcliffsbackport.music.tooltip=La musica della 1.18 e il disco musicale Otherside.
 config.cavesandcliffsbackport.caves=Regioni delle caverne
 config.cavesandcliffsbackport.caves.tooltip=Dove si trovano le caverne rigogliose e le caverne di speleotemi: le regioni che i flussi delle caverne decorano.
-config.cavesandcliffsbackport.biomes=Biomi
-config.cavesandcliffsbackport.biomes.tooltip=Quanto spesso vengono generati i biomi di grotta di questa mod.
 config.cavesandcliffsbackport.height=Altezza del mondo
 config.cavesandcliffsbackport.height.tooltip=L'altezza del mondo della 1.18, da y -64 a 319, per i nuovi mondi del tipo "Caves & Cliffs".
 config.cavesandcliffsbackport.changes=Altre modifiche
@@ -529,8 +527,6 @@ config.cavesandcliffsbackport.caves.lushRegions=Regioni rigogliose
 config.cavesandcliffsbackport.caves.lushRegions.tooltip=Caverne rigogliose: muschio, azalee, rampicanti delle caverne, pozze d'argilla e piantaforma in alcune regioni delle caverne dei chunk appena generati.
 config.cavesandcliffsbackport.caves.dripstoneRegions=Regioni di speleotemi
 config.cavesandcliffsbackport.caves.dripstoneRegions.tooltip=Caverne di speleotemi: blocchi di speleotema e speleotemi appuntiti in alcune regioni delle caverne dei chunk appena generati.
-config.cavesandcliffsbackport.biomes.weights=Pesi
-config.cavesandcliffsbackport.biomes.weights.tooltip=Quanto spesso viene generato ogni bioma di grotta, come 'bioma=numero': 1 è il valore predefinito, 2 lo raddoppia, 0.5 lo dimezza, 0 lo disattiva. Cambiano solo i chunk generati da ora in poi; quelli già generati conservano le loro grotte. Con 1 ciascuno occupa circa il 9%% del sottosuolo, al massimo circa il 44%%. I mondi Caves & Cliffs (terreno della 1.18) li collocano in base al clima della 1.18 e non usano questa impostazione.
 config.cavesandcliffsbackport.height.enabled=Attivato
 config.cavesandcliffsbackport.height.enabled.tooltip=Il tipo di mondo "Caves & Cliffs": un Overworld da y -64 a 319, come nella 1.18. Altri tipi di mondo e dimensioni si aggiungono con height.otherWorldTypes e height.dimensions; ogni mondo creato in precedenza mantiene per sempre y da 0 a 255. L'intervallo in sé è fisso, da y -64 a 319: un chunk mantiene le 16 sezioni vanilla per y da 0 a 255, dove ogni mod 1.12 se le aspetta, e ne aggiunge 4 sopra e 4 sotto in una disposizione a 24 sezioni per cui salvataggio, rete, illuminazione e renderer (e le loro patch per Alfheim, Phosphor, Celeritas, Nothirium, OptiFine) sono tutti costruiti e testati. Un altro intervallo richiederebbe un'altra disposizione e di ricontrollare tutto questo. Rimuovere questa mod da un mondo del genere conserva tutto da y 0 a 255 e perde tutto ciò che sta sotto e sopra: il bedrock si trova a y -64, quindi il fondo del mondo resta aperto a y 0. Si rifiuta di attivarsi, e lo segnala nel log, quando è installata Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, un Alfheim diverso dalla 1.6 o un Phosphor diverso dalla 0.2.6, dalla 0.2.7 o da Hesperus 0.2.9.1-0.2.9.3: modificano le stesse parti del gioco.
 config.cavesandcliffsbackport.height.defaultWorldType=Tipo di mondo predefinito

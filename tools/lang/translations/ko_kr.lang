@@ -186,10 +186,6 @@ config.cavesandcliffsbackport.caves.lushRegions=무성한 지역
 config.cavesandcliffsbackport.caves.lushRegions.tooltip=무성한 동굴: 새로 생성되는 청크의 일부 동굴 지역에 이끼, 진달래, 동굴 덩굴, 점토 웅덩이, 흘림잎이 생깁니다.
 config.cavesandcliffsbackport.caves.dripstoneRegions=점적석 지역
 config.cavesandcliffsbackport.caves.dripstoneRegions.tooltip=점적석 동굴: 새로 생성되는 청크의 일부 동굴 지역에 점적석과 뾰족한 점적석이 생깁니다.
-config.cavesandcliffsbackport.biomes=생물 군계
-config.cavesandcliffsbackport.biomes.tooltip=이 모드의 동굴 생물 군계가 생성되는 빈도입니다.
-config.cavesandcliffsbackport.biomes.weights=가중치
-config.cavesandcliffsbackport.biomes.weights.tooltip=각 동굴 생물 군계가 생성되는 빈도로, '생물군계=숫자' 형식입니다. 1이 기본값이고 2는 두 배, 0.5는 절반, 0은 끕니다. 지금부터 생성되는 청크만 바뀌며, 이미 생성된 청크는 동굴을 그대로 유지합니다. 1이면 각각 지하의 약 9%%, 최대 약 44%%입니다. Caves & Cliffs 세계(1.18 지형)는 1.18의 기후에 따라 배치하며 이 설정을 쓰지 않습니다.
 config.cavesandcliffsbackport.height.enabled=활성화
 config.cavesandcliffsbackport.height.enabled.tooltip=Caves & Cliffs 세계 유형: 1.18처럼 y -64부터 319까지의 오버월드입니다. 다른 월드 유형과 차원은 height.otherWorldTypes와 height.dimensions로 추가할 수 있습니다. 이전에 만든 모든 세계는 계속 y 0부터 255까지를 유지합니다. 범위 자체는 y -64부터 319까지로 고정입니다: 청크는 모든 1.12 모드가 기대하는 y 0부터 255까지 바닐라의 16개 구역을 그대로 두고, 위로 4개, 아래로 4개를 더한 24구역 배치를 씁니다. 저장, 네트워크, 조명, 렌더러(그리고 Alfheim, Phosphor, Celeritas, Nothirium, OptiFine용 패치)가 모두 이 배치에 맞춰 만들어지고 테스트되었습니다. 다른 범위는 다른 배치와 이 모든 것의 재확인이 필요합니다. 이런 세계에서 이 모드를 제거하면 y 0부터 255까지는 모두 남지만 그 아래와 위는 모두 사라집니다: 기반암이 y -64에 있으므로 세계의 바닥이 y 0에서 뚫리게 됩니다. Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, 1.6이 아닌 Alfheim 또는 0.2.6, 0.2.7, Hesperus 0.2.9.1~0.2.9.3이 아닌 Phosphor가 설치되어 있으면 켜지지 않으며 로그에 그 사실을 기록합니다: 이 모드들은 게임의 같은 부분을 변경합니다.
 config.cavesandcliffsbackport.height.defaultWorldType=기본 세계 유형

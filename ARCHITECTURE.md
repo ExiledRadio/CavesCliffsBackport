@@ -21,7 +21,8 @@ Other top-level classes:
 
 - `PatchCheck` (code root): the release-jar check behind `tools/release/boot-server.sh`; loads every class the
   coremods patch so the JVM verifies it.
-- `common/BiomeWeights`: the `biomes.weights` setting for the cave biomes.
+- `CavesAndCliffsBackport.BIOME_WEIGHTS`: registers this mod's biomes with Backport Core's one `biomes.weights` list and reads
+  them (Core 1.6.0 `worldgen.BiomeWeights`, set on Core's Biome Weights page).
 - `common/Compat`: soft integrations with the family (composter hand-over, stonecutter recipes).
 - `common/CaveRegions`: the 3D lush and dripstone cave regions in Default worlds (PLAN, "Shared by the cave streams").
 

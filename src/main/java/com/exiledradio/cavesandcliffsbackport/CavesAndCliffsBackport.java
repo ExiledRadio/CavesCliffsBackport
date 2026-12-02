@@ -1,5 +1,6 @@
 package com.exiledradio.cavesandcliffsbackport;
 
+import com.exiledradio.backportcore.worldgen.BiomeWeights;
 import com.exiledradio.cavesandcliffsbackport.network.NetworkHandler;
 
 import net.minecraftforge.fml.common.Mod;
@@ -41,6 +42,15 @@ public final class CavesAndCliffsBackport {
     public static final String VERSION = "@VERSION@";
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
+
+    /**
+     * How often lush and dripstone caves generate in Default and the other 1.12 world types: this mod's lines in Backport
+     * Core's one {@code biomes.weights} list (Core 1.6.0), set on Core's Biome Weights page. Core read this mod's own
+     * list, from before, across once. Caves &amp; Cliffs worlds (1.18 terrain) don't use them.
+     */
+    public static final BiomeWeights BIOME_WEIGHTS = BiomeWeights.of(MOD_ID)
+            .register("lush_caves", 1.0D, "cavesandcliffsbackport:moss_block")
+            .register("dripstone_caves", 1.0D, "cavesandcliffsbackport:pointed_dripstone");
 
     @Mod.Instance(MOD_ID)
     public static CavesAndCliffsBackport instance;

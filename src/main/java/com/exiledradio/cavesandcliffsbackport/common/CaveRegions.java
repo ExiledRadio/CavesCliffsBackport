@@ -161,10 +161,10 @@ public final class CaveRegions {
 
     private static Cached thresholds() {
         Cached c = cached;
-        String[] now = ModConfig.biomes.weights;
+        String[] now = BiomeWeights.lines();
         if (c.from != now) {
-            c = new Cached(now, threshold(BiomeWeights.parse(now, "lush_caves", CavesAndCliffsBackport.LOGGER)),
-                    threshold(BiomeWeights.parse(now, "dripstone_caves", CavesAndCliffsBackport.LOGGER)));
+            c = new Cached(now, threshold(CavesAndCliffsBackport.BIOME_WEIGHTS.get("lush_caves")),
+                    threshold(CavesAndCliffsBackport.BIOME_WEIGHTS.get("dripstone_caves")));
             cached = c;
         }
         return c;
