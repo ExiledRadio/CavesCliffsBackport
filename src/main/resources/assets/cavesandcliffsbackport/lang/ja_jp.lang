@@ -329,6 +329,36 @@ tile.cavesandcliffsbackport.light.name=ライトブロック
 
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
+cavesandcliffsbackport.customize.title=ワールドのカスタマイズ: Caves & Cliffs
+cavesandcliffsbackport.customize.reset=リセット
+cavesandcliffsbackport.customize.preset=ワールドプリセット
+cavesandcliffsbackport.customize.preset.sub=バニラのワールドタイプです。同じタイプなら、シードはバニラと同じワールドになります。
+cavesandcliffsbackport.customize.preset.normal=通常
+cavesandcliffsbackport.customize.preset.normal.sub=1.18の標準の地形です。
+cavesandcliffsbackport.customize.preset.normal.info=1.18の標準のオーバーワールドで、バニラのデフォルトのワールドタイプと同じです。
+cavesandcliffsbackport.customize.preset.large_biomes=大きなバイオーム
+cavesandcliffsbackport.customize.preset.large_biomes.sub=バイオームと大陸が4倍の幅になります。
+cavesandcliffsbackport.customize.preset.large_biomes.info=バニラの「大きなバイオーム」です。バイオーム、大陸、侵食が4倍の幅になります。洞窟、川、山の尾根の大きさは変わりません。
+cavesandcliffsbackport.customize.preset.amplified=アンプリファイド
+cavesandcliffsbackport.customize.preset.amplified.sub=建築限界まで届く山々。
+cavesandcliffsbackport.customize.preset.amplified.info=バニラの「アンプリファイド」です。丘は2倍の高さ、山はY座標320まで届きます。性能の低いコンピューターでは探索が重くなります。
+cavesandcliffsbackport.customize.modded=他のMODのバイオーム
+cavesandcliffsbackport.customize.modded.sub=他のMODのバイオームを、TerraBlenderが配置するリージョンとして生成します。
+cavesandcliffsbackport.customize.share=ワールドに占める割合
+cavesandcliffsbackport.customize.share.sub=ワールドのうち、他のMODのリージョンが占める割合です。
+cavesandcliffsbackport.customize.share.value=%s%%
+cavesandcliffsbackport.customize.share.info=ワールドのうち、他のMODのバイオームのリージョンが占める割合です。黄色の目印はコンフィグのリージョンの重みです。海、川、洞窟は100%%でも1.18のままです。
+cavesandcliffsbackport.customize.regionSize=リージョンの大きさ
+cavesandcliffsbackport.customize.regionSize.sub=1段階ごとにリージョンの幅が2倍になります。
+cavesandcliffsbackport.customize.regionSize.value=%s
+cavesandcliffsbackport.customize.regionSize.info=TerraBlenderのリージョンサイズです。1つのリージョンのバイオームを共有する範囲の広さを決めます。黄色の目印はコンフィグの値です。
+cavesandcliffsbackport.customize.mod.biomes=%sのバイオーム
+cavesandcliffsbackport.customize.mod.info=このMODのバイオームをこのワールドで生成するかどうかです。
+cavesandcliffsbackport.customize.weights=バイオームの頻度
+cavesandcliffsbackport.customize.weights.sub=各バックポートのバイオームが生成される頻度です。すべてのワールドに適用されます。
+cavesandcliffsbackport.customize.weights.open=バイオームの頻度...
+cavesandcliffsbackport.customize.weights.info=Backport Coreの「バイオームの頻度」ページを開きます。この重みはファミリー共通の1つのリストで、すべてのワールドに適用されます。
+cavesandcliffsbackport.customize.note=気温、降水量、陸地の大きさのスライダーはありません。シードで生成される内容が変わってしまい、シードはバニラと一致させているためです。
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=深層岩と石

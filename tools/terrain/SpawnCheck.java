@@ -20,7 +20,7 @@ public final class SpawnCheck {
                 long seed = Long.parseLong(f[0]);
                 int x = Integer.parseInt(f[1]);
                 int z = Integer.parseInt(f[2]);
-                OverworldNoise noise = new OverworldNoise(seed);
+                OverworldNoise noise = new OverworldNoise(seed, 0, ToolPreset.PRESET);
                 int[] ours = new SpawnSearch(noise, new ColumnCache(noise)).find();
                 seeds++;
                 if (ours[0] != x || ours[1] != z) {

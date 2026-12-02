@@ -329,6 +329,36 @@ tile.cavesandcliffsbackport.light.name=Światło
 
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
+cavesandcliffsbackport.customize.title=Dostosuj świat: Caves & Cliffs
+cavesandcliffsbackport.customize.reset=Zresetuj
+cavesandcliffsbackport.customize.preset=Szablon świata
+cavesandcliffsbackport.customize.preset.sub=Typy światów z podstawowej gry. Ziarna dają ten sam świat co w podstawowej grze przy tym samym typie.
+cavesandcliffsbackport.customize.preset.normal=Normalny
+cavesandcliffsbackport.customize.preset.normal.sub=Domyślny teren z wersji 1.18.
+cavesandcliffsbackport.customize.preset.normal.info=Domyślny Overworld z wersji 1.18, taki sam jak domyślny typ świata w podstawowej grze.
+cavesandcliffsbackport.customize.preset.large_biomes=Wielkie biomy
+cavesandcliffsbackport.customize.preset.large_biomes.sub=Biomy i kontynenty cztery razy szersze.
+cavesandcliffsbackport.customize.preset.large_biomes.info=Wielkie biomy z podstawowej gry: biomy, kontynenty i erozja są cztery razy szersze. Jaskinie, rzeki i grzbiety górskie zachowują swój rozmiar.
+cavesandcliffsbackport.customize.preset.amplified=Powiększony
+cavesandcliffsbackport.customize.preset.amplified.sub=Góry aż do limitu budowy.
+cavesandcliffsbackport.customize.preset.amplified.info=Powiększony świat z podstawowej gry: wzgórza dwa razy wyższe, góry do y 320. Wolny w eksploracji na słabszych komputerach.
+cavesandcliffsbackport.customize.modded=Biomy z innych modów
+cavesandcliffsbackport.customize.modded.sub=Biomy z innych modów, w regionach rozmieszczanych przez TerraBlender.
+cavesandcliffsbackport.customize.share=Udział w świecie
+cavesandcliffsbackport.customize.share.sub=Jaka część świata to regiony z innych modów.
+cavesandcliffsbackport.customize.share.value=%s%%
+cavesandcliffsbackport.customize.share.info=Udział świata w regionach z biomami z innych modów. Żółty znacznik to waga regionów z konfiguracji. Oceany, rzeki i jaskinie pozostają takie jak w 1.18 nawet przy 100%%.
+cavesandcliffsbackport.customize.regionSize=Rozmiar regionów
+cavesandcliffsbackport.customize.regionSize.sub=Każdy stopień podwaja szerokość regionów.
+cavesandcliffsbackport.customize.regionSize.value=%s
+cavesandcliffsbackport.customize.regionSize.info=Rozmiar regionów z TerraBlendera: jak duże są obszary, które dzielą biomy jednego regionu. Żółty znacznik to wartość z konfiguracji.
+cavesandcliffsbackport.customize.mod.biomes=Biomy: %s
+cavesandcliffsbackport.customize.mod.info=Czy biomy tego moda są generowane w tym świecie.
+cavesandcliffsbackport.customize.weights=Częstość biomów
+cavesandcliffsbackport.customize.weights.sub=Jak często generują się biomy każdego backportu, w każdym świecie.
+cavesandcliffsbackport.customize.weights.open=Częstość biomów...
+cavesandcliffsbackport.customize.weights.info=Otwiera stronę „Częstość biomów” z Backport Core. Te wagi to jedna lista całej rodziny i obowiązują w każdym świecie.
+cavesandcliffsbackport.customize.note=Nie ma suwaków temperatury, opadów ani rozmiaru lądu: zmieniłyby to, co tworzy ziarno, a ziarna są zgodne z podstawową grą.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=Łupek i kamień

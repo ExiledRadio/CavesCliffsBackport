@@ -57,6 +57,21 @@ final class VanillaWorld {
     final Map<Biome, Integer> biomeIds = new IdentityHashMap<>();
     final Holder<Biome>[] holders;
 
+    /** -Dpreset=normal|large_biomes|amplified: the overworld's noise settings (WorldGenSettings.create's level types). */
+    static net.minecraft.resources.ResourceKey<NoiseGeneratorSettings> presetKey() {
+        String p = System.getProperty("preset", "normal");
+        switch (p) {
+            case "large_biomes":
+                return NoiseGeneratorSettings.LARGE_BIOMES;
+            case "amplified":
+                return NoiseGeneratorSettings.AMPLIFIED;
+            case "normal":
+                return NoiseGeneratorSettings.OVERWORLD;
+            default:
+                throw new IllegalArgumentException("unknown preset " + p);
+        }
+    }
+
     static synchronized void boot() throws Exception {
         if (access != null) {
             return;
@@ -89,7 +104,7 @@ final class VanillaWorld {
     VanillaWorld(long seed) throws Exception {
         boot();
         this.seed = seed;
-        generator = WorldGenSettings.makeDefaultOverworld(access, seed);
+        generator = WorldGenSettings.makeOverworld(access, seed, presetKey());
         router = generator.router();
         settings = generator.settings.value();
         Field pickerField = NoiseBasedChunkGenerator.class.getDeclaredField("globalFluidPicker");

@@ -32,7 +32,7 @@ public final class VanillaSpawnDump {
         }
         try (PrintWriter p = new PrintWriter(new File(out, "spawns.txt"), "UTF-8")) {
             for (long seed : seeds) {
-                BlockPos pos = WorldGenSettings.makeDefaultOverworld(access, seed).climateSampler().findSpawnPosition();
+                BlockPos pos = WorldGenSettings.makeOverworld(access, seed, VanillaWorld.presetKey()).climateSampler().findSpawnPosition();
                 p.println(seed + " " + pos.getX() + " " + pos.getZ());
             }
         }

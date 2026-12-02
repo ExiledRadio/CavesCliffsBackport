@@ -104,7 +104,7 @@ public final class ColumnCache {
             int level = blendSurface[slot];
             if (level == NO_SURFACE) {
                 int at = slot * OverworldNoise.COL_SIZE;
-                level = OverworldNoise.preliminarySurfaceLevel(blendValues[at + OverworldNoise.COL_OFFSET],
+                level = noise.preliminarySurface(blendValues[at + OverworldNoise.COL_OFFSET],
                     blendValues[at + OverworldNoise.COL_FACTOR]);
                 blendSurface[slot] = level;
             }
@@ -114,7 +114,7 @@ public final class ColumnCache {
         int level = surface[slot];
         if (level == NO_SURFACE) {
             int at = slot * OverworldNoise.COL_SIZE;
-            level = OverworldNoise.preliminarySurfaceLevel(values[at + OverworldNoise.COL_OFFSET],
+            level = noise.preliminarySurface(values[at + OverworldNoise.COL_OFFSET],
                 values[at + OverworldNoise.COL_FACTOR]);
             surface[slot] = level;
         }

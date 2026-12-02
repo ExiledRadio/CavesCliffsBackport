@@ -329,6 +329,36 @@ tile.cavesandcliffsbackport.light.name=光源
 
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
+cavesandcliffsbackport.customize.title=自訂世界：Caves & Cliffs
+cavesandcliffsbackport.customize.reset=重設
+cavesandcliffsbackport.customize.preset=世界預設
+cavesandcliffsbackport.customize.preset.sub=原版的世界類型。相同類型下，種子產生的世界與原版一致。
+cavesandcliffsbackport.customize.preset.normal=預設
+cavesandcliffsbackport.customize.preset.normal.sub=1.18 的預設地形。
+cavesandcliffsbackport.customize.preset.normal.info=1.18 的預設主世界，與原版的預設世界類型相同。
+cavesandcliffsbackport.customize.preset.large_biomes=大型生態域
+cavesandcliffsbackport.customize.preset.large_biomes.sub=生態域和大陸寬度變為四倍。
+cavesandcliffsbackport.customize.preset.large_biomes.info=原版的大型生態域：生態域、大陸和侵蝕的寬度變為四倍。洞穴、河流和山脊大小不變。
+cavesandcliffsbackport.customize.preset.amplified=巨大化世界
+cavesandcliffsbackport.customize.preset.amplified.sub=山脈高至建築高度上限。
+cavesandcliffsbackport.customize.preset.amplified.info=原版的巨大化世界：丘陵高度加倍，山脈最高到 y 320。在效能較低的電腦上探索會很慢。
+cavesandcliffsbackport.customize.modded=模組生態域
+cavesandcliffsbackport.customize.modded.sub=其他模組的生態域，依 TerraBlender 的方式分區域放置。
+cavesandcliffsbackport.customize.share=佔世界的比例
+cavesandcliffsbackport.customize.share.sub=世界中屬於其他模組區域的比例。
+cavesandcliffsbackport.customize.share.value=%s%%
+cavesandcliffsbackport.customize.share.info=世界中屬於其他模組生態域區域的比例。黃色標記是設定檔中的區域權重。海洋、河流和洞穴即使在 100%% 時也保持 1.18 的樣子。
+cavesandcliffsbackport.customize.regionSize=區域大小
+cavesandcliffsbackport.customize.regionSize.sub=每一檔使區域寬度加倍。
+cavesandcliffsbackport.customize.regionSize.value=%s
+cavesandcliffsbackport.customize.regionSize.info=TerraBlender 的區域大小：共用同一區域生態域的範圍有多大。黃色標記是設定檔中的值。
+cavesandcliffsbackport.customize.mod.biomes=%s 的生態域
+cavesandcliffsbackport.customize.mod.info=是否在此世界中產生此模組的生態域。
+cavesandcliffsbackport.customize.weights=生態域頻率
+cavesandcliffsbackport.customize.weights.sub=各個 Backport 的生態域產生的頻率，對所有世界生效。
+cavesandcliffsbackport.customize.weights.open=生態域頻率...
+cavesandcliffsbackport.customize.weights.info=開啟 Backport Core 的「生態域頻率」頁面。這些權重是整個系列共用的一份列表，對所有世界生效。
+cavesandcliffsbackport.customize.note=沒有溫度、降雨量或陸地大小的滑塊：它們會改變種子產生的結果，而種子需要與原版一致。
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=深板岩與石頭

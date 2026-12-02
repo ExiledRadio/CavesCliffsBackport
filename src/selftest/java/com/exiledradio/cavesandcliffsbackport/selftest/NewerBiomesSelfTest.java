@@ -58,7 +58,7 @@ final class NewerBiomesSelfTest {
                 "the generator places trees_cherry only with the 1.20 biomes");
         check.eq((e & Editions.PALE) != 0, DecorationSource.places(world, "pale_garden_vegetation"),
                 "the generator places pale_garden_vegetation only with the 1.21.4 biome");
-        OverworldNoise noise = new OverworldNoise(world.getSeed(), e);
+        OverworldNoise noise = new OverworldNoise(world.getSeed(), e, generator.preset());
         BiomeSource source = new BiomeSource(noise, new ColumnCache(noise), new Climate(e));
         if ((e & Editions.PALE) != 0) {
             paleGarden(check, world, generator, noise, source, e);

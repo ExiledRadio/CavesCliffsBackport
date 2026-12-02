@@ -52,7 +52,7 @@ public final class VanillaFillBench {
         double[] ms = new double[rounds];
         long checksum = 0L;
         for (int round = 0; round <= rounds; round++) {
-            NoiseBasedChunkGenerator generator = WorldGenSettings.makeDefaultOverworld(access, seed);
+            NoiseBasedChunkGenerator generator = WorldGenSettings.makeOverworld(access, seed, VanillaWorld.presetKey());
             NoiseRouter router = generator.router();
             NoiseGeneratorSettings settings = generator.settings.value();
             Aquifer.FluidPicker picker = (Aquifer.FluidPicker) pickerField.get(generator);

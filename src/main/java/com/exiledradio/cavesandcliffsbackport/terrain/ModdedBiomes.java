@@ -276,16 +276,12 @@ public final class ModdedBiomes {
      * then the world is 1.18's.
      */
     @Nullable
-    static ModdedBiomes create(long seed, OverworldNoise noise, Climate climate) {
-        if (!ModConfig.height.moddedBiomes) {
+    static ModdedBiomes create(long seed, OverworldNoise noise, Climate climate, WorldOptions options) {
+        if (!ModConfig.height.moddedBiomes || options.moddedShare == 0) {
             return null;
         }
-        Set<String> excluded = new java.util.HashSet<>();
-        for (String s : ModConfig.height.moddedBiomesExcluded) {
-            if (s != null && !s.trim().isEmpty()) {
-                excluded.add(s.trim().toLowerCase(Locale.ROOT));
-            }
-        }
+        Set<String> excluded = configExcluded();
+        excluded.addAll(options.excludedMods);
         Map<ResourceLocation, Entry> others = new TreeMap<>((a, b) -> a.toString().compareTo(b.toString()));
         for (BiomeManager.BiomeType type : BiomeManager.BiomeType.values()) {
             Collection<BiomeManager.BiomeEntry> list = BiomeManager.getBiomes(type);
@@ -313,8 +309,7 @@ public final class ModdedBiomes {
         if (!others.isEmpty()) {
             trees[OTHERS] = othersRegion(climate, others, entries, index, plan);
         }
-        int[] weights = {ModConfig.height.vanillaRegionWeight, ModConfig.height.bopRegionWeight,
-                ModConfig.height.bopRareRegionWeight, ModConfig.height.otherModsRegionWeight};
+        int[] weights = weights(trees[BOP] != null, trees[OTHERS] != null, options.moddedShare);
         List<Integer> ids = new ArrayList<>();
         List<Integer> ws = new ArrayList<>();
         for (int r = 0; r < 4; r++) {
@@ -324,7 +319,8 @@ public final class ModdedBiomes {
                 ws.add(weights[r]);
             }
         }
-        if (ids.size() < 2 || entries.isEmpty()) {
+        // Vanilla's region and at least one other; or, at a share of 100%, the modded regions alone.
+        if (entries.isEmpty() || ids.isEmpty() || ids.size() < 2 && ids.get(0) == VANILLA) {
             return null;
         }
         int[] regionIds = new int[ids.size()];
@@ -334,9 +330,96 @@ public final class ModdedBiomes {
             regionWeights[i] = ws.get(i);
         }
         ModdedBiomes m = new ModdedBiomes(seed, noise, climate, entries, trees, regionIds, regionWeights,
-                ModConfig.height.terraBlenderRegionSize, plan.toString());
+                options.regionSize > 0 ? options.regionSize : ModConfig.height.terraBlenderRegionSize, plan.toString());
         m.log();
         return m;
+    }
+
+    /** The config's moddedBiomesExcluded, lowercase. */
+    static Set<String> configExcluded() {
+        Set<String> excluded = new java.util.HashSet<>();
+        for (String s : ModConfig.height.moddedBiomesExcluded) {
+            if (s != null && !s.trim().isEmpty()) {
+                excluded.add(s.trim().toLowerCase(Locale.ROOT));
+            }
+        }
+        return excluded;
+    }
+
+    /**
+     * The region weights (vanilla, Biomes O' Plenty, its rare one, the other mods'): the config's, or with a world's
+     * modded share (percent) vanilla's weight set so the modded regions present take that share of the draws. At 100
+     * vanilla's region is left out; where a modded region names a 1.18 biome (oceans, rivers, caves, many of Biomes O'
+     * Plenty's slots), the 1.18 biome still stands, so the world keeps those.
+     */
+    public static int[] weights(boolean bop, boolean others, int share) {
+        int[] w = {ModConfig.height.vanillaRegionWeight, ModConfig.height.bopRegionWeight,
+                ModConfig.height.bopRareRegionWeight, ModConfig.height.otherModsRegionWeight};
+        if (share < 0) {
+            return w;
+        }
+        int modded = (bop ? w[BOP] + w[BOP_RARE] : 0) + (others ? w[OTHERS] : 0);
+        if (modded <= 0) {
+            return w;
+        }
+        if (share >= 100) {
+            w[VANILLA] = 0;
+        } else {
+            // modded / (modded + vanilla) = share / 100, in whole weights: the modded weights scaled by 100.
+            for (int r = 1; r < w.length; r++) {
+                w[r] *= 100;
+            }
+            w[VANILLA] = (int) Math.round(modded * 100.0D * (100 - share) / share);
+        }
+        return w;
+    }
+
+    /** The modded share (percent) the config's weights give, with the regions present; 0 with none. */
+    static int configShare(boolean bop, boolean others) {
+        int[] w = weights(bop, others, -1);
+        int modded = (bop ? w[BOP] + w[BOP_RARE] : 0) + (others ? w[OTHERS] : 0);
+        return modded <= 0 ? 0 : (int) Math.round(100.0D * modded / (modded + w[VANILLA]));
+    }
+
+    /**
+     * The mods whose overworld biomes can take part (Biomes O' Plenty, and those with biomes in Forge's BiomeManager),
+     * by mod id, with their biome count, the config's exclusions applied. For the Customize screen.
+     */
+    public static Map<String, Integer> participants() {
+        Map<String, Integer> out = new TreeMap<>();
+        if (!ModConfig.height.moddedBiomes) {
+            return out;
+        }
+        Set<String> excluded = configExcluded();
+        Map<ResourceLocation, Entry> others = new TreeMap<>((a, b) -> a.toString().compareTo(b.toString()));
+        for (BiomeManager.BiomeType type : BiomeManager.BiomeType.values()) {
+            Collection<BiomeManager.BiomeEntry> list = BiomeManager.getBiomes(type);
+            if (list == null) {
+                continue;
+            }
+            for (BiomeManager.BiomeEntry e : list) {
+                if (e.biome != null && e.biome.getRegistryName() != null
+                        && !"biomesoplenty".equals(e.biome.getRegistryName().getNamespace())) {
+                    offer(others, excluded, e.biome, e.itemWeight);
+                }
+            }
+        }
+        for (ResourceLocation id : others.keySet()) {
+            out.merge(id.getNamespace(), 1, Integer::sum);
+        }
+        int bop = biomesOPlenty(excluded).size();
+        if (bop > 0) {
+            out.put("biomesoplenty", bop);
+        }
+        return out;
+    }
+
+    /** The modded share (percent) the config's weights give for the mods present, leaving out the given ones. */
+    public static int defaultShare(Set<String> excludedMods) {
+        Map<String, Integer> p = participants();
+        p.keySet().removeAll(excludedMods);
+        boolean bop = p.remove("biomesoplenty") != null;
+        return configShare(bop, !p.isEmpty());
     }
 
     private static int entry(Biome b, List<Entry> entries, Map<Biome, Integer> index) {

@@ -87,7 +87,7 @@ public final class TerrainSelfTest implements SelfTest {
     private static void exact(Check check, WorldServer world, ModernGenerator generator) {
         Chunk chunk = world.getChunkProvider().provideChunk(CX, CZ);
         int e = generator.editions();
-        Pipeline own = new Pipeline(new com.exiledradio.cavesandcliffsbackport.terrain.core.OverworldNoise(world.getSeed(), e),
+        Pipeline own = new Pipeline(new com.exiledradio.cavesandcliffsbackport.terrain.core.OverworldNoise(world.getSeed(), e, generator.preset()),
                 new com.exiledradio.cavesandcliffsbackport.terrain.core.Climate(e), 0, 1024);
         own.setBeards(generator.beards());
         generator.sameDecoration(own);
@@ -151,9 +151,11 @@ public final class TerrainSelfTest implements SelfTest {
 
     /** /locate's answers are starts the core confirms. */
     private static void structures(Check check, WorldServer world, ModernGenerator generator) {
-        // The world's own editions: the strongholds' rings lean toward biomes, and the newer ones move them.
+        // The world's own editions and preset: the strongholds' rings lean toward biomes, and the newer ones (and
+        // Large Biomes) move them.
         com.exiledradio.cavesandcliffsbackport.terrain.core.OverworldNoise noise =
-                new com.exiledradio.cavesandcliffsbackport.terrain.core.OverworldNoise(world.getSeed(), generator.editions());
+                new com.exiledradio.cavesandcliffsbackport.terrain.core.OverworldNoise(world.getSeed(), generator.editions(),
+                        generator.preset());
         ColumnCache columns = new ColumnCache(noise);
         Structures core = new Structures(noise, columns,
                 new BiomeSource(noise, columns, new com.exiledradio.cavesandcliffsbackport.terrain.core.Climate(generator.editions())));

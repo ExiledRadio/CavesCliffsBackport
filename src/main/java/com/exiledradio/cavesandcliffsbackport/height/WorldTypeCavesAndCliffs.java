@@ -12,9 +12,11 @@ import net.minecraft.world.gen.IChunkGenerator;
 /**
  * The "Caves & Cliffs" world type ({@code cavesandcliffs}): an overworld from y -64 to 319.
  *
- * <p>The terrain is 1.18.2's ({@code terrain.ModernGenerator}). A Caves & Cliffs world created before the 1.18
- * terrain existed keeps the terrain it was made with: vanilla 1.12's (same seed, same biomes, same structures as the
- * Default type) with solid stone from y -1 down to bedrock at y -64 ({@link Generator}).
+ * <p>The terrain is 1.18.2's ({@code terrain.ModernGenerator}), with the vanilla preset and modded biome settings the
+ * world's generator options hold ({@code terrain.WorldOptions}; Create World's Customize button). A Caves & Cliffs
+ * world created before the 1.18 terrain existed keeps the terrain it was made with: vanilla 1.12's (same seed, same
+ * biomes, same structures as the Default type) with solid stone from y -1 down to bedrock at y -64
+ * ({@link Generator}).
  *
  * <p>With Cubic Chunks installed the coremod is off, and {@code cubic.CubicWorldType} (this type made cubic) is
  * registered in its place: the same terrain, in Cubic Chunks' cubes.
@@ -33,7 +35,8 @@ public class WorldTypeCavesAndCliffs extends WorldType {
         if (modern != null) {
             return modern;
         }
-        return new Generator(world, world.getSeed(), world.getWorldInfo().isMapFeaturesEnabled(), generatorOptions);
+        // 1.12's terrain (a world made before the 1.18 terrain) never had options; ours are not 1.12's JSON.
+        return new Generator(world, world.getSeed(), world.getWorldInfo().isMapFeaturesEnabled(), "");
     }
 
     @Override
@@ -42,9 +45,16 @@ public class WorldTypeCavesAndCliffs extends WorldType {
         return modern != null ? modern : super.getBiomeProvider(world);
     }
 
+    /** Create World's Customize button: the vanilla presets and the modded biomes ({@code client.CustomizeWorldScreen}). */
     @Override
     public boolean isCustomizable() {
-        return false;
+        return true;
+    }
+
+    @Override
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+    public void onCustomizeButton(net.minecraft.client.Minecraft mc, net.minecraft.client.gui.GuiCreateWorld guiCreateWorld) {
+        com.exiledradio.cavesandcliffsbackport.client.CustomizeWorldScreen.open(mc, guiCreateWorld);
     }
 
     /** Vanilla's overworld generator, then the sections below y 0. */

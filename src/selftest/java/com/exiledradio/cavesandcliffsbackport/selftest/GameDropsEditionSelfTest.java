@@ -38,12 +38,12 @@ final class GameDropsEditionSelfTest {
         distance(check);
         check.ok(ModernLocate.cave(Biomes.ICE_CAVES), "/locate biome answers the ice caves from the 3D noise biome");
         int e = (generator.editions() & ~Editions.GAME_DROPS) | Editions.GAME_DROPS;
-        OverworldNoise noise = new OverworldNoise(world.getSeed(), e);
+        OverworldNoise noise = new OverworldNoise(world.getSeed(), e, generator.preset());
         BiomeSource source = new BiomeSource(noise, new ColumnCache(noise), new Climate(e));
         Pipeline own = new Pipeline(noise, new Climate(e), 0, 1024);
         own.setBeards(generator.beards());
         int without = e & ~(Editions.GAME_DROPS | Editions.DEEP_FREEZE);
-        OverworldNoise plainNoise = new OverworldNoise(world.getSeed(), without);
+        OverworldNoise plainNoise = new OverworldNoise(world.getSeed(), without, generator.preset());
         Pipeline plain = new Pipeline(plainNoise, new Climate(without), 0, 1024);
         plain.setBeards(generator.beards());
         try {

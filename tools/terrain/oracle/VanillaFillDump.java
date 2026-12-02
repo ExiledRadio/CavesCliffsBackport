@@ -59,7 +59,7 @@ public final class VanillaFillDump {
         pickerField.setAccessible(true);
         byte[] blocks = new byte[16 * 16 * 384];
         for (long seed : seeds) {
-            NoiseBasedChunkGenerator generator = WorldGenSettings.makeDefaultOverworld(access, seed);
+            NoiseBasedChunkGenerator generator = WorldGenSettings.makeOverworld(access, seed, VanillaWorld.presetKey());
             NoiseRouter router = generator.router();
             NoiseGeneratorSettings settings = generator.settings.value();
             Aquifer.FluidPicker picker = (Aquifer.FluidPicker) pickerField.get(generator);
