@@ -5,6 +5,7 @@
 *   **Old worlds upgrade to y -64 to 319 as they open**, with level.dat backed up first. Explored chunks keep everything from y 0 up and get 1.18's underground as they load. Set `height.upgradeOldWorlds=false` to keep old worlds as they are.
 *   **A warning before a world changes**: the world list shows what will change, with Back and Continue. Continue zips the whole world into `backups` first. Servers log the warning and make the same zip.
 *   **Customize for Caves & Cliffs worlds**: pick Normal, Large Biomes or Amplified, matching 1.18.2's presets for the seed. With Biomes O' Plenty or another biome mod, set their share of the world, their region size and which mods take part. Servers read it from `generator-settings` in server.properties.
+*   **Biome weights work in Caves & Cliffs worlds**: Backport Core's biome weights (mangrove swamps, warm oceans, cherry groves, the deep dark, lush and dripstone caves and the rest) now scale those biomes in 1.18-terrain worlds too. A weight grows or shrinks the biome's patches where the seed puts them, so a higher weight makes them larger rather than much closer. At 1 nothing changes.
 *   **`/locate biome` finds every 1.18 biome** in Caves & Cliffs worlds. Before, it found only lush and dripstone caves.
 *   **1.18 terrain in Default worlds**: a new switch, off by default, makes new Default worlds Caves & Cliffs worlds.
 *   **Cave frequency and heights**: settings in the Caves category for how often each kind of cave generates and at which heights. The defaults are vanilla's. New chunks only.

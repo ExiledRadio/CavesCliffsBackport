@@ -624,6 +624,21 @@ is Normal with the config's modded biome settings. The string is a preset name a
 Unknown keys are ignored; a string that cannot be read means Normal and a warning in the log. The preset is
 fixed once the world exists (changing it would change what the seed makes); the modded keys are read at every load.
 
+## Biome weights (2026-12-02)
+
+`ClimateWeights` makes Backport Core's `biomes.weights` work in the 1.18 terrain. With every overworld weight 1,
+`ModernTerrain` builds the plain `Climate`, so worlds are byte-identical to before (census of seed 12345 vs
+release-1128: identical). Otherwise each leaf competes by `sqrt(distance) - margin[biome]`, only against leaves of
+the plain winner's kind (land, ocean, river, shore, mushroom), so a land biome never spreads onto ocean. A cave
+biome's box grows or shrinks by its margin (signed box distance), its depth range unchanged. Weight 0 never wins.
+
+The margins are calibrated per world on its own climate (128 x 128 columns 256 blocks apart, cave biomes at seven
+heights), by bisection, with three rounds when several biomes are weighted; about 1 s, cached by seed, preset,
+editions and weights. Seed 12345, mangrove 5 + warm ocean 3 (census over +-12,288 blocks): mangrove 0.292% to
+1.324%, warm ocean 1.078% to 3.717% (lukewarm 4.81% to 3.19%, plain ocean unchanged). The patches grow at their
+borders, so the nearest mangrove only moves from 2,155 to 1,827 blocks. A border moves at most 2.0 climate units,
+so a weight asking for more than that gives is capped (deep dark x2 reaches about 1.7x). `-Pselftest=climateweights`.
+
 ## Not done
 
 Terrain, in the order to build it, each checked against the oracle the same way:
