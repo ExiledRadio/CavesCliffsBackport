@@ -4,6 +4,7 @@ import com.exiledradio.cavesandcliffsbackport.common.Advancements;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAgeable;
+import net.minecraft.entity.EntityBodyHelper;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityLivingData;
@@ -212,6 +213,16 @@ public class EntityAxolotl extends EntityAnimal {
     @Override
     public float getBlockPathWeight(BlockPos pos) {
         return 0.0F;
+    }
+
+    /**
+     * 1.17's {@code BodyRotationControl} with the axolotl's {@code getMaxHeadYRot() = 1}: the body keeps within a degree
+     * of the head. 1.12's body helper lets the head turn 75 degrees from the body, and the model turns its body by that
+     * gap around a pivot 5 pixels behind the entity, so a watching axolotl was drawn swung off its hitbox.
+     */
+    @Override
+    protected EntityBodyHelper createBodyHelper() {
+        return new BodyHelper(this);
     }
 
     @Override
@@ -682,6 +693,51 @@ public class EntityAxolotl extends EntityAnimal {
      *
      * <p>1.12.2's look helper keeps its state private, so this one keeps its own copy.
      */
+    /** 1.17's {@code BodyRotationControl}, for a mob whose head may turn {@link #MAX_HEAD_YAW} from its body. */
+    static final class BodyHelper extends EntityBodyHelper {
+        /** 1.17's {@code Axolotl.getMaxHeadYRot()}. */
+        static final float MAX_HEAD_YAW = 1.0F;
+        private final EntityLiving mob;
+        private int headStableTime;
+        private float lastStableHeadYaw;
+
+        BodyHelper(EntityLiving mob) {
+            super(mob);
+            this.mob = mob;
+        }
+
+        @Override
+        public void updateRenderAngles() {
+            double dx = this.mob.posX - this.mob.prevPosX;
+            double dz = this.mob.posZ - this.mob.prevPosZ;
+            if (dx * dx + dz * dz > 2.500000277905201E-7D) {
+                this.mob.renderYawOffset = this.mob.rotationYaw;
+                this.mob.rotationYawHead = rotateIfNecessary(this.mob.rotationYawHead, this.mob.renderYawOffset, MAX_HEAD_YAW);
+                this.lastStableHeadYaw = this.mob.rotationYawHead;
+                this.headStableTime = 0;
+            } else if (this.mob.getPassengers().isEmpty() || !(this.mob.getPassengers().get(0) instanceof EntityLiving)) {
+                if (Math.abs(this.mob.rotationYawHead - this.lastStableHeadYaw) > 15.0F) {
+                    this.headStableTime = 0;
+                    this.lastStableHeadYaw = this.mob.rotationYawHead;
+                    this.mob.renderYawOffset = rotateIfNecessary(this.mob.renderYawOffset, this.mob.rotationYawHead, MAX_HEAD_YAW);
+                } else {
+                    ++this.headStableTime;
+                    if (this.headStableTime > 10) {
+                        float f = MathHelper.clamp((this.headStableTime - 10) / 10.0F, 0.0F, 1.0F);
+                        this.mob.renderYawOffset = rotateIfNecessary(this.mob.renderYawOffset, this.mob.rotationYawHead, MAX_HEAD_YAW * (1.0F - f));
+                    }
+                }
+            }
+        }
+
+        /** 1.17's {@code Mth.rotateIfNecessary}: {@code angle} moved to within {@code max} of {@code target}. */
+        static float rotateIfNecessary(float angle, float target, float max) {
+            float gap = MathHelper.wrapDegrees(target - angle);
+            float clamped = MathHelper.clamp(gap, -max, max);
+            return target - clamped;
+        }
+    }
+
     static final class LookHelper extends EntityLookHelper {
         private final EntityAxolotl mob;
         private final int maxTurn;

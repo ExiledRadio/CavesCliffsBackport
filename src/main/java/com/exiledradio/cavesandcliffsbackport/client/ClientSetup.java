@@ -84,6 +84,14 @@ public final class ClientSetup {
                 CavesAndCliffsBackport.LOGGER.error("CLIENT SELFTEST DONE pass=0 fail=1: the test classes are not in this build.", e);
             }
         }
+        if ("axhitbox".equals(System.getProperty(CavesAndCliffsBackport.MOD_ID + ".clienttest"))) {
+            // runClient -Pclienttest=axhitbox: the axolotl's F3+B box against its model, with screenshots.
+            try {
+                Class.forName("com.exiledradio.cavesandcliffsbackport.selftest.ClientAxolotlHitboxTest").getMethod("register").invoke(null);
+            } catch (ReflectiveOperationException e) {
+                CavesAndCliffsBackport.LOGGER.error("AXHITBOX DONE pass=0 fail=1: the test classes are not in this build.", e);
+            }
+        }
         if ("babyrender".equals(System.getProperty(CavesAndCliffsBackport.MOD_ID + ".clienttest"))) {
             // runClient -Pclienttest=babyrender: 26.1's baby models drawn in a flat world, with screenshots.
             try {
