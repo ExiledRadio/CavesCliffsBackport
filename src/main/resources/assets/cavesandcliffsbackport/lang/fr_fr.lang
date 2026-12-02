@@ -308,16 +308,6 @@ subtitles.cavesandcliffsbackport.item.ink_sac.use=Poche d'encre qui tache
 # --- goat ---
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.description=Montez dans un bateau avec une chèvre.
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.title=Flottage de chèvre
-entity.cavesandcliffsbackport.goat.name=Chèvre
-subtitles.cavesandcliffsbackport.entity.goat.ambient=Bêlement de chèvre
-subtitles.cavesandcliffsbackport.entity.goat.death=Chèvre qui meurt
-subtitles.cavesandcliffsbackport.entity.goat.eat=Chèvre qui mange
-subtitles.cavesandcliffsbackport.entity.goat.hurt=Chèvre blessée
-subtitles.cavesandcliffsbackport.entity.goat.long_jump=Chèvre qui bondit
-subtitles.cavesandcliffsbackport.entity.goat.milk=Traite d'une chèvre
-subtitles.cavesandcliffsbackport.entity.goat.prepare_ram=Chèvre qui charge
-subtitles.cavesandcliffsbackport.entity.goat.ram_impact=Chèvre qui percute
-subtitles.cavesandcliffsbackport.entity.goat.screaming.ambient=Beuglement de chèvre
 # --- blocks ---
 advancements.cavesandcliffsbackport.fall_from_world_height.description=Survivez à une chute du point le plus haut du monde (à la limite de construction) au point le plus bas.
 advancements.cavesandcliffsbackport.fall_from_world_height.title=Tombé du ciel

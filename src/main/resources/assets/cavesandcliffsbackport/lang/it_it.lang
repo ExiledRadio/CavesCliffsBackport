@@ -308,16 +308,6 @@ subtitles.cavesandcliffsbackport.item.ink_sac.use=Sacca d'inchiostro spremuta
 # --- goat ---
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.description=Salta in barca con una capra
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.title=Sopra la barca la capra campa
-entity.cavesandcliffsbackport.goat.name=Capra
-subtitles.cavesandcliffsbackport.entity.goat.ambient=Capra bela
-subtitles.cavesandcliffsbackport.entity.goat.death=Capra muore
-subtitles.cavesandcliffsbackport.entity.goat.eat=Capra mangia
-subtitles.cavesandcliffsbackport.entity.goat.hurt=Capra ferita
-subtitles.cavesandcliffsbackport.entity.goat.long_jump=Capra salta
-subtitles.cavesandcliffsbackport.entity.goat.milk=Capra munta
-subtitles.cavesandcliffsbackport.entity.goat.prepare_ram=Capra scalpita
-subtitles.cavesandcliffsbackport.entity.goat.ram_impact=Capra carica
-subtitles.cavesandcliffsbackport.entity.goat.screaming.ambient=Capra urla
 # --- blocks ---
 advancements.cavesandcliffsbackport.fall_from_world_height.description=Buttati dalla cima del mondo (il limite di costruzione) fino al punto più basso senza morire
 advancements.cavesandcliffsbackport.fall_from_world_height.title=Caduta libera

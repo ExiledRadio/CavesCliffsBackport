@@ -308,16 +308,6 @@ subtitles.cavesandcliffsbackport.item.ink_sac.use=墨囊：涂抹
 # --- goat ---
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.description=与山羊同船共渡
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.title=羊帆起航！
-entity.cavesandcliffsbackport.goat.name=山羊
-subtitles.cavesandcliffsbackport.entity.goat.ambient=山羊：咩~
-subtitles.cavesandcliffsbackport.entity.goat.death=山羊：死亡
-subtitles.cavesandcliffsbackport.entity.goat.eat=山羊：进食
-subtitles.cavesandcliffsbackport.entity.goat.hurt=山羊：受伤
-subtitles.cavesandcliffsbackport.entity.goat.long_jump=山羊：跳跃
-subtitles.cavesandcliffsbackport.entity.goat.milk=山羊：被挤奶
-subtitles.cavesandcliffsbackport.entity.goat.prepare_ram=山羊：跺脚
-subtitles.cavesandcliffsbackport.entity.goat.ram_impact=山羊：冲撞
-subtitles.cavesandcliffsbackport.entity.goat.screaming.ambient=山羊：喊叫
 # --- blocks ---
 advancements.cavesandcliffsbackport.fall_from_world_height.description=从世界顶部（建筑高度限制处）自由落体，坠至世界底部并存活下来
 advancements.cavesandcliffsbackport.fall_from_world_height.title=上天入地

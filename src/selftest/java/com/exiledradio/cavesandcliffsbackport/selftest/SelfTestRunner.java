@@ -112,6 +112,7 @@ public final class SelfTestRunner {
             new ParityGapsSelfTest(),
             new LegacyLoadSelfTest(),
             new FfdSafetySelfTest(),
+            new GoatCarrySelfTest(),
     };
 
     private final List<String> wanted;
@@ -157,7 +158,8 @@ public final class SelfTestRunner {
             boolean all = this.wanted.contains("all") && !(test instanceof RestartSelfTest) && !(test instanceof LightEngineSelfTest)
                     && !(test instanceof UpgradeSelfTest) && !(test instanceof IdsSelfTest)
                     && !(test instanceof HybridSelfTest) && !(test instanceof HeightDimensionsSelfTest)
-                    && !(test instanceof FlatSelfTest) && !(test instanceof StructSnowSelfTest);
+                    && !(test instanceof FlatSelfTest) && !(test instanceof StructSnowSelfTest)
+                    && !(test instanceof SelfTest.ByNameOnly);
             if (all || this.wanted.contains(test.name())) {
                 check.section(test.name());
                 clearEntities(world);

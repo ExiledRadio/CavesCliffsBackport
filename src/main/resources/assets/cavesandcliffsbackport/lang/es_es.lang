@@ -308,16 +308,6 @@ subtitles.cavesandcliffsbackport.item.ink_sac.use=Saco de tinta mancha
 # --- goat ---
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.description=Métete en una barca y flota con una cabra.
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.title=La cabra tira al... ¿océano?
-entity.cavesandcliffsbackport.goat.name=Cabra
-subtitles.cavesandcliffsbackport.entity.goat.ambient=Balido de cabra
-subtitles.cavesandcliffsbackport.entity.goat.death=Cabra muere
-subtitles.cavesandcliffsbackport.entity.goat.eat=Cabra come
-subtitles.cavesandcliffsbackport.entity.goat.hurt=Cabra herida
-subtitles.cavesandcliffsbackport.entity.goat.long_jump=Cabra salta
-subtitles.cavesandcliffsbackport.entity.goat.milk=Cabra ordeñada
-subtitles.cavesandcliffsbackport.entity.goat.prepare_ram=Cabra se prepara
-subtitles.cavesandcliffsbackport.entity.goat.ram_impact=Cabra embiste
-subtitles.cavesandcliffsbackport.entity.goat.screaming.ambient=Bramido de cabra
 # --- blocks ---
 advancements.cavesandcliffsbackport.fall_from_world_height.description=Cae desde lo más alto del mundo (limite de altura) hasta lo más bajo y vive para contarlo.
 advancements.cavesandcliffsbackport.fall_from_world_height.title=Cuevas y acantilados

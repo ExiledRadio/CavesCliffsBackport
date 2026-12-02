@@ -308,16 +308,6 @@ subtitles.cavesandcliffsbackport.item.ink_sac.use=Mürekkep Kesesi boyadı
 # --- goat ---
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.description=Bir Tekneye binin ve bir Keçiyle beraber sürün
 advancements.cavesandcliffsbackport.ride_a_boat_with_a_goat.title=Keçileri Kaçırmak!
-entity.cavesandcliffsbackport.goat.name=Keçi
-subtitles.cavesandcliffsbackport.entity.goat.ambient=Keçi meeledi
-subtitles.cavesandcliffsbackport.entity.goat.death=Keçi öldü
-subtitles.cavesandcliffsbackport.entity.goat.eat=Keçi yedi
-subtitles.cavesandcliffsbackport.entity.goat.hurt=Keçi hasar aldı
-subtitles.cavesandcliffsbackport.entity.goat.long_jump=Keçi zıpladı
-subtitles.cavesandcliffsbackport.entity.goat.milk=Keçi sağıldı
-subtitles.cavesandcliffsbackport.entity.goat.prepare_ram=Keçi tepiniyor
-subtitles.cavesandcliffsbackport.entity.goat.ram_impact=Keçi tosladı
-subtitles.cavesandcliffsbackport.entity.goat.screaming.ambient=Keçi bağırdı
 # --- blocks ---
 advancements.cavesandcliffsbackport.fall_from_world_height.description=Dünyanın tepesinden (yapı sınırı) dünyanın dibine düş ve hayatta kal
 advancements.cavesandcliffsbackport.fall_from_world_height.title=Mağaralar ve Uçurumlar

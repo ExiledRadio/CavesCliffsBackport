@@ -8,6 +8,7 @@
 *   The coremod's shared helpers now come from Backport Core 1.6.0 (`AsmUtil`) instead of a copy in this mod. No change in game.
 *   For mod authors: the cave biome weights and the composter hand-over now use Backport Core's shared code instead of copies of it. Nothing changes in game.
 *   Baby mob models and the baby axolotl's animations now use Backport Core's shared model and animation code. Nothing changes in game.
+*   **Goats are now Backport Core's** (Core 1.6.0), with this mod's goat settings. Goats in your worlds and goat spawn eggs load unchanged, as Core's; nothing else changes in game. With Wild Update Backport installed goats still lose a horn ramming a log or stone, as in 1.19; that needs Wild Update 1.3.0 or newer now (with an older one the goats keep their horns).
 
 Needs Backport Core 1.6.0 or newer.
 
