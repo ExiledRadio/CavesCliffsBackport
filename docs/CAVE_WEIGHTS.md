@@ -93,11 +93,12 @@ that column's biome. Vanilla carvers do the same.
 
 ## 3. How it is built
 
-* **1.18 carvers.** `Carvers.system` reads a `CaveSettings.Carving` snapshot (one per carve call) for its probability
-  array and start-y bounds: `r.nextFloat() <= p * chance`, `r.between(minY, maxY)`. Each start chunk reseeds its
-  random, so a changed draw never moves another chunk's caves. With the defaults, the numbers are vanilla's constants.
-  The cache of recorded paths is keyed by the snapshot, so a settings change does not replay stale paths.
-* **Noise caves.** `CaveSettings.NoiseCaves` holds, per kind, a "closed" amount for every y from -64 to 320. It is 0
+* **1.18 carvers.** `Carvers.carveChunk` takes one `CaveSettings` snapshot (`CaveSettings.current()`, fed from the
+  config by `caves/CaveWeights`) per carve call, for its probability and start-y bounds:
+  `r.nextFloat() <= p * chance`, `r.between(minY, maxY)`. Each start chunk reseeds its random, so a changed draw never
+  moves another chunk's caves. With the defaults, the numbers are vanilla's constants. The cache of recorded paths is
+  cleared when the snapshot changes, so a settings change does not replay stale paths.
+* **Noise caves.** `CaveSettings` holds, per kind, a "closed" amount for every y from -64 to 320. It is 0
   inside the kind's range and rises to 1 over 8 blocks outside it, or is 1 everywhere when the kind is off. In
   `mainDensity`, cheese, spaghetti and entrances get `+2 x closed` added to their density term (any value past +1 is
   stone). Outside a range they close off with a rounded end, with no flat cut. Noodles use vanilla's own range
@@ -122,10 +123,14 @@ that column's biome. Vanilla carvers do the same.
 
 ## 5. Tests
 
-* `CaveWeightsSelfTest` (group `caveweights`): default snapshots equal the vanilla constants, and a defaults-off chunk
-  hash equals one generated before the change. Chance 0 gives no carver starts in 2,000 chunks. Chance 2 gives about
-  twice the starts. Starts stay within min..max. Cheese/spaghetti/noodle off leaves no noise air where they would be.
-  The 1.12 wrappers at defaults give the same primer as vanilla's `MapGenCaves` / `MapGenRavine` on 200 chunks.
-* Full `-Pselftest=all`. The 3 known waterlog spring failures are expected.
-* Before and after screenshots (shaders): the same seed and spot with the defaults, then with `caveChance` 3 and
-  `cheeseCaves` off.
+* `CaveWeightsSelfTest` (group `caveweights`, 30 checks, all pass). It measures open blocks per y over 7x7 chunks
+  around 0,0 (seed 12345), after fill, surface and carving but before features. The defaults are the vanilla
+  instance. Everything off leaves nothing open at y -60..-40. Carvers held to y -40..-30 leave under 1% of their air
+  above y 20. Cheese held to -40..0 and noodles held to 0..30 change nothing more than the 8-block fade outside their
+  ranges. Higher chances carve more. The 1.12 wrappers at defaults give the same primer as vanilla's `MapGenCaves` /
+  `MapGenRavine` on 64 chunks; chance 0 carves nothing, a higher chance carves more, and a 70..80 range stays high.
+* Full `-Pselftest=all`: 5688 pass, 0 fail (5658 before plus the 30 new). The waterlog spring failures did not
+  appear.
+* Screenshots (Complementary Reimagined, seed 12345, a cutaway at x 60..315, z -40..140 seen from 187.5 45 139):
+  defaults; `caveChance` 6, `extraCaveChance` 6, `canyonChance` 20; and those plus carvers held under y -20, canyons
+  at -50..-30 and every noise cave held under y 0. Kept at `G:\VBPTest\caveweights\shots\cave-weights-before-after.png`.
