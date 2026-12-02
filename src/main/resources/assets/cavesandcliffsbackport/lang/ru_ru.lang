@@ -95,6 +95,12 @@ item.cavesandcliffsbackport.raw_cold_iron.name=Рудное холодное ж�
 tile.cavesandcliffsbackport.raw_cold_iron_block.name=Блок рудного холодного железа
 gui.cavesandcliffsbackport.raw_ore=Руда (%s)
 gui.cavesandcliffsbackport.raw_ore_block=Блок руды (%s)
+gui.cavesandcliffsbackport.loadwarning.title=Caves & Cliffs Backport изменит этот мир
+gui.cavesandcliffsbackport.loadwarning.upgrade=Он создан с y от 0 до 255. При открытии он будет обновлён до y от -64 до 319, как в 1.18: исследованные чанки сохраняют всё от y 0 и выше и по мере загрузки получают ниже глубинный сланец и пещеры 1.18. Это необратимо. Отключается настройкой height.upgradeOldWorlds.
+gui.cavesandcliffsbackport.loadwarning.backup=Сначала весь мир копируется в %s
+gui.cavesandcliffsbackport.loadwarning.backupdone=Мир до изменений скопирован в %s
+gui.cavesandcliffsbackport.loadwarning.continue=Продолжить
+gui.cavesandcliffsbackport.loadwarning.dontshow=Больше не показывать для этого мира
 
 # --- copper ---
 advancements.cavesandcliffsbackport.lightning_rod_with_villager_no_fire.description=Защитите крестьянина от удара молнии, не допустив пожара
@@ -531,6 +537,8 @@ config.cavesandcliffsbackport.height.enabled=Включено
 config.cavesandcliffsbackport.height.enabled.tooltip=Тип мира «Caves & Cliffs»: обычный мир от y -64 до 319, как в 1.18. Другие типы мира и измерения присоединяются к нему через height.otherWorldTypes и height.dimensions; все миры, созданные раньше, навсегда сохраняют высоту от y 0 до 255. Сам диапазон фиксирован: от y -64 до 319. Чанк сохраняет 16 ванильных секций для y от 0 до 255, где их ждёт любой мод для 1.12, и добавляет 4 сверху и 4 снизу в схеме из 24 секций, под которую сделаны и проверены сохранение, сеть, освещение и рендеры (и их патчи для Alfheim, Phosphor, Celeritas, Nothirium, OptiFine). Другой диапазон потребовал бы другой схемы и повторной проверки всего этого. Если удалить этот мод из такого мира, всё от y 0 до 255 сохранится, а всё ниже и выше будет потеряно: бедрок лежит на y -64, поэтому низ мира окажется открытым на y 0. Не включается и сообщает об этом в журнале, если установлен Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, Alfheim версии не 1.6 или Phosphor версии не 0.2.6, не 0.2.7 и не Hesperus 0.2.9.1–0.2.9.3: они меняют те же части игры.
 config.cavesandcliffsbackport.height.defaultWorldType=Тип мира по умолчанию
 config.cavesandcliffsbackport.height.defaultWorldType.tooltip=«Создать новый мир» начинается с типа мира Caves & Cliffs, и новый сервер без level-type в server.properties создаёт свой мир с ним. «Обычный» остаётся в списке как ландшафт 1.12.
+config.cavesandcliffsbackport.height.upgradeOldWorlds=Обновлять старые миры при открытии
+config.cavesandcliffsbackport.height.upgradeOldWorlds.tooltip=Обновляет старые миры до y от -64 до 319 при открытии, как это делала 1.18, без /cavesandcliffs upgradeworld. Верхний мир с y от 0 до 255, в котором уже есть чанки, типа «Обычный» или из height.otherWorldTypes, обновляется при загрузке: сначала level.dat копируется в level.dat.before-extended-height, исследованные чанки сохраняют всё от y 0 и выше и по мере загрузки получают ниже глубинный сланец, пещеры, руды и водоносные слои, а журнал сообщает, что было сделано. Это необратимо: сделайте копию папки мира перед открытием старого мира. Выключите, чтобы миры оставались от y 0 до 255; тогда /cavesandcliffs upgradeworld обновляет их по одному.
 config.cavesandcliffsbackport.height.terrainThreads=Потоки рельефа
 config.cavesandcliffsbackport.height.terrainThreads.tooltip=Рабочие потоки, которые строят рельеф 1.18 в мире «Caves & Cliffs» с опережением серверного потока. 0 — число ядер компьютера минус два, от 1 до 6.
 config.cavesandcliffsbackport.height.newerBiomes=Новые биомы

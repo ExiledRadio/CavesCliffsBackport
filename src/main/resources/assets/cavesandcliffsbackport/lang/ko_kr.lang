@@ -95,6 +95,12 @@ item.cavesandcliffsbackport.raw_cold_iron.name=냉철 원석
 tile.cavesandcliffsbackport.raw_cold_iron_block.name=냉철 원석 블록
 gui.cavesandcliffsbackport.raw_ore=%s 원석
 gui.cavesandcliffsbackport.raw_ore_block=%s 원석 블록
+gui.cavesandcliffsbackport.loadwarning.title=Caves & Cliffs Backport가 이 월드를 바꿉니다
+gui.cavesandcliffsbackport.loadwarning.upgrade=이 월드는 y 0~255로 만들어졌습니다. 1.18처럼 열 때 y -64~319로 업그레이드됩니다: 탐험한 청크는 y 0 위의 모든 것을 유지하고, 불러올 때마다 그 아래에 심층암과 1.18의 동굴이 생깁니다. 되돌릴 수 없습니다. height.upgradeOldWorlds 설정으로 끌 수 있습니다.
+gui.cavesandcliffsbackport.loadwarning.backup=먼저 월드 전체를 %s에 복사합니다
+gui.cavesandcliffsbackport.loadwarning.backupdone=바뀌기 전의 월드는 %s에 복사되어 있습니다
+gui.cavesandcliffsbackport.loadwarning.continue=계속
+gui.cavesandcliffsbackport.loadwarning.dontshow=이 월드에서 다시 표시하지 않기
 
 # --- copper ---
 advancements.cavesandcliffsbackport.lightning_rod_with_villager_no_fire.description=주민의 감전 사고를 화재 없이 막으세요
@@ -531,6 +537,8 @@ config.cavesandcliffsbackport.height.enabled=활성화
 config.cavesandcliffsbackport.height.enabled.tooltip=Caves & Cliffs 세계 유형: 1.18처럼 y -64부터 319까지의 오버월드입니다. 다른 월드 유형과 차원은 height.otherWorldTypes와 height.dimensions로 추가할 수 있습니다. 이전에 만든 모든 세계는 계속 y 0부터 255까지를 유지합니다. 범위 자체는 y -64부터 319까지로 고정입니다: 청크는 모든 1.12 모드가 기대하는 y 0부터 255까지 바닐라의 16개 구역을 그대로 두고, 위로 4개, 아래로 4개를 더한 24구역 배치를 씁니다. 저장, 네트워크, 조명, 렌더러(그리고 Alfheim, Phosphor, Celeritas, Nothirium, OptiFine용 패치)가 모두 이 배치에 맞춰 만들어지고 테스트되었습니다. 다른 범위는 다른 배치와 이 모든 것의 재확인이 필요합니다. 이런 세계에서 이 모드를 제거하면 y 0부터 255까지는 모두 남지만 그 아래와 위는 모두 사라집니다: 기반암이 y -64에 있으므로 세계의 바닥이 y 0에서 뚫리게 됩니다. Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, 1.6이 아닌 Alfheim 또는 0.2.6, 0.2.7, Hesperus 0.2.9.1~0.2.9.3이 아닌 Phosphor가 설치되어 있으면 켜지지 않으며 로그에 그 사실을 기록합니다: 이 모드들은 게임의 같은 부분을 변경합니다.
 config.cavesandcliffsbackport.height.defaultWorldType=기본 세계 유형
 config.cavesandcliffsbackport.height.defaultWorldType.tooltip='새로운 세계 만들기'가 Caves & Cliffs 세계 유형으로 시작하고, server.properties에 level-type이 없는 새 서버도 이 유형으로 세계를 만듭니다. '기본'은 1.12의 지형으로 목록에 남습니다.
+config.cavesandcliffsbackport.height.upgradeOldWorlds=오래된 월드를 열 때 업그레이드
+config.cavesandcliffsbackport.height.upgradeOldWorlds.tooltip=1.18처럼 오래된 월드를 열 때 /cavesandcliffs upgradeworld 없이 y -64~319로 업그레이드합니다. 이미 청크가 있는 y 0~255 오버월드 중 기본 유형이거나 height.otherWorldTypes에 있는 유형이면 불러올 때 업그레이드됩니다: 먼저 level.dat을 level.dat.before-extended-height로 백업하고, 탐험한 청크는 y 0 위의 모든 것을 유지하며 불러올 때마다 그 아래에 심층암, 동굴, 광석, 대수층이 생기고, 로그에 무엇을 했는지 남습니다. 되돌릴 수 없습니다: 오래된 월드를 열기 전에 월드 폴더를 백업하세요. 끄면 월드가 y 0~255로 유지되며, /cavesandcliffs upgradeworld로 하나씩 업그레이드할 수 있습니다.
 config.cavesandcliffsbackport.height.terrainThreads=지형 스레드
 config.cavesandcliffsbackport.height.terrainThreads.tooltip=Caves & Cliffs 세계의 1.18 지형을 서버 스레드보다 먼저 만드는 작업 스레드 수입니다. 0이면 컴퓨터의 코어 수에서 2를 뺀 값을 1에서 6 사이로 사용합니다.
 config.cavesandcliffsbackport.height.newerBiomes=최신 생물 군계

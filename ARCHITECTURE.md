@@ -56,7 +56,8 @@ No `GuiHandler`.
 | `spawning` | Local mob cap, spawn light rule, rabbit/wolf/squid spawn rules | 1.18 |
 | `terrain` | The Caves & Cliffs chunk generator, biomes, features, structures | 1.18.2 |
 | `terrain/core` | The terrain core: noise, biomes, surface, carvers, features ([docs/TERRAIN_CORE.md](docs/TERRAIN_CORE.md)); newer editions up to 26.4 (`Editions`) | 1.18.2 |
-| `upgrade` | `/cavesandcliffs upgradeworld`: an old 0-255 world to y -64..319 | 1.18 |
+| `upgrade` | `/cavesandcliffs upgradeworld`, and `AutoUpgrade` (`height.upgradeOldWorlds`) at open: an old 0-255 world to y -64..319; `LoadChanges`: what changes a world as it opens, and its zip backup | 1.18 |
+| `upgrade/client` | The world list's warning before a world that changes as it opens (`LoadWarningScreen`) | 1.18-26 |
 | `upgrade/ffd` | Converting Farmer's Future Delight worlds ([docs/FFD_WORLDS.md](docs/FFD_WORLDS.md)) | - |
 | `client`, `common`, `lookfeel`, `network` | Infrastructure | - |
 

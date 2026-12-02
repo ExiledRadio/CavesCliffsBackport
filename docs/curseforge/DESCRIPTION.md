@@ -35,7 +35,7 @@ Default is still under World Type, for 1.12's terrain, and a server keeps the ty
 
 ## Upgrading an old world
 
-`/cavesandcliffs upgradeworld` turns a world made before into a Caves & Cliffs world, as 1.18 upgraded old worlds. An operator runs it once and confirms; it backs up level.dat, and the world is upgraded when it next loads.
+A world made before is upgraded to y -64 to 319 when it opens, as 1.18 upgraded old worlds. level.dat is backed up first, and explored chunks get deepslate and the new caves below y 0 as they load. Set `height.upgradeOldWorlds=false` to keep old worlds at 0 to 255; `/cavesandcliffs upgradeworld` then upgrades one world when an operator runs it and confirms.
 
 Explored chunks keep everything from y 0 up. Below them come deepslate, caves, ores and aquifers down to y -64, and their bedrock floor moves there too. New chunks get 1.18's terrain and biomes, blended into the old ones at the border. No new structure starts in or reaches into an old chunk.
 

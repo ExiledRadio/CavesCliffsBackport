@@ -3,7 +3,8 @@
 # Default world:
 #   1. heightdims1: the list -1, 1, 1801, 1802 (and Twilight Forest's 7 when its jar is in eclipse/mods)
 #   2. heightdims2: the list emptied; what was made extended stays extended, its blocks came back from disk
-# The list is put back to empty afterwards, and level-type to DEFAULT.
+# The list is put back to empty afterwards, and level-type to DEFAULT. height.upgradeOldWorlds is off for the second
+# run (the 0-255 overworld would be upgraded as it opens) and back on afterwards.
 #   sh tools/height/dimensions.sh
 set -u
 root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -35,5 +36,7 @@ mkdir -p "$root/build"
 python -I "$root/tools/height/set_list.py" "$cfgw" dimensions "$list"
 run heightdims1
 python -I "$root/tools/height/set_list.py" "$cfgw" dimensions ""
+sed -i 's/B:upgradeOldWorlds=true/B:upgradeOldWorlds=false/' "$cfg"
 run heightdims2
+sed -i 's/B:upgradeOldWorlds=false/B:upgradeOldWorlds=true/' "$cfg"
 exit $status

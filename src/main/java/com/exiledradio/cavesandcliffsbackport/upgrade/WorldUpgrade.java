@@ -184,7 +184,10 @@ public final class WorldUpgrade {
         File file = new File(new File(dir, "data"), FILE);
         NBTTagCompound tag = read(file);
         if (tag == null) {
-            return;
+            // height.upgradeOldWorlds: an old world that can be upgraded is marked now and switches below.
+            if (AutoUpgrade.run(dir, info) != AutoUpgrade.Result.UPGRADING || (tag = read(file)) == null) {
+                return;
+            }
         }
         String state = tag.getString("State");
         if (PENDING.equals(state)) {

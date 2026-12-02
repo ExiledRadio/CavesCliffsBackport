@@ -95,6 +95,12 @@ item.cavesandcliffsbackport.raw_cold_iron.name=Ferro freddo grezzo
 tile.cavesandcliffsbackport.raw_cold_iron_block.name=Blocco di ferro freddo grezzo
 gui.cavesandcliffsbackport.raw_ore=%s grezzo
 gui.cavesandcliffsbackport.raw_ore_block=Blocco di %s grezzo
+gui.cavesandcliffsbackport.loadwarning.title=Caves & Cliffs Backport modificherà questo mondo
+gui.cavesandcliffsbackport.loadwarning.upgrade=È stato creato con y da 0 a 255. All'apertura viene aggiornato a y da -64 a 319, come fece la 1.18: i chunk esplorati mantengono tutto da y 0 in su e ricevono sotto ardesia profonda e le grotte della 1.18 man mano che si caricano. Non si può annullare. L'impostazione height.upgradeOldWorlds lo disattiva.
+gui.cavesandcliffsbackport.loadwarning.backup=Prima viene copiato l'intero mondo in %s
+gui.cavesandcliffsbackport.loadwarning.backupdone=Il mondo di prima è stato copiato in %s
+gui.cavesandcliffsbackport.loadwarning.continue=Continua
+gui.cavesandcliffsbackport.loadwarning.dontshow=Non mostrare più per questo mondo
 
 # --- copper ---
 advancements.cavesandcliffsbackport.lightning_rod_with_villager_no_fire.description=Proteggi un villico da una scossa indesiderata senza far divampare un incendio
@@ -531,6 +537,8 @@ config.cavesandcliffsbackport.height.enabled=Attivato
 config.cavesandcliffsbackport.height.enabled.tooltip=Il tipo di mondo "Caves & Cliffs": un Overworld da y -64 a 319, come nella 1.18. Altri tipi di mondo e dimensioni si aggiungono con height.otherWorldTypes e height.dimensions; ogni mondo creato in precedenza mantiene per sempre y da 0 a 255. L'intervallo in sé è fisso, da y -64 a 319: un chunk mantiene le 16 sezioni vanilla per y da 0 a 255, dove ogni mod 1.12 se le aspetta, e ne aggiunge 4 sopra e 4 sotto in una disposizione a 24 sezioni per cui salvataggio, rete, illuminazione e renderer (e le loro patch per Alfheim, Phosphor, Celeritas, Nothirium, OptiFine) sono tutti costruiti e testati. Un altro intervallo richiederebbe un'altra disposizione e di ricontrollare tutto questo. Rimuovere questa mod da un mondo del genere conserva tutto da y 0 a 255 e perde tutto ciò che sta sotto e sopra: il bedrock si trova a y -64, quindi il fondo del mondo resta aperto a y 0. Si rifiuta di attivarsi, e lo segnala nel log, quando è installata Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, un Alfheim diverso dalla 1.6 o un Phosphor diverso dalla 0.2.6, dalla 0.2.7 o da Hesperus 0.2.9.1-0.2.9.3: modificano le stesse parti del gioco.
 config.cavesandcliffsbackport.height.defaultWorldType=Tipo di mondo predefinito
 config.cavesandcliffsbackport.height.defaultWorldType.tooltip=«Crea un nuovo mondo» parte dal tipo di mondo Caves & Cliffs, e un nuovo server senza level-type in server.properties crea il suo mondo con questo. Predefinito resta nell'elenco con il terreno della 1.12.
+config.cavesandcliffsbackport.height.upgradeOldWorlds=Aggiorna i vecchi mondi all'apertura
+config.cavesandcliffsbackport.height.upgradeOldWorlds.tooltip=Aggiorna i vecchi mondi a y da -64 a 319 quando vengono aperti, come fece la 1.18, senza /cavesandcliffs upgradeworld. Un Overworld da y 0 a 255 che ha già dei chunk, di tipo Predefinito o di un tipo in height.otherWorldTypes, viene aggiornato al caricamento: prima level.dat viene salvato come level.dat.before-extended-height, i chunk esplorati mantengono tutto da y 0 in su e ricevono sotto ardesia profonda, grotte, minerali e falde acquifere man mano che si caricano, e il log dice cosa è stato fatto. Non si può annullare: fai un backup della cartella del mondo prima di aprire un vecchio mondo. Disattivalo per tenere i mondi da y 0 a 255; /cavesandcliffs upgradeworld li aggiorna allora uno alla volta.
 config.cavesandcliffsbackport.height.terrainThreads=Thread del terreno
 config.cavesandcliffsbackport.height.terrainThreads.tooltip=Thread di lavoro che costruiscono il terreno della 1.18 di un mondo "Caves & Cliffs" in anticipo rispetto al thread del server. 0: i core del computer meno due, da 1 a 6.
 config.cavesandcliffsbackport.height.newerBiomes=Biomi più recenti

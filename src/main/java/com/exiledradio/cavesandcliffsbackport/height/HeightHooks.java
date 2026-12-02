@@ -69,10 +69,15 @@ public final class HeightHooks {
             // A Farmer's Future Delight world opened without it is converted first (its own 1.18 world becomes ours).
             File ffdDir = worldDirectory(world.getSaveHandler());
             if (ffdDir != null) {
+                // What changes in this old world as it opens (logged), and the whole world zipped first, once.
+                com.exiledradio.cavesandcliffsbackport.upgrade.LoadChanges.atLoad(ffdDir, world.getWorldInfo());
                 com.exiledradio.cavesandcliffsbackport.upgrade.ffd.FfdConversion.worldConstructed(world, ffdDir, world.getWorldInfo());
             }
         }
         if (!HeightContent.allowed() || world.provider == null) {
+            if (!world.isRemote && world.provider != null && world.provider.getDimension() == 0) {
+                com.exiledradio.cavesandcliffsbackport.upgrade.AutoUpgrade.heightOff(worldDirectory(world.getSaveHandler()));
+            }
             return;
         }
         WorldInfo info = world.getWorldInfo();
@@ -158,7 +163,7 @@ public final class HeightHooks {
     public static volatile boolean serverOverworldExtended;
 
     /** Whether the world folder has region files (chunks saved): a world that existed before. */
-    static boolean hasRegions(File dir) {
+    public static boolean hasRegions(File dir) {
         String[] files = new File(dir, "region").list();
         if (files != null) {
             for (String f : files) {

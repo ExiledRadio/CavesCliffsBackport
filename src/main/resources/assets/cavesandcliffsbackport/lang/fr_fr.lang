@@ -95,6 +95,12 @@ item.cavesandcliffsbackport.raw_cold_iron.name=Fer froid brut
 tile.cavesandcliffsbackport.raw_cold_iron_block.name=Bloc de fer froid brut
 gui.cavesandcliffsbackport.raw_ore=%s brut
 gui.cavesandcliffsbackport.raw_ore_block=Bloc de %s brut
+gui.cavesandcliffsbackport.loadwarning.title=Caves & Cliffs Backport va modifier ce monde
+gui.cavesandcliffsbackport.loadwarning.upgrade=Il a été créé avec y de 0 à 255. Il est mis à niveau vers y -64 à 319 à son ouverture, comme l'a fait la 1.18 : les chunks explorés gardent tout à partir de y 0 et reçoivent en dessous ardoise des abîmes et grottes de la 1.18 à mesure qu'ils se chargent. C'est irréversible. Le réglage height.upgradeOldWorlds le désactive.
+gui.cavesandcliffsbackport.loadwarning.backup=Le monde entier est d'abord copié dans %s
+gui.cavesandcliffsbackport.loadwarning.backupdone=Le monde d'avant a été copié dans %s
+gui.cavesandcliffsbackport.loadwarning.continue=Continuer
+gui.cavesandcliffsbackport.loadwarning.dontshow=Ne plus afficher pour ce monde
 
 # --- copper ---
 advancements.cavesandcliffsbackport.lightning_rod_with_villager_no_fire.description=Protégez un villageois d'une décharge électrique indésirable sans déclencher d'incendie.
@@ -531,6 +537,8 @@ config.cavesandcliffsbackport.height.enabled=Activé
 config.cavesandcliffsbackport.height.enabled.tooltip=Le type de monde « Caves & Cliffs » : une Surface de y -64 à 319, comme en 1.18. D'autres types de monde et dimensions le rejoignent via height.otherWorldTypes et height.dimensions ; tout monde créé auparavant garde y 0 à 255 pour de bon. La plage elle-même est fixe, de y -64 à 319 : un chunk garde les 16 sections du jeu de base pour y 0 à 255, là où tout mod 1.12 les attend, et en ajoute 4 au-dessus et 4 en dessous dans une disposition à 24 sections pour laquelle la sauvegarde, le réseau, l'éclairage et les moteurs de rendu (et leurs correctifs pour Alfheim, Phosphor, Celeritas, Nothirium, OptiFine) ont tous été faits et testés. Une autre plage demanderait une autre disposition et de tout revérifier. Retirer ce mod d'un tel monde conserve tout de y 0 à 255 et perd tout ce qui est en dessous et au-dessus : la bedrock étant à y -64, le fond du monde est alors ouvert à y 0. Refuse de s'activer, et l'indique dans le journal, lorsque Cubic Chunks, Caves Not Cliffs, Farmer's Future Delight, un Alfheim autre que la 1.6 ou un Phosphor autre que la 0.2.6, la 0.2.7 ou Hesperus 0.2.9.1 à 0.2.9.3 est installé : ils modifient les mêmes parties du jeu.
 config.cavesandcliffsbackport.height.defaultWorldType=Type de monde par défaut
 config.cavesandcliffsbackport.height.defaultWorldType.tooltip=« Créer un nouveau monde » commence sur le type de monde Caves & Cliffs, et un nouveau serveur sans level-type dans server.properties crée son monde avec. Par défaut reste dans la liste avec le terrain de la 1.12.
+config.cavesandcliffsbackport.height.upgradeOldWorlds=Mettre à niveau les anciens mondes à l'ouverture
+config.cavesandcliffsbackport.height.upgradeOldWorlds.tooltip=Met à niveau les anciens mondes vers y -64 à 319 à leur ouverture, comme l'a fait la 1.18, sans /cavesandcliffs upgradeworld. Une Surface de y 0 à 255 qui a déjà des chunks, de type Par défaut ou d'un type de height.otherWorldTypes, est mise à niveau à son chargement : level.dat est d'abord sauvegardé sous level.dat.before-extended-height, les chunks explorés gardent tout à partir de y 0 et reçoivent en dessous ardoise des abîmes, grottes, minerais et aquifères à mesure qu'ils se chargent, et le journal indique ce qui a été fait. C'est irréversible : sauvegardez le dossier du monde avant d'ouvrir un ancien monde. Désactivez-le pour garder les mondes de y 0 à 255 ; /cavesandcliffs upgradeworld les met alors à niveau un par un.
 config.cavesandcliffsbackport.height.terrainThreads=Threads de terrain
 config.cavesandcliffsbackport.height.terrainThreads.tooltip=Threads de travail qui construisent le terrain de la 1.18 d'un monde « Caves & Cliffs » en avance sur le thread du serveur. 0 : le nombre de cœurs de l'ordinateur moins deux, de 1 à 6.
 config.cavesandcliffsbackport.height.newerBiomes=Biomes plus récents

@@ -95,6 +95,12 @@ item.cavesandcliffsbackport.raw_cold_iron.name=粗冷铁
 tile.cavesandcliffsbackport.raw_cold_iron_block.name=粗冷铁块
 gui.cavesandcliffsbackport.raw_ore=粗%s
 gui.cavesandcliffsbackport.raw_ore_block=粗%s块
+gui.cavesandcliffsbackport.loadwarning.title=Caves & Cliffs Backport 将会改变这个世界
+gui.cavesandcliffsbackport.loadwarning.upgrade=这个世界创建时 y 为 0 至 255。像 1.18 那样，打开时会升级到 y -64 至 319：已探索的区块保留 y 0 以上的一切，并在加载时于下方获得深板岩和 1.18 的洞穴。此操作无法撤销。设置 height.upgradeOldWorlds 可以关闭它。
+gui.cavesandcliffsbackport.loadwarning.backup=会先将整个世界复制到 %s
+gui.cavesandcliffsbackport.loadwarning.backupdone=改变前的世界已复制到 %s
+gui.cavesandcliffsbackport.loadwarning.continue=继续
+gui.cavesandcliffsbackport.loadwarning.dontshow=此世界不再显示
 
 # --- copper ---
 advancements.cavesandcliffsbackport.lightning_rod_with_villager_no_fire.description=在不引发火灾的前提下保护村民免受雷击
@@ -531,6 +537,8 @@ config.cavesandcliffsbackport.height.enabled=启用
 config.cavesandcliffsbackport.height.enabled.tooltip=“Caves & Cliffs”世界类型：与 1.18 中一样，主世界的范围为 y -64 至 319。其他世界类型和维度可通过 height.otherWorldTypes 和 height.dimensions 加入；之前创建的所有世界将永久保持 y 0 至 255。范围本身固定为 y -64 至 319：区块在 y 0 至 255 保留原版的 16 个区段（每个 1.12 模组都预期它们在那里），并在上方和下方各增加 4 个，组成 24 区段的布局；存档、网络、光照和渲染器（以及针对 Alfheim、Phosphor、Celeritas、Nothirium、OptiFine 的补丁）都是按此布局构建和测试的。换成其他范围需要另一种布局，并重新检查以上所有内容。从这样的世界中移除本模组后，y 0 至 255 范围内的一切都会保留，而其下方和上方的一切都会丢失：基岩位于 y -64，因此世界底部会在 y 0 处敞开。当安装了 Cubic Chunks、Caves Not Cliffs、Farmer's Future Delight、1.6 以外的 Alfheim，或 0.2.6、0.2.7 及 Hesperus 0.2.9.1 至 0.2.9.3 以外的 Phosphor 时，此选项拒绝开启并在日志中说明原因：它们修改了游戏的相同部分。
 config.cavesandcliffsbackport.height.defaultWorldType=默认世界类型
 config.cavesandcliffsbackport.height.defaultWorldType.tooltip=“创建新的世界”默认选中 Caves & Cliffs 世界类型，server.properties 中没有 level-type 的新服务器也用它创建世界。“默认”作为 1.12 的地形仍留在列表中。
+config.cavesandcliffsbackport.height.upgradeOldWorlds=打开旧世界时升级
+config.cavesandcliffsbackport.height.upgradeOldWorlds.tooltip=像 1.18 那样，在打开旧世界时将其升级到 y -64 至 319，无需 /cavesandcliffs upgradeworld。已有区块、y 为 0 至 255、类型为默认或 height.otherWorldTypes 中某一类型的主世界会在加载时升级：先将 level.dat 备份为 level.dat.before-extended-height，已探索的区块保留 y 0 以上的一切，并在加载时于下方获得深板岩、洞穴、矿石和含水层，日志会说明做了什么。此操作无法撤销：打开旧世界前请备份世界文件夹。关闭后世界保持 y 0 至 255，届时可用 /cavesandcliffs upgradeworld 逐个升级。
 config.cavesandcliffsbackport.height.terrainThreads=地形线程
 config.cavesandcliffsbackport.height.terrainThreads.tooltip=先于服务器线程构建“Caves & Cliffs”世界 1.18 地形的工作线程数。0：电脑核心数减二，范围为 1 至 6。
 config.cavesandcliffsbackport.height.newerBiomes=更新版本的生物群系

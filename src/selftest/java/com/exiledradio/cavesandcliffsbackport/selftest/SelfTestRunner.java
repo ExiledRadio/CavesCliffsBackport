@@ -98,6 +98,7 @@ public final class SelfTestRunner {
             new ChangesSelfTest(),
             new SmallChangesSelfTest(),
             new ConfigMigrationSelfTest(),
+            new AutoUpgradeSelfTest(),
             new OreHeightsSelfTest(),
             new ModernFeaturesSelfTest(),
             new FlatSelfTest(),
