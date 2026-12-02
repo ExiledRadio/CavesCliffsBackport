@@ -3,7 +3,9 @@ package com.exiledradio.cavesandcliffsbackport.terrain;
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.ModConfig;
 import com.exiledradio.cavesandcliffsbackport.height.Heights;
+import com.exiledradio.cavesandcliffsbackport.terrain.core.Biomes;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.Climate;
+import com.exiledradio.cavesandcliffsbackport.terrain.core.ClimateWeights;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.Editions;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.OverworldNoise;
 import net.minecraft.nbt.NBTTagCompound;
@@ -50,9 +52,32 @@ public final class ModernTerrain {
         this.editions = editions;
         this.options = options;
         this.noise = new OverworldNoise(seed, editions, options.preset);
-        this.climate = new Climate(editions);
+        this.climate = weightedClimate(this.noise, editions);
         this.map = new BiomeMap();
         this.map.modded(ModdedBiomes.create(seed, this.noise, this.climate, options));
+    }
+
+    /**
+     * The climate under Backport Core's biome weights ({@code biomes.weights}) for the biomes the 1.18 terrain places
+     * ({@link ClimateWeights}): every installed backport's registered overworld biome by its 1.18 name. All at 1: the
+     * plain climate, so the world is exactly as before. Read when the world loads.
+     */
+    private static Climate weightedClimate(OverworldNoise noise, int editions) {
+        double[] w = new double[Biomes.COUNT];
+        java.util.Arrays.fill(w, 1.0D);
+        for (com.exiledradio.backportcore.worldgen.BiomeWeights.Registered r
+                : com.exiledradio.backportcore.worldgen.BiomeWeights.registered()) {
+            int id = ClimateWeights.biome(r.biome);
+            if (id >= 0 && Biomes.overworld(id) && net.minecraftforge.fml.common.Loader.isModLoaded(r.modid)) {
+                w[id] = com.exiledradio.backportcore.worldgen.BiomeWeights.weight(r.modid, r.biome);
+            }
+        }
+        StringBuilder log = new StringBuilder();
+        Climate c = ClimateWeights.create(noise, editions, w, log);
+        if (log.length() > 0) {
+            CavesAndCliffsBackport.LOGGER.info("Biome weights in the 1.18 terrain: {}", log);
+        }
+        return c;
     }
 
     /**

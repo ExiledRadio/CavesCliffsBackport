@@ -616,12 +616,28 @@ is Normal with the config's modded biome settings. The string is a preset name a
 
 - `moddedShare`: percent of the world in other mods' biome regions, 0 to 100 (absent: the config's region weights,
   60% with Biomes O' Plenty alone). Implemented as vanilla's region weight against the modded weights; at 100
-  vanilla's regions are gone but oceans, rivers and cave biomes stay 1.18's.
+  vanilla's regions are gone but oceans, rivers and cave biomes stay 1.18's. It is a share of region draws: regions are
+  large (seed 12345 at 20%: 17.7% of land columns within 12,288 blocks, 8% to 27% in 4,096-block squares).
 - `regionSize`: TerraBlender's region size, 2 to 6 (absent: `height.terraBlenderRegionSize`).
 - `excludedMods`: mod ids left out of this world, on top of `height.moddedBiomesExcluded`.
 
 Unknown keys are ignored; a string that cannot be read means Normal and a warning in the log. The preset is
 fixed once the world exists (changing it would change what the seed makes); the modded keys are read at every load.
+
+## Biome weights (2026-12-02)
+
+`ClimateWeights` makes Backport Core's `biomes.weights` work in the 1.18 terrain. With every overworld weight 1,
+`ModernTerrain` builds the plain `Climate`, so worlds are byte-identical to before (census of seed 12345 vs
+release-1128: identical). Otherwise each leaf competes by `sqrt(distance) - margin[biome]`, only against leaves of
+the plain winner's kind (land, ocean, river, shore, mushroom), so a land biome never spreads onto ocean. A cave
+biome's box grows or shrinks by its margin (signed box distance), its depth range unchanged. Weight 0 never wins.
+
+The margins are calibrated per world on its own climate (128 x 128 columns 256 blocks apart, cave biomes at seven
+heights), by bisection, with three rounds when several biomes are weighted; about 1 s, cached by seed, preset,
+editions and weights. Seed 12345, mangrove 5 + warm ocean 3 (census over +-12,288 blocks): mangrove 0.292% to
+1.324%, warm ocean 1.078% to 3.717% (lukewarm 4.81% to 3.19%, plain ocean unchanged). The patches grow at their
+borders, so the nearest mangrove only moves from 2,155 to 1,827 blocks. A border moves at most 2.0 climate units,
+so a weight asking for more than that gives is capped (deep dark x2 reaches about 1.7x). `-Pselftest=climateweights`.
 
 ## Not done
 

@@ -79,6 +79,20 @@ public final class Climate {
     }
 
     public Climate(int editions) {
+        this(editions, null);
+    }
+
+    /**
+     * Biome weights ({@link ClimateWeights}): per biome id, the weight (1 none, 0 off), or null for none. The
+     * margins start at 0 and are set by the calibration before the climate is used; at null nothing below changes.
+     */
+    final double[] weights;
+    /** Per biome id, the margin in quantized units by which its leaves win (more) or lose (less) near its borders. */
+    final double[] margins;
+
+    Climate(int editions, double[] weights) {
+        this.weights = weights;
+        this.margins = weights == null ? null : new double[Biomes.COUNT];
         this.editions = editions;
         this.halfOpen = Editions.from264(editions);
         List<Node> list = new ArrayList<>();
@@ -335,6 +349,10 @@ public final class Climate {
         private final int[][] cellRank = new int[2][];
         /** The squared offset distance of the surface leaves (all at offset 0) from a target's 0. */
         private final long offsetTerm;
+        /** With weights: per class and biome id, that biome's leaves in the class. */
+        private Node[][][] byBiome;
+        /** With weights: per class and category, the weighted biomes (not off) of that category in the class. */
+        private int[][][] weighted;
 
         Fast() {
             List<Node> c0 = new ArrayList<>();
@@ -414,6 +432,117 @@ public final class Climate {
                 }
                 cellRank[k] = ranks;
             }
+            if (weights != null) {
+                byBiome = new Node[2][Biomes.COUNT][];
+                weighted = new int[2][ClimateWeights.CATEGORIES][];
+                for (int k = 0; k < 2; k++) {
+                    List<List<Node>> per = new ArrayList<>();
+                    for (int b = 0; b < Biomes.COUNT; b++) {
+                        per.add(new ArrayList<Node>());
+                    }
+                    for (Node n : classes[k]) {
+                        per.get(n.biome).add(n);
+                    }
+                    List<List<Integer>> cat = new ArrayList<>();
+                    for (int g = 0; g < ClimateWeights.CATEGORIES; g++) {
+                        cat.add(new ArrayList<Integer>());
+                    }
+                    for (int b = 0; b < Biomes.COUNT; b++) {
+                        byBiome[k][b] = per.get(b).toArray(new Node[0]);
+                        if (!per.get(b).isEmpty() && weights[b] != 1.0D && weights[b] > 0.0D) {
+                            cat.get(ClimateWeights.category(b)).add(b);
+                        }
+                    }
+                    for (int g = 0; g < ClimateWeights.CATEGORIES; g++) {
+                        int[] list = new int[cat.get(g).size()];
+                        for (int i = 0; i < list.length; i++) {
+                            list[i] = cat.get(g).get(i);
+                        }
+                        weighted[k][g] = list;
+                    }
+                }
+            }
+        }
+
+        /**
+         * The class's winner under the biome weights: the leaf of the plain winner's category with the least distance
+         * less its biome's margin (ties to the lowest rank), so a weighted biome grows or shrinks at its borders, only
+         * into or out of biomes of its own kind (land, ocean, river, shore). A biome at weight 0 never wins.
+         */
+        private int weighted(int k, int rank, long distance5, long[] target) {
+            Node w = byRank[rank];
+            int wb = w.biome;
+            int cat = ClimateWeights.category(wb);
+            boolean wOff = weights[wb] <= 0.0D;
+            double mw = margins[wb];
+            if (!wOff && mw >= 0.0D && weighted[k][cat].length == 0) {
+                return rank;
+            }
+            double best = Double.POSITIVE_INFINITY;
+            int bestRank = Integer.MAX_VALUE;
+            if (wOff || mw < 0.0D) {
+                // The plain winner shrinks or is off: the best of the whole category.
+                for (int pass = 0; pass < 2 && bestRank == Integer.MAX_VALUE; pass++) {
+                    for (Node n : classes[k]) {
+                        if (weights[n.biome] <= 0.0D || pass == 0 && ClimateWeights.category(n.biome) != cat) {
+                            continue;
+                        }
+                        double g = Math.sqrt((double) distance5(n, target)) - margins[n.biome];
+                        if (g < best || g == best && n.rank < bestRank) {
+                            best = g;
+                            bestRank = n.rank;
+                        }
+                    }
+                }
+                return bestRank == Integer.MAX_VALUE ? rank : bestRank;
+            }
+            best = Math.sqrt((double) distance5) - mw;
+            bestRank = rank;
+            for (int b : weighted[k][cat]) {
+                if (b == wb) {
+                    continue;
+                }
+                for (Node n : byBiome[k][b]) {
+                    double g = Math.sqrt((double) distance5(n, target)) - margins[b];
+                    if (g < best || g == best && n.rank < bestRank) {
+                        best = g;
+                        bestRank = n.rank;
+                    }
+                }
+            }
+            return bestRank;
+        }
+
+        /**
+         * An underground leaf's distance without depth under the biome weights: its box grown (margin above 0) or
+         * shrunk (below 0) by the margin, a signed distance (inside: minus the distance to the nearest face that is not
+         * the climate's own edge); off: never the closest.
+         */
+        private long weightedOther(Node n, long[] target, long plain) {
+            int b = n.biome;
+            if (weights[b] <= 0.0D) {
+                return Long.MAX_VALUE / 4L;
+            }
+            double m = margins[b];
+            if (m == 0.0D) {
+                return plain;
+            }
+            long outside = 0L;
+            double inside = Double.POSITIVE_INFINITY;
+            for (int g = 0; g < 5; g++) {
+                int d = GRID_DIMS[g];
+                long v = dist(n.min[d], n.max[d], target[d], halfOpen);
+                outside += v * v;
+                if (n.min[d] > -10000L) {
+                    inside = Math.min(inside, (double) (target[d] - n.min[d]));
+                }
+                if (n.max[d] < 10000L) {
+                    inside = Math.min(inside, (double) (n.max[d] - target[d]));
+                }
+            }
+            double signed = outside > 0L ? Math.sqrt((double) outside) : -inside;
+            double r = Math.max(0.0D, signed - m);
+            return Math.round(r * r) + (plain - outside);
         }
 
         private int index(int a, int b, int c, int e, int w) {
@@ -466,6 +595,9 @@ public final class Climate {
                         }
                     }
                 }
+                if (weights != null) {
+                    rank = weighted(k, rank, distance, target);
+                }
                 // The offset (0 for every leaf, so the same term for all; 1 with 26.4's distance), as the others'.
                 distance += offsetTerm;
                 if (k == 0) {
@@ -485,7 +617,7 @@ public final class Climate {
                         s += v * v;
                     }
                 }
-                col.otherDistance[i] = s;
+                col.otherDistance[i] = weights == null ? s : weightedOther(n, target, s);
             }
         }
 
