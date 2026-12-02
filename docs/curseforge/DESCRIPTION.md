@@ -12,7 +12,7 @@ All of 1.17 and 1.18 Caves & Cliffs, on Minecraft 1.12.2. It needs Backport Core
 
 > 💬 [Join the Discord](https://discord.gg/kxQvMDJBTN) for bug reports and questions.
 
-![A cutaway of 1.18 terrain: mountains above, lush and dripstone caves inside, lava aquifers below](https://media.forgecdn.net/attachments/2315/523/cc-hero-cutaway-jpg.jpg)
+![A cutaway of 1.18 terrain: mountains above, lush and dripstone caves inside, lava aquifers below](https://media.forgecdn.net/attachments/2316/98/cc-hero-cutaway-wide-jpg.jpg)
 
 ## 1.18 terrain
 
@@ -53,7 +53,7 @@ Glow squid glow in deep, dark water. Their glow ink sacs make glow item frames a
 
 Goats live on the mountains, jump up to five blocks and ram anything that stands still. One in fifty is a screaming goat.
 
-![Axolotls in a lush cave pool](https://media.forgecdn.net/attachments/2315/530/cc-axolotls-jpg.jpg)
+![Axolotls in a lush cave pool](https://media.forgecdn.net/attachments/2316/100/cc-axolotls-clean-jpg.jpg)
 
 ![An axolotl playing dead and recovering](https://raw.githubusercontent.com/ExiledRadio/BackportCore/media/gifs/caves-cliffs/cc-gif-axolotl-play-dead.gif)
 
@@ -79,7 +79,7 @@ Other mods' metal ores drop raw ores, as 1.17's iron, gold and copper do: raw ti
 
 In Caves & Cliffs worlds, other mods' metals also get 1.18's large ore veins, like the copper and iron veins: long ribbons of tin, nickel or aluminum ore in granite above y 0, and lead, silver, osmium or uranium in tuff below, with raw ore blocks in them. Settings: `moddedOreVeins`, `moddedOreVeinMetals`, `moddedOreVeinFrequency`.
 
-![A modded lead ore vein with tin, silver, nickel and osmium ores in a mine tunnel](https://media.forgecdn.net/attachments/2315/533/cc-modded-deepslate-ores-jpg.jpg)
+![Modded deepslate ores along a mine tunnel](https://media.forgecdn.net/attachments/2316/99/cc-modded-deepslate-ores-v2-jpg.jpg)
 
 ## Blocks
 
