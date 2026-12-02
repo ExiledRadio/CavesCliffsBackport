@@ -343,7 +343,7 @@ cavesandcliffsbackport.customize.modded.sub=Biomas de otros mods, en regiones co
 cavesandcliffsbackport.customize.share=Proporción del mundo
 cavesandcliffsbackport.customize.share.sub=Qué parte del mundo son regiones de otros mods.
 cavesandcliffsbackport.customize.share.value=%s%%
-cavesandcliffsbackport.customize.share.info=La proporción del mundo con regiones de biomas de otros mods. La marca amarilla es el peso de regiones de la configuración. Los océanos, los ríos y las cuevas siguen siendo los de 1.18 incluso al 100 %%.
+cavesandcliffsbackport.customize.share.info=La proporción del mundo con regiones de biomas de otros mods. La marca amarilla es el peso de regiones de la configuración. Los océanos, los ríos y las cuevas siguen siendo los de 1.18 incluso al 100 %%. Las regiones son grandes, así que es un promedio sobre muchos miles de bloques: una zona, incluso alrededor del punto de aparición, puede tener más o menos.
 cavesandcliffsbackport.customize.regionSize=Tamaño de región
 cavesandcliffsbackport.customize.regionSize.sub=Cada paso duplica el ancho de las regiones.
 cavesandcliffsbackport.customize.regionSize.value=%s
@@ -351,9 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=El tamaño de región de TerraB
 cavesandcliffsbackport.customize.mod.biomes=Biomas de %s
 cavesandcliffsbackport.customize.mod.info=Si los biomas de este mod se generan en este mundo.
 cavesandcliffsbackport.customize.weights=Frecuencia de biomas
-cavesandcliffsbackport.customize.weights.sub=Con qué frecuencia se generan los biomas de cada backport, en todos los mundos.
+cavesandcliffsbackport.customize.weights.sub=Con qué frecuencia se generan los biomas de cada backport en mundos Predeterminado y otros de 1.12.
 cavesandcliffsbackport.customize.weights.open=Frecuencia de biomas...
-cavesandcliffsbackport.customize.weights.info=Abre la página «Frecuencia de biomas» de Backport Core. Estas frecuencias son la lista única de la familia y valen para todos los mundos.
+cavesandcliffsbackport.customize.weights.info=Abre la página «Frecuencia de biomas» de Backport Core, la lista única de la familia. Este mundo coloca los biomas según el clima, como 1.18, así que las frecuencias no lo cambian (solo 0 quita las cuevas de Game Drops); valen para mundos Predeterminado y otros de 1.12.
 cavesandcliffsbackport.customize.note=No hay controles deslizantes de temperatura, lluvia ni tamaño de tierra: cambiarían lo que genera una semilla, y las semillas coinciden con las de Vanilla.
 
 # --- common ---

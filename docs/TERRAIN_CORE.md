@@ -616,7 +616,8 @@ is Normal with the config's modded biome settings. The string is a preset name a
 
 - `moddedShare`: percent of the world in other mods' biome regions, 0 to 100 (absent: the config's region weights,
   60% with Biomes O' Plenty alone). Implemented as vanilla's region weight against the modded weights; at 100
-  vanilla's regions are gone but oceans, rivers and cave biomes stay 1.18's.
+  vanilla's regions are gone but oceans, rivers and cave biomes stay 1.18's. It is a share of region draws: regions are
+  large (seed 12345 at 20%: 17.7% of land columns within 12,288 blocks, 8% to 27% in 4,096-block squares).
 - `regionSize`: TerraBlender's region size, 2 to 6 (absent: `height.terraBlenderRegionSize`).
 - `excludedMods`: mod ids left out of this world, on top of `height.moddedBiomesExcluded`.
 

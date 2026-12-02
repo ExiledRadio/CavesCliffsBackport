@@ -343,7 +343,7 @@ cavesandcliffsbackport.customize.modded.sub=Biome anderer Mods, in Regionen, wie
 cavesandcliffsbackport.customize.share=Anteil an der Welt
 cavesandcliffsbackport.customize.share.sub=Wie viel der Welt aus Regionen anderer Mods besteht.
 cavesandcliffsbackport.customize.share.value=%s %%
-cavesandcliffsbackport.customize.share.info=Der Anteil der Welt, der aus Regionen mit Biomen anderer Mods besteht. Die gelbe Markierung ist die Regionsgewichtung aus der Konfiguration. Ozeane, Flüsse und Höhlen bleiben auch bei 100 %% die von 1.18.
+cavesandcliffsbackport.customize.share.info=Der Anteil der Welt, der aus Regionen mit Biomen anderer Mods besteht. Die gelbe Markierung ist die Regionsgewichtung aus der Konfiguration. Ozeane, Flüsse und Höhlen bleiben auch bei 100 %% die von 1.18. Regionen sind groß, daher ist dies ein Mittel über viele tausend Blöcke: Ein Gebiet, auch um den Spawn, kann mehr oder weniger haben.
 cavesandcliffsbackport.customize.regionSize=Regionsgröße
 cavesandcliffsbackport.customize.regionSize.sub=Jeder Schritt verdoppelt die Breite der Regionen.
 cavesandcliffsbackport.customize.regionSize.value=%s
@@ -351,9 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=Die Regionsgröße von TerraBle
 cavesandcliffsbackport.customize.mod.biomes=Biome von %s
 cavesandcliffsbackport.customize.mod.info=Ob die Biome dieser Mod in dieser Welt erzeugt werden.
 cavesandcliffsbackport.customize.weights=Biom-Gewichtung
-cavesandcliffsbackport.customize.weights.sub=Wie oft die Biome jedes Backports entstehen, für jede Welt.
+cavesandcliffsbackport.customize.weights.sub=Wie oft die Biome jedes Backports in Standard- und anderen 1.12-Welten entstehen.
 cavesandcliffsbackport.customize.weights.open=Biom-Gewichtung ...
-cavesandcliffsbackport.customize.weights.info=Öffnet die Seite „Biom-Gewichtung“ von Backport Core. Diese Gewichtungen sind die eine Liste der Familie und gelten für jede Welt.
+cavesandcliffsbackport.customize.weights.info=Öffnet die Seite „Biom-Gewichtung“ von Backport Core, die eine Liste der Familie. Diese Welt platziert Biome nach dem Klima wie 1.18, daher ändern die Gewichtungen sie nicht (nur 0 entfernt die Höhlen von Game Drops); sie gelten für Standard- und andere 1.12-Welten.
 cavesandcliffsbackport.customize.note=Es gibt keine Regler für Temperatur, Niederschlag oder Landgröße: Sie würden ändern, was ein Startwert erzeugt, und Startwerte entsprechen denen von Vanilla.
 
 # --- common ---

@@ -343,7 +343,7 @@ cavesandcliffsbackport.customize.modded.sub=Biomy z innych modów, w regionach r
 cavesandcliffsbackport.customize.share=Udział w świecie
 cavesandcliffsbackport.customize.share.sub=Jaka część świata to regiony z innych modów.
 cavesandcliffsbackport.customize.share.value=%s%%
-cavesandcliffsbackport.customize.share.info=Udział świata w regionach z biomami z innych modów. Żółty znacznik to waga regionów z konfiguracji. Oceany, rzeki i jaskinie pozostają takie jak w 1.18 nawet przy 100%%.
+cavesandcliffsbackport.customize.share.info=Udział świata w regionach z biomami z innych modów. Żółty znacznik to waga regionów z konfiguracji. Oceany, rzeki i jaskinie pozostają takie jak w 1.18 nawet przy 100%%. Regiony są duże, więc to średnia z wielu tysięcy bloków: jeden obszar, nawet wokół spawnu, może mieć więcej lub mniej.
 cavesandcliffsbackport.customize.regionSize=Rozmiar regionów
 cavesandcliffsbackport.customize.regionSize.sub=Każdy stopień podwaja szerokość regionów.
 cavesandcliffsbackport.customize.regionSize.value=%s
@@ -351,9 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=Rozmiar regionów z TerraBlende
 cavesandcliffsbackport.customize.mod.biomes=Biomy: %s
 cavesandcliffsbackport.customize.mod.info=Czy biomy tego moda są generowane w tym świecie.
 cavesandcliffsbackport.customize.weights=Częstość biomów
-cavesandcliffsbackport.customize.weights.sub=Jak często generują się biomy każdego backportu, w każdym świecie.
+cavesandcliffsbackport.customize.weights.sub=Jak często generują się biomy każdego backportu w światach Domyślny i innych światach 1.12.
 cavesandcliffsbackport.customize.weights.open=Częstość biomów...
-cavesandcliffsbackport.customize.weights.info=Otwiera stronę „Częstość biomów” z Backport Core. Te wagi to jedna lista całej rodziny i obowiązują w każdym świecie.
+cavesandcliffsbackport.customize.weights.info=Otwiera stronę „Częstość biomów” z Backport Core, jedyną listę rodziny. Ten świat umieszcza biomy według klimatu, jak 1.18, więc wagi go nie zmieniają (tylko 0 usuwa jaskinie Game Drops); działają w światach Domyślny i innych światach 1.12.
 cavesandcliffsbackport.customize.note=Nie ma suwaków temperatury, opadów ani rozmiaru lądu: zmieniłyby to, co tworzy ziarno, a ziarna są zgodne z podstawową grą.
 
 # --- common ---

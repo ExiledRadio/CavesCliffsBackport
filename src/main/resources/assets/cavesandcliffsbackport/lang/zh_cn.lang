@@ -343,7 +343,7 @@ cavesandcliffsbackport.customize.modded.sub=其他模组的生物群系，按 Te
 cavesandcliffsbackport.customize.share=占世界的比例
 cavesandcliffsbackport.customize.share.sub=世界中属于其他模组区域的比例。
 cavesandcliffsbackport.customize.share.value=%s%%
-cavesandcliffsbackport.customize.share.info=世界中属于其他模组生物群系区域的比例。黄色标记是配置文件中的区域权重。海洋、河流和洞穴即使在 100%% 时也保持 1.18 的样子。
+cavesandcliffsbackport.customize.share.info=世界中属于其他模组生物群系区域的比例。黄色标记是配置文件中的区域权重。海洋、河流和洞穴即使在 100%% 时也保持 1.18 的样子。区域很大，因此这是数千格范围内的平均值：某一片区域（包括出生点附近）可能更多或更少。
 cavesandcliffsbackport.customize.regionSize=区域大小
 cavesandcliffsbackport.customize.regionSize.sub=每一档使区域宽度翻倍。
 cavesandcliffsbackport.customize.regionSize.value=%s
@@ -351,9 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=TerraBlender 的区域大小：
 cavesandcliffsbackport.customize.mod.biomes=%s 的生物群系
 cavesandcliffsbackport.customize.mod.info=是否在此世界中生成此模组的生物群系。
 cavesandcliffsbackport.customize.weights=生物群系频率
-cavesandcliffsbackport.customize.weights.sub=各个 Backport 的生物群系生成的频率，对所有世界生效。
+cavesandcliffsbackport.customize.weights.sub=各移植模组的生物群系在默认及其他 1.12 世界中的生成频率。
 cavesandcliffsbackport.customize.weights.open=生物群系频率...
-cavesandcliffsbackport.customize.weights.info=打开 Backport Core 的“生物群系频率”页面。这些权重是整个系列共用的一份列表，对所有世界生效。
+cavesandcliffsbackport.customize.weights.info=打开 Backport Core 的“生物群系频率”页面，即整个系列共用的一份列表。此世界像 1.18 一样按气候放置生物群系，因此权重不会改变它（只有 0 会移除 Game Drops 的洞穴）；权重作用于默认及其他 1.12 世界。
 cavesandcliffsbackport.customize.note=没有温度、降雨量或陆地大小的滑块：它们会改变种子生成的结果，而种子需要与原版一致。
 
 # --- common ---
