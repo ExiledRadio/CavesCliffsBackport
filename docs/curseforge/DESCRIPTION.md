@@ -55,7 +55,7 @@ Goats live on the mountains, jump up to five blocks and ram anything that stands
 
 ![Axolotls in a lush cave pool](https://media.forgecdn.net/attachments/2316/100/cc-axolotls-clean-jpg.jpg)
 
-![An axolotl playing dead and recovering](https://raw.githubusercontent.com/ExiledRadio/BackportCore/media/gifs/caves-cliffs/cc-gif-axolotl-play-dead.gif)
+![An axolotl playing dead and recovering](https://media.forgecdn.net/attachments/description/1788326/description_b3381804-248e-4d1c-b4c6-79d008ebedd0.gif)
 
 ![Glow squid in a cave lake](https://media.forgecdn.net/attachments/2315/531/cc-glow-squid-jpg.jpg)
 
@@ -85,11 +85,11 @@ In Caves & Cliffs worlds, other mods' metals also get 1.18's large ore veins, li
 
 Deepslate and its cobbled, polished, brick and tile forms, deepslate ores, raw iron, gold and copper, tuff, calcite, dripstone and pointed dripstone, moss, azalea, cave vines with glow berries, big and small dripleaf, spore blossoms, hanging roots, rooted dirt, glow lichen, powder snow, candles in sixteen colors, smooth basalt, the light block, and lava and powder snow cauldrons.
 
-![A big dripleaf tipping under a chicken](https://raw.githubusercontent.com/ExiledRadio/BackportCore/media/gifs/caves-cliffs/cc-gif-big-dripleaf.gif)
+![A big dripleaf tipping under a chicken](https://media.forgecdn.net/attachments/description/1788326/description_868642a0-2893-4a69-8a9f-daf28b0e0356.gif)
 
-![A villager sinking into powder snow](https://raw.githubusercontent.com/ExiledRadio/BackportCore/media/gifs/caves-cliffs/cc-gif-powder-snow.gif)
+![A villager sinking into powder snow](https://media.forgecdn.net/attachments/description/1788326/description_9ecbe2a3-db0e-458b-a74b-592a19bc432c.gif)
 
-![Dripstone filling a cauldron](https://raw.githubusercontent.com/ExiledRadio/BackportCore/media/gifs/caves-cliffs/cc-gif-dripstone-cauldron.gif)
+![Dripstone filling a cauldron](https://media.forgecdn.net/attachments/description/1788326/description_6f5abfa2-42d9-42c8-8038-9feb3512c42c.gif)
 
 ## The rest of 1.17 and 1.18
 
