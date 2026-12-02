@@ -343,7 +343,7 @@ cavesandcliffsbackport.customize.modded.sub=Biomas de outros mods, em regiões c
 cavesandcliffsbackport.customize.share=Parcela do mundo
 cavesandcliffsbackport.customize.share.sub=Quanto do mundo são regiões de outros mods.
 cavesandcliffsbackport.customize.share.value=%s%%
-cavesandcliffsbackport.customize.share.info=A parcela do mundo em regiões com biomas de outros mods. A marca amarela é o peso das regiões na configuração. Oceanos, rios e cavernas continuam os da 1.18 mesmo em 100%%. As regiões são grandes, então isto é uma média ao longo de muitos milhares de blocos: uma área, mesmo perto do spawn, pode ter mais ou menos.
+cavesandcliffsbackport.customize.share.info=A parcela do mundo em regiões com biomas de outros mods. A marca amarela é o peso das regiões na configuração. Oceanos, rios e cavernas continuam os da 1.18 mesmo em 100%%.
 cavesandcliffsbackport.customize.regionSize=Tamanho das regiões
 cavesandcliffsbackport.customize.regionSize.sub=Cada passo dobra a largura das regiões.
 cavesandcliffsbackport.customize.regionSize.value=%s
@@ -351,10 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=O tamanho das regiões do Terra
 cavesandcliffsbackport.customize.mod.biomes=Biomas de %s
 cavesandcliffsbackport.customize.mod.info=Se os biomas deste mod são gerados neste mundo.
 cavesandcliffsbackport.customize.weights=Frequência dos biomas
-cavesandcliffsbackport.customize.weights.sub=Com que frequência os biomas de cada backport são gerados em mundos Padrão, Biomes O' Plenty e outros da 1.12.
+cavesandcliffsbackport.customize.weights.sub=Com que frequência os biomas de cada backport são gerados, em todos os mundos.
 cavesandcliffsbackport.customize.weights.open=Frequência dos biomas...
-cavesandcliffsbackport.customize.weights.info=Abre a página "Frequência dos biomas" do Backport Core, a lista única da família. Este mundo posiciona os biomas pelo clima, como a 1.18, então os pesos não o mudam (só 0 remove as cavernas do Game Drops); eles valem para mundos Padrão, Biomes O' Plenty e outros da 1.12.
-cavesandcliffsbackport.customize.note=Não há controles deslizantes de temperatura, chuva ou tamanho de terra: eles mudariam o que uma semente gera, e as sementes coincidem com as do jogo base.
+cavesandcliffsbackport.customize.weights.info=Abre a página "Frequência dos biomas" do Backport Core. Essas frequências são a lista única da família e valem para todos os mundos.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=Ardósia e pedra

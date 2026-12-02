@@ -343,7 +343,7 @@ cavesandcliffsbackport.customize.modded.sub=다른 모드의 생물 군계를 Te
 cavesandcliffsbackport.customize.share=월드에서 차지하는 비율
 cavesandcliffsbackport.customize.share.sub=월드 중 다른 모드의 지역이 차지하는 비율입니다.
 cavesandcliffsbackport.customize.share.value=%s%%
-cavesandcliffsbackport.customize.share.info=월드 중 다른 모드의 생물 군계 지역이 차지하는 비율입니다. 노란색 표시는 설정 파일의 지역 가중치입니다. 바다, 강, 동굴은 100%%여도 1.18 그대로입니다. 지역이 크기 때문에 이 값은 수천 블록에 걸친 평균입니다. 스폰 주변을 포함해 한 지역에는 더 많거나 적을 수 있습니다.
+cavesandcliffsbackport.customize.share.info=월드 중 다른 모드의 생물 군계 지역이 차지하는 비율입니다. 노란색 표시는 설정 파일의 지역 가중치입니다. 바다, 강, 동굴은 100%%여도 1.18 그대로입니다.
 cavesandcliffsbackport.customize.regionSize=지역 크기
 cavesandcliffsbackport.customize.regionSize.sub=한 단계마다 지역의 너비가 두 배가 됩니다.
 cavesandcliffsbackport.customize.regionSize.value=%s
@@ -351,10 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=TerraBlender의 지역 크기�
 cavesandcliffsbackport.customize.mod.biomes=%s 생물 군계
 cavesandcliffsbackport.customize.mod.info=이 모드의 생물 군계를 이 월드에서 생성할지 정합니다.
 cavesandcliffsbackport.customize.weights=생물 군계 빈도
-cavesandcliffsbackport.customize.weights.sub=기본, Biomes O' Plenty 및 다른 1.12 세계에서 각 백포트의 생물 군계가 생성되는 빈도.
+cavesandcliffsbackport.customize.weights.sub=각 백포트의 생물 군계가 생성되는 빈도이며, 모든 월드에 적용됩니다.
 cavesandcliffsbackport.customize.weights.open=생물 군계 빈도...
-cavesandcliffsbackport.customize.weights.info=Backport Core의 '생물 군계 빈도' 페이지(패밀리의 단일 목록)를 엽니다. 이 세계는 1.18처럼 기후로 생물 군계를 배치하므로 가중치로 바뀌지 않습니다(0은 Game Drops의 동굴만 없앱니다). 가중치는 기본, Biomes O' Plenty 및 다른 1.12 세계에 적용됩니다.
-cavesandcliffsbackport.customize.note=기온, 강수량, 육지 크기 슬라이더는 없습니다. 시드가 만드는 결과가 달라지는데, 시드는 바닐라와 일치하도록 유지되기 때문입니다.
+cavesandcliffsbackport.customize.weights.info=Backport Core의 '생물 군계 빈도' 페이지를 엽니다. 이 가중치는 패밀리 전체가 공유하는 하나의 목록이며 모든 월드에 적용됩니다.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=심층암과 돌

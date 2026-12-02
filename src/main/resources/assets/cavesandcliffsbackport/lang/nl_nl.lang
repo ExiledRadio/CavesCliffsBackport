@@ -343,7 +343,7 @@ cavesandcliffsbackport.customize.modded.sub=Biomen van andere mods, in regio's z
 cavesandcliffsbackport.customize.share=Aandeel van de wereld
 cavesandcliffsbackport.customize.share.sub=Hoeveel van de wereld uit regio's van andere mods bestaat.
 cavesandcliffsbackport.customize.share.value=%s%%
-cavesandcliffsbackport.customize.share.info=Het aandeel van de wereld in regio's met biomen van andere mods. De gele markering is het regiogewicht uit de config. Oceanen, rivieren en grotten blijven die van 1.18, zelfs bij 100%%. Regio's zijn groot, dus dit is een gemiddelde over vele duizenden blokken: één gebied, ook rond het spawnpunt, kan meer of minder hebben.
+cavesandcliffsbackport.customize.share.info=Het aandeel van de wereld in regio's met biomen van andere mods. De gele markering is het regiogewicht uit de config. Oceanen, rivieren en grotten blijven die van 1.18, zelfs bij 100%%.
 cavesandcliffsbackport.customize.regionSize=Regiogrootte
 cavesandcliffsbackport.customize.regionSize.sub=Elke stap verdubbelt de breedte van de regio's.
 cavesandcliffsbackport.customize.regionSize.value=%s
@@ -351,10 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=De regiogrootte van TerraBlende
 cavesandcliffsbackport.customize.mod.biomes=Biomen van %s
 cavesandcliffsbackport.customize.mod.info=Of de biomen van deze mod in deze wereld worden gegenereerd.
 cavesandcliffsbackport.customize.weights=Biomenfrequentie
-cavesandcliffsbackport.customize.weights.sub=Hoe vaak de biomen van elke backport ontstaan in Standaard-, Biomes O' Plenty- en andere 1.12-werelden.
+cavesandcliffsbackport.customize.weights.sub=Hoe vaak de biomen van elke backport worden gegenereerd, voor elke wereld.
 cavesandcliffsbackport.customize.weights.open=Biomenfrequentie...
-cavesandcliffsbackport.customize.weights.info=Opent de pagina „Biomenfrequentie” van Backport Core, de ene lijst van de familie. Deze wereld plaatst biomen volgens het klimaat, zoals 1.18, dus de gewichten veranderen haar niet (alleen 0 haalt de grotten van Game Drops weg); ze gelden voor Standaard-, Biomes O' Plenty- en andere 1.12-werelden.
-cavesandcliffsbackport.customize.note=Er zijn geen schuifregelaars voor temperatuur, neerslag of landgrootte: ze zouden veranderen wat een seed maakt, en seeds komen overeen met die van vanilla.
+cavesandcliffsbackport.customize.weights.info=Opent de pagina „Biomenfrequentie” van Backport Core. Deze gewichten zijn de ene lijst van de familie en gelden voor elke wereld.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=Wrevelsteen en steen

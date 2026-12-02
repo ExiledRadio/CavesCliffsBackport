@@ -343,7 +343,7 @@ cavesandcliffsbackport.customize.modded.sub=Биомы других модов �
 cavesandcliffsbackport.customize.share=Доля мира
 cavesandcliffsbackport.customize.share.sub=Какую часть мира занимают регионы других модов.
 cavesandcliffsbackport.customize.share.value=%s%%
-cavesandcliffsbackport.customize.share.info=Доля мира в регионах с биомами других модов. Жёлтая отметка показывает вес регионов из конфигурации. Океаны, реки и пещеры остаются как в 1.18 даже при 100%%. Регионы большие, поэтому это среднее по многим тысячам блоков: в отдельной местности, даже у точки появления, может быть больше или меньше.
+cavesandcliffsbackport.customize.share.info=Доля мира в регионах с биомами других модов. Жёлтая отметка показывает вес регионов из конфигурации. Океаны, реки и пещеры остаются как в 1.18 даже при 100%%.
 cavesandcliffsbackport.customize.regionSize=Размер регионов
 cavesandcliffsbackport.customize.regionSize.sub=Каждый шаг удваивает ширину регионов.
 cavesandcliffsbackport.customize.regionSize.value=%s
@@ -351,10 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=Размер регионов T
 cavesandcliffsbackport.customize.mod.biomes=Биомы: %s
 cavesandcliffsbackport.customize.mod.info=Генерируются ли биомы этого мода в этом мире.
 cavesandcliffsbackport.customize.weights=Частота биомов
-cavesandcliffsbackport.customize.weights.sub=Как часто появляются биомы каждого бэкпорта в мирах «Стандартный», Biomes O' Plenty и других мирах 1.12.
+cavesandcliffsbackport.customize.weights.sub=Как часто генерируются биомы каждого бэкпорта, для всех миров.
 cavesandcliffsbackport.customize.weights.open=Частота биомов...
-cavesandcliffsbackport.customize.weights.info=Открывает страницу «Частота биомов» Backport Core — единый список семейства. Этот мир размещает биомы по климату, как 1.18, поэтому веса его не меняют (только 0 убирает пещеры Game Drops); они действуют в мирах «Стандартный», Biomes O' Plenty и других мирах 1.12.
-cavesandcliffsbackport.customize.note=Ползунков температуры, осадков и размера суши нет: они изменили бы то, что создаёт зерно, а зёрна совпадают с ванильными.
+cavesandcliffsbackport.customize.weights.info=Открывает страницу «Частота биомов» Backport Core. Эти веса образуют единый список семейства и действуют во всех мирах.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=Глубинный сланец и камень

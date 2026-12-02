@@ -11,6 +11,8 @@
 All of 1.17 and 1.18 Caves & Cliffs, on Minecraft 1.12.2. It needs Backport Core on the client and the server.
 
 > 💬 [Join the Discord](https://discord.gg/kxQvMDJBTN) for bug reports and questions.
+>
+> 🧩 [Tested mods and known conflicts](https://github.com/ExiledRadio/BackportCore/blob/main/docs/COMPATIBILITY.md): what works with the backports, by version.
 
 ![A cutaway of 1.18 terrain: mountains above, lush and dripstone caves inside, lava aquifers below](https://media.forgecdn.net/attachments/2316/98/cc-hero-cutaway-wide-jpg.jpg)
 
