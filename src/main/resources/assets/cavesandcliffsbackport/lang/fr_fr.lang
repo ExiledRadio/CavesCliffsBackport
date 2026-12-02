@@ -351,9 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=La taille des régions de Terra
 cavesandcliffsbackport.customize.mod.biomes=Biomes de %s
 cavesandcliffsbackport.customize.mod.info=Si les biomes de ce mod sont générés dans ce monde.
 cavesandcliffsbackport.customize.weights=Fréquence des biomes
-cavesandcliffsbackport.customize.weights.sub=La fréquence des biomes de chaque backport dans les mondes Par défaut et les autres mondes 1.12.
+cavesandcliffsbackport.customize.weights.sub=La fréquence des biomes de chaque backport dans les mondes Par défaut, Biomes O' Plenty et les autres mondes 1.12.
 cavesandcliffsbackport.customize.weights.open=Fréquence des biomes...
-cavesandcliffsbackport.customize.weights.info=Ouvre la page « Fréquence des biomes » de Backport Core, la liste unique de la famille. Ce monde place les biomes selon le climat, comme 1.18 : les poids ne le changent pas (seul 0 retire les grottes de Game Drops) ; ils valent pour les mondes Par défaut et les autres mondes 1.12.
+cavesandcliffsbackport.customize.weights.info=Ouvre la page « Fréquence des biomes » de Backport Core, la liste unique de la famille. Ce monde place les biomes selon le climat, comme 1.18 : les poids ne le changent pas (seul 0 retire les grottes de Game Drops) ; ils valent pour les mondes Par défaut, Biomes O' Plenty et les autres mondes 1.12.
 cavesandcliffsbackport.customize.note=Il n'y a pas de curseurs de température, de précipitations ni de taille des terres : ils changeraient ce que produit une graine, et les graines correspondent à celles de Vanilla.
 
 # --- common ---

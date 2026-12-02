@@ -351,9 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=TerraBlender'ın bölge boyutu:
 cavesandcliffsbackport.customize.mod.biomes=%s biyomları
 cavesandcliffsbackport.customize.mod.info=Bu modun biyomlarının bu dünyada oluşup oluşmayacağı.
 cavesandcliffsbackport.customize.weights=Biyom Sıklığı
-cavesandcliffsbackport.customize.weights.sub=Her backport'un biyomlarının Varsayılan ve diğer 1.12 dünyalarında ne sıklıkla oluştuğu.
+cavesandcliffsbackport.customize.weights.sub=Her backport'un biyomlarının Varsayılan, Biomes O' Plenty ve diğer 1.12 dünyalarında ne sıklıkla oluştuğu.
 cavesandcliffsbackport.customize.weights.open=Biyom Sıklığı...
-cavesandcliffsbackport.customize.weights.info=Backport Core'un "Biyom Sıklığı" sayfasını, ailenin tek listesini açar. Bu dünya biyomları 1.18 gibi iklime göre yerleştirir, bu yüzden ağırlıklar onu değiştirmez (yalnızca 0 Game Drops'un mağaralarını kaldırır); Varsayılan ve diğer 1.12 dünyalarında geçerlidir.
+cavesandcliffsbackport.customize.weights.info=Backport Core'un "Biyom Sıklığı" sayfasını, ailenin tek listesini açar. Bu dünya biyomları 1.18 gibi iklime göre yerleştirir, bu yüzden ağırlıklar onu değiştirmez (yalnızca 0 Game Drops'un mağaralarını kaldırır); Varsayılan, Biomes O' Plenty ve diğer 1.12 dünyalarında geçerlidir.
 cavesandcliffsbackport.customize.note=Sıcaklık, yağış veya kara boyutu kaydırıcıları yoktur: bir tohumun ürettiğini değiştirirlerdi ve tohumlar Vanilla'nınkilerle eşleşir.
 
 # --- common ---

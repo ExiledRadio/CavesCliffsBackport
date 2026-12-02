@@ -350,9 +350,9 @@ cavesandcliffsbackport.customize.regionSize.info=TerraBlender's region size: how
 cavesandcliffsbackport.customize.mod.biomes=%s biomes
 cavesandcliffsbackport.customize.mod.info=Whether this mod's biomes generate in this world.
 cavesandcliffsbackport.customize.weights=Biome Weights
-cavesandcliffsbackport.customize.weights.sub=How often each backport's biomes generate in Default and other 1.12 worlds.
+cavesandcliffsbackport.customize.weights.sub=How often each backport's biomes generate in Default, Biomes O' Plenty and other 1.12 worlds.
 cavesandcliffsbackport.customize.weights.open=Biome Weights...
-cavesandcliffsbackport.customize.weights.info=Opens Backport Core's Biome Weights page, the family's one list. This world places biomes by climate, as 1.18 does, so the weights don't change it (only 0 removes Game Drops' caves); they apply to Default and other 1.12 worlds.
+cavesandcliffsbackport.customize.weights.info=Opens Backport Core's Biome Weights page, the family's one list. This world places biomes by climate, as 1.18 does, so the weights don't change it (only 0 removes Game Drops' caves); they apply to Default, Biomes O' Plenty and other 1.12 worlds.
 cavesandcliffsbackport.customize.note=There are no temperature, rainfall or land size sliders: they would change what a seed makes, and seeds match vanilla's.
 
 # --- common ---

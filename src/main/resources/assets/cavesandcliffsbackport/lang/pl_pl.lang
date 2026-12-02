@@ -351,9 +351,9 @@ cavesandcliffsbackport.customize.regionSize.info=Rozmiar regionów z TerraBlende
 cavesandcliffsbackport.customize.mod.biomes=Biomy: %s
 cavesandcliffsbackport.customize.mod.info=Czy biomy tego moda są generowane w tym świecie.
 cavesandcliffsbackport.customize.weights=Częstość biomów
-cavesandcliffsbackport.customize.weights.sub=Jak często generują się biomy każdego backportu w światach Domyślny i innych światach 1.12.
+cavesandcliffsbackport.customize.weights.sub=Jak często generują się biomy każdego backportu w światach Domyślny, Biomes O' Plenty i innych światach 1.12.
 cavesandcliffsbackport.customize.weights.open=Częstość biomów...
-cavesandcliffsbackport.customize.weights.info=Otwiera stronę „Częstość biomów” z Backport Core, jedyną listę rodziny. Ten świat umieszcza biomy według klimatu, jak 1.18, więc wagi go nie zmieniają (tylko 0 usuwa jaskinie Game Drops); działają w światach Domyślny i innych światach 1.12.
+cavesandcliffsbackport.customize.weights.info=Otwiera stronę „Częstość biomów” z Backport Core, jedyną listę rodziny. Ten świat umieszcza biomy według klimatu, jak 1.18, więc wagi go nie zmieniają (tylko 0 usuwa jaskinie Game Drops); działają w światach Domyślny, Biomes O' Plenty i innych światach 1.12.
 cavesandcliffsbackport.customize.note=Nie ma suwaków temperatury, opadów ani rozmiaru lądu: zmieniłyby to, co tworzy ziarno, a ziarna są zgodne z podstawową grą.
 
 # --- common ---
