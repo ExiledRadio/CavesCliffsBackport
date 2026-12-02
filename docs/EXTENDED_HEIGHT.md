@@ -316,9 +316,9 @@ pieces.
 
 A world made with Farmer's Future Delight (its own y -64..319 world type) is converted when it is opened without it, and becomes an upgraded world whose chunks are all old and done: `docs/FFD_WORLDS.md`.
 
-## 10. Other mods' world types (RTG, OTG)
+## 10. Other mods' world types (RTG, OTG, Biomes O' Plenty)
 
-New worlds of a world type in `height.otherWorldTypes` (default `RTG`, `OTG`) run from y -64 to 319 under their own
+New worlds of a world type in `height.otherWorldTypes` (default `RTG`, `OTG`, `BIOMESOP`) run from y -64 to 319 under their own
 terrain. They keep their world type, chunk generator, biome provider and structures. Each chunk gets 1.18's part below
 y 0 by section 9's old-chunk rule, so every chunk of such a world is an old chunk (`WorldUpgrade.hybrid`, saved as
 `Hybrid` in `cavesandcliffsbackport_upgrade.dat`). The user chose this level on 2026-11-24 ("A"). The alternative, 1.18's
@@ -374,6 +374,28 @@ caves and aquifers from their surface down, was not built.
     (`RespawnProbe`);
   - `hybridold1`: a 0-255 world of the type, then the command;
   - `hybridold2`: the upgrade.
+
+**Biomes O' Plenty (1.3.0).** BoP 7.0.1.2445's world type is `BIOMESOP` (`WorldTypeBOP`), and its generator
+`ChunkGeneratorOverworldBOP` implements IChunkGenerator directly. It needed no code of its own: its biomes lay bedrock
+at y <= rand(5) as vanilla's do (`BOPOverworldBiome.genTerrainBlocks`), so every chunk has bedrock at y 0 and takes the
+hybrid rule. Its caves and ravines are vanilla's `MapGenCaves`/`MapGenRavine` through `InitMapGenEvent`, and its
+decoration (gem ores at y 4-32 and the rest) runs from population, from y 0 up. Its `generator-settings` JSON
+(`tempScheme` and the rest) stays in level.dat through the upgrade.
+* **Defaults.** `BIOMESOP` joined the default list in 1.3.0. `ConfigMigration` adds it, once, to an installed config
+  whose list is still `RTG, OTG` (Forge never writes a changed default into an existing file). It records the step in
+  `config/cavesandcliffsbackport-migrations.txt`, so a player who takes it out again keeps it out; a list someone
+  edited is left alone. Self-test `configmigration` (in `all`).
+* **Tests** (rig `G:\VBPTest\cc-hybrid-bop`, Forge 2860, BoP universal jar, Core 1.6.0, Fluidlogged API):
+  `sh tools/height/hybrid.sh <rig> BIOMESOP <jar>` passes all five phases with BoP's default settings and with
+  `generator-settings={"tempScheme":"latitude"}`: hybridnew 275/0 (324 chunks: 248,632 bedrock blocks at y 0..4 became
+  deepslate, 0 other changes from y 0 up; lush caves below 0), hybridreload 14/0, hybridrespawn 16/0, hybridold1 3/0
+  (the command accepts the BoP world), hybridold2 21/0 (100 old chunks upgraded, every block from y 0 up kept,
+  level.dat backed up as `level.dat.before-extended-height`). The structure guard stays off, as for RTG and OTG: BoP's
+  structures start where they always did.
+* **In game** (shot rig `G:\VBPTest\ccbop-shots`, latitude, seed 12345): a 0-255 BoP world was upgraded by the
+  command after the migration added `BIOMESOP` on the server's first 1.3.0 start; 1,167 old chunks. Census of 2,044
+  chunks: no BoP block below y 0 (its gem ores stay at y 4-32 and get this mod's deepslate forms in the deepslate band),
+  no bedrock left at y 0..4. The same world not upgraded stays 0-255 after the update (it has region files).
 
 **Other world types, beyond RTG and OTG (1.3.0).** Any world type can be listed by its level.dat name, vanilla's too
 (`largeBiomes`, `amplified`, `customized`), as long as it is not `default` (that is section 9's upgrade). The hybrid

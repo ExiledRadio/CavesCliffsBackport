@@ -26,7 +26,11 @@ Other top-level classes:
 - `common/Compat`: soft integrations with the family (composter hand-over, stonecutter recipes).
 - `common/CaveRegions`: the 3D lush and dripstone cave regions in Default worlds (PLAN, "Shared by the cave streams").
 
-No `GuiHandler` or `ConfigMigration`.
+- `ConfigMigration` (code root): changed defaults carried into an installed config from the mod constructor, once
+  each, only where the old default is still there (1.3.0: `BIOMESOP` in `height.otherWorldTypes`). What ran is kept in
+  `config/cavesandcliffsbackport-migrations.txt`.
+
+No `GuiHandler`.
 
 ## Features
 
@@ -122,7 +126,7 @@ Scripts:
 - `tools/flat/selftest.sh`: `FlatSelfTest` in a superflat world.
 - `tools/height/upgrade.sh`: the world upgrade test, three servers on one world.
 - `tools/terrain/restart.sh`: decoration across a server restart.
-- `tools/height/hybrid.sh`: RTG/OTG world types at extended height on a real Forge server.
+- `tools/height/hybrid.sh`: RTG/OTG/BIOMESOP world types at extended height on a real Forge server.
 - `tools/height/ids-selftest.sh`, `tools/height/phosphor-selftest.sh`: REID/JEID and Phosphor/Hesperus.
 - `tools/cubic/compare.sh`, `tools/cubic/bench.sh`: Cubic Chunks against the normal world, and its speed.
 - `tools/release/boot-server.sh`: boots release jars on a plain Forge server.

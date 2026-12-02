@@ -521,13 +521,13 @@ public final class ModConfig {
         @Config.LangKey("config.cavesandcliffsbackport.height.defaultWorldType")
         public boolean defaultWorldType = true;
 
-        @Config.Comment({"Other world types (their names, as in level.dat: other mods' such as RTG and OTG, or vanilla's",
-                "largeBiomes and amplified) whose new worlds also run from y -64 to 319.",
+        @Config.Comment({"Other world types (their names, as in level.dat: other mods' such as RTG, OTG and Biomes O' Plenty's",
+                "BIOMESOP, or vanilla's largeBiomes and amplified) whose new worlds also run from y -64 to 319.",
                 "Their own terrain stays from y 0 up; below it each chunk gets 1.18's deepslate, caves, aquifers, ores,",
                 "lush caves, dripstone caves and the deep dark, as 1.18 gave old worlds. Remove a name to keep its new",
                 "worlds at y 0 to 255. Existing worlds change only with /cavesandcliffs upgradeworld."})
         @Config.LangKey("config.cavesandcliffsbackport.height.otherWorldTypes")
-        public String[] otherWorldTypes = {"RTG", "OTG"};
+        public String[] otherWorldTypes = {"RTG", "OTG", "BIOMESOP"};
 
         @Setting.ListOf(Setting.Kind.ANY)
         @Config.Comment({"Dimension ids (-1 is the Nether, 1 the End, others are other mods') whose new worlds also run from",
