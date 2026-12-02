@@ -89,10 +89,18 @@ before structures record their starts, so nothing else in the 1.12 order changes
    heights as its preliminary surface (the nearest column of the chunk for samples outside it) and a global lava
    level of 10 in place of -54. That gives water pockets at their own levels, stone barriers between pockets, and
    lava under y 10. With it off: air, lava under y 10 (1.12's `MapGenCaves`).
-5. **The guard.** Original water, lava and ice never change, and a new opening next to one of them stays stone unless
-   it holds the same fluid: oceans, rivers and lakes never drain into caves (1.12's `MapGenCaves` has the same rule per
-   tunnel segment). Bedrock and other mods' blocks are never carved. With `overrideSurfaceOpenings` off, nothing
-   within 8 blocks of the column's height changes.
+5. **The guard.** Original water, lava and ice never change, and nothing next to one of them is carved, whatever the
+   aquifer would put there (1.12's `MapGenCaves` skips a tunnel segment beside water): oceans, rivers and lakes never
+   drain into caves. Even a block the aquifer fills with water stays stone there, or the lake would carry on through
+   that water into the cave's air beyond it. Bedrock and other mods' blocks are never carved. With
+   `overrideSurfaceOpenings` off, nothing within 8 blocks of the column's height changes.
+6. **Chunk sides.** The guard also reads the neighbor chunks that are already there (`CaveOverride.readSides`): their
+   water, lava and ice beside this chunk's sides count as original. A neighbor made later, or made while this chunk is
+   still being made, is caught when the chunk populates (`CaveOverride.populate`, `PopulateChunkEvent.Pre`): it and
+   its +x and +z neighbors all exist then, and along those two sides a block a carve changed (each chunk keeps a record
+   of its outer ring, the last 8192 chunks per world) that lies beside water or lava the other carve did not make goes
+   back to what it was. Where both carves opened the two blocks and only one is filled (each chunk's aquifer reads its
+   own 1.12 surface, which differs across the side), the filled one goes back.
 
 The noise is `OverworldNoise(seed)`, the 1.18 terrain's own, so the caves are the ones the Caves & Cliffs world type
 would have under that seed, cut to the 1.12 ground.
@@ -108,8 +116,9 @@ waits for that branch. A 0-255 Default world has nothing below 0.
 
 **Known limits.** Water and lava the aquifer places are still blocks, as 1.12's carvers place them: 1.18 schedules a
 fluid tick where a pocket meets air, which a 1.12 primer cannot hold, so a pocket edge stays put until a block next to
-it changes. Caves near the chunk's edge read the chunk's own heights for the aquifer, and the guard sees only this
-chunk's original fluids, as 1.12's carvers do. Other mods' surface blocks (BOP's grass and dirt) are not carved, so
+it changes. Caves near the chunk's edge read the chunk's own heights for the aquifer (step 6 closes what that leaves
+hanging across the side). A chunk that waits for population past the ring record (unloaded at the edge of the
+explored area, or a restart) keeps its sides as carved. Other mods' surface blocks (BOP's grass and dirt) are not carved, so
 openings are rarer in their biomes.
 
 ## 3. Cost per chunk
@@ -190,3 +199,32 @@ right on the next load. It needs extended height (`HeightContent.allowed()`); wi
 - It returns the key only with `overrideExistingWorlds` on, for a world that was not made with the override and is not the C&C type, Superflat or Debug.
 - It only reads: the saved choice, or region files when there is none.
 - Register it with `LoadChanges.register(CaveOverride::loadChange)` once both branches are in.
+
+## 8. Water spilling into caves at chunk sides (1.3.0 fix)
+
+Play-test report: in a BIOMESOP world, lakes and rivers poured down into caves and canyons as hanging walls of water.
+Cause: the guard (section 2, step 5) only saw the chunk's own primer, so a cave cut at a chunk's side next to the
+neighbor's lake was left open (1.12's carvers have the same per-chunk check, but their tunnels rarely reach the
+surface water); and a block the aquifer filled with water beside a lake counted as "same fluid", which let the lake
+run on through it into the air beyond. Fixed by the strict rule (step 5) and the side checks (step 6). Default worlds
+with the override had the same bug; the Caves & Cliffs world type does not use this path and is unchanged.
+
+`-Pselftest=waterspill` (by name; `waterspill.txt` = `x,z,side` in chunks) counts still water sources with air below
+or beside them in populated chunks. Seed 12345, 64 x 64 chunks around 0,0, BoP 7.0.1.2445, Backport Core and Wild
+Update installed, fresh worlds:
+
+| world | sea-level spills | of them across a chunk side | all spills y >= 50 | all spills |
+|---|---|---|---|---|
+| BIOMESOP before | 1410 | 1075 | 1898 | 3798 |
+| BIOMESOP after | 69 | 0 | 47 | 435 |
+| BIOMESOP, 1.12's own caves (override off) | 66 | 8 | 17 | 1771 |
+| Default before | 134 | 123 | 687 | 1378 |
+| Default after | 10 | 0 | 46 | 389 |
+| Caves & Cliffs type (both) | 38 | 5 | 159 | 657 |
+
+Sea-level water: water from it up to sea level (1.12 oceans, rivers, lakes). The rest of "all spills" is aquifer
+water deep down, which 1.18 also leaves to flow. The test fails on any sea-level or y >= 50 spill across a chunk side
+in a 1.12-terrain world. Ancient cities in hybrid worlds still meet aquifer water at a few blocks (5 to 7 sources near
+the BIOMESOP city at -176, 224; 66 near cities in the Default area, 2 in the Caves & Cliffs world): the hybrid part
+below y 0 has no beard_box for them. Not changed here (giving the hybrid pipeline the city's beard_box made it worse,
+105, as the box's open space fills from the aquifer).

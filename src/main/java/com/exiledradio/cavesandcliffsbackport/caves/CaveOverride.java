@@ -17,13 +17,17 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldType;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraft.world.storage.WorldInfo;
+import net.minecraftforge.event.terraingen.PopulateChunkEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
@@ -166,6 +170,168 @@ public final class CaveOverride {
         /** The primer's codes at y 0..255, index (x * 16 + z) * 256 + y. */
         final char[] before = new char[16 * 16 * 256];
         final Map<IBlockState, Character> codes = new IdentityHashMap<>();
+        /** The neighbor chunks' planes beside this chunk's sides (LegacyCaves.carve's outside). */
+        final char[][] outside = new char[4][16 * 256];
+        final char[][] sides = new char[4][];
+    }
+
+    /**
+     * Per world, the blocks each recent chunk's carve changed on its outer ring, with what they were, for
+     * {@link #populate}. Recent chunks only: a chunk populates soon after its neighbors are made; one that waits
+     * longer (unloaded at the edge of the explored area) loses its record and keeps its carve as it is.
+     */
+    private static final Map<World, Map<Long, Ring>> RINGS = new java.util.WeakHashMap<>();
+    private static final int RING_CHUNKS = 8192;
+
+    private static final class Ring {
+        int n;
+        int[] at = new int[64];
+        IBlockState[] was = new IBlockState[64];
+
+        void add(int lx, int y, int lz, IBlockState state) {
+            if (n == at.length) {
+                at = Arrays.copyOf(at, n * 2);
+                was = Arrays.copyOf(was, n * 2);
+            }
+            at[n] = (lx << 12) | (lz << 8) | y;
+            was[n++] = state;
+        }
+
+        IBlockState get(int lx, int y, int lz) {
+            int key = (lx << 12) | (lz << 8) | y;
+            for (int i = 0; i < n; i++) {
+                if (at[i] == key) {
+                    return was[i];
+                }
+            }
+            return null;
+        }
+    }
+
+    private static Map<Long, Ring> rings(World world) {
+        synchronized (RINGS) {
+            return RINGS.computeIfAbsent(world, w -> new java.util.LinkedHashMap<Long, Ring>(256, 0.75F, false) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<Long, Ring> eldest) {
+                    return size() > RING_CHUNKS;
+                }
+            });
+        }
+    }
+
+    private static long key(int cx, int cz) {
+        return (long) cx << 32 | (cz & 0xFFFFFFFFL);
+    }
+
+    /** The loaded, already generated chunk cx, cz, or null. Never loads or generates one. */
+    private static Chunk loaded(World world, int cx, int cz) {
+        if (world.getChunkProvider() instanceof net.minecraft.world.gen.ChunkProviderServer) {
+            return ((net.minecraft.world.gen.ChunkProviderServer) world.getChunkProvider()).getLoadedChunk(cx, cz);
+        }
+        return null;
+    }
+
+    /** The neighbor chunks' columns beside this chunk's sides, as block codes (LegacyCaves.carve's outside). */
+    private static void readSides(Work w, World world, int cx, int cz) {
+        int[][] off = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (int s = 0; s < 4; s++) {
+            Chunk n = loaded(world, cx + off[s][0], cz + off[s][1]);
+            if (n == null) {
+                w.sides[s] = null;
+                continue;
+            }
+            char[] plane = w.outside[s];
+            for (int along = 0; along < 16; along++) {
+                int x = s == 0 ? 15 : s == 1 ? 0 : along;
+                int z = s == 2 ? 15 : s == 3 ? 0 : along;
+                for (int y = 0; y < 256; y++) {
+                    plane[along * 256 + y] = code(w, n.getBlockState(x, y, z));
+                }
+            }
+            w.sides[s] = plane;
+        }
+    }
+
+    /**
+     * The rule across chunk sides once both chunks are there: a chunk's carve sees a neighbor only if that neighbor was
+     * generated first and is still loaded, and a neighbor is sometimes made while the chunk itself is still being made.
+     * When chunk cx, cz populates, it and its +x and +z neighbors all exist: along those two sides, a block a carve
+     * changed (its ring record) that is still open (air, water or lava) and lies beside water or lava the other chunk's
+     * carve did not make goes back to what that carve found; where both carves opened the two blocks and only one holds
+     * fluid (each chunk's aquifer reads its own 1.12 surface, which differs across the side), the fluid one goes back.
+     * Before anything decorates the chunk.
+     */
+    @SubscribeEvent
+    public static void populate(PopulateChunkEvent.Pre event) {
+        World world = event.getWorld();
+        if (world.isRemote) {
+            return;
+        }
+        Map<Long, Ring> rings;
+        synchronized (RINGS) {
+            rings = RINGS.get(world);
+        }
+        if (rings == null) {
+            return;
+        }
+        int cx = event.getChunkX();
+        int cz = event.getChunkZ();
+        seam(world, rings, cx, cz, cx + 1, cz);
+        seam(world, rings, cx, cz, cx, cz + 1);
+    }
+
+    /** One side between chunk a (west or north) and chunk b (east or south). */
+    private static void seam(World world, Map<Long, Ring> rings, int ax, int az, int bx, int bz) {
+        Ring ra;
+        Ring rb;
+        synchronized (RINGS) {
+            ra = rings.get(key(ax, az));
+            rb = rings.get(key(bx, bz));
+        }
+        if (ra == null && rb == null) {
+            return;
+        }
+        Chunk a = loaded(world, ax, az);
+        Chunk b = loaded(world, bx, bz);
+        if (a == null || b == null) {
+            return;
+        }
+        boolean east = bx != ax;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int along = 0; along < 16; along++) {
+            int alx = east ? 15 : along;
+            int alz = east ? along : 15;
+            int blx = east ? 0 : along;
+            int blz = east ? along : 0;
+            for (int y = 0; y < 256; y++) {
+                IBlockState sa = a.getBlockState(alx, y, alz);
+                IBlockState sb = b.getBlockState(blx, y, blz);
+                IBlockState wasA = ra == null ? null : ra.get(alx, y, alz);
+                IBlockState wasB = rb == null ? null : rb.get(blx, y, blz);
+                if (wasA != null && open(sa) && wasB == null && liquid(sb)) {
+                    world.setBlockState(pos.setPos((ax << 4) + alx, y, (az << 4) + alz), wasA, 2 | 16);
+                } else if (wasB != null && open(sb) && wasA == null && liquid(sa)) {
+                    world.setBlockState(pos.setPos((bx << 4) + blx, y, (bz << 4) + blz), wasB, 2 | 16);
+                } else if (wasA != null && wasB != null && liquid(sa) != liquid(sb) && open(sa) && open(sb)) {
+                    // Both carved, one side filled and the other not: each chunk's aquifer reads its own 1.12 surface,
+                    // which differs across the side. The filled block goes back, so no fluid hangs over the opening.
+                    if (liquid(sa)) {
+                        world.setBlockState(pos.setPos((ax << 4) + alx, y, (az << 4) + alz), wasA, 2 | 16);
+                    } else {
+                        world.setBlockState(pos.setPos((bx << 4) + blx, y, (bz << 4) + blz), wasB, 2 | 16);
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean liquid(IBlockState state) {
+        Material m = state.getMaterial();
+        return m == Material.WATER || m == Material.LAVA;
+    }
+
+    private static boolean open(IBlockState state) {
+        return state.getMaterial() == Material.AIR || liquid(state);
     }
 
     private static final ThreadLocal<Work> WORK = ThreadLocal.withInitial(Work::new);
@@ -203,7 +369,10 @@ public final class CaveOverride {
                 }
             }
         }
-        w.caves.carve(cx, cz, b, c.overrideNoiseCaves, c.overrideCarvers, c.overrideAquifers, c.overrideSurfaceOpenings);
+        readSides(w, world, cx, cz);
+        w.caves.carve(cx, cz, b, c.overrideNoiseCaves, c.overrideCarvers, c.overrideAquifers, c.overrideSurfaceOpenings,
+            w.sides);
+        Ring ring = new Ring();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int lx = 0; lx < 16; lx++) {
             for (int lz = 0; lz < 16; lz++) {
@@ -228,8 +397,19 @@ public final class CaveOverride {
                     } else {
                         continue;
                     }
+                    if (lx == 0 || lx == 15 || lz == 0 || lz == 15) {
+                        ring.add(lx, y, lz, primer.getBlockState(lx, y, lz));
+                    }
                     primer.setBlockState(lx, y, lz, state);
                 }
+            }
+        }
+        Map<Long, Ring> rings = rings(world);
+        synchronized (RINGS) {
+            if (ring.n > 0) {
+                rings.put(key(cx, cz), ring);
+            } else {
+                rings.remove(key(cx, cz));
             }
         }
     }

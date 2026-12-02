@@ -28,6 +28,8 @@ public final class CaveWeights implements CaveSettings.Source {
     public static void init() {
         CaveSettings.setSource(INSTANCE);
         MinecraftForge.TERRAIN_GEN_BUS.register(CaveWeights.class);
+        // The cave override's check across chunk sides, at population.
+        MinecraftForge.EVENT_BUS.register(CaveOverride.class);
         // The cave override changes old worlds: name it on the load confirmation.
         com.exiledradio.cavesandcliffsbackport.upgrade.LoadChanges.register(CaveOverride::loadChange);
     }

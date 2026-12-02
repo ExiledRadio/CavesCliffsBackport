@@ -119,6 +119,7 @@ public final class SelfTestRunner {
             new FfdSafetySelfTest(),
             new LocateBiomesSelfTest(),
             new GoatCarrySelfTest(),
+            new WaterSpillSelfTest(),
     };
 
     private final List<String> wanted;
