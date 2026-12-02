@@ -16,7 +16,7 @@
 *   Other mods' ores glow with Complementary shaders' Glowing Ores.
 *   Deepslate forms of other mods' ores use deepslate's darker greys, so their specks no longer stand out.
 *   Fixed: an axolotl looking around was drawn off its hitbox, so hits could miss.
-*   Fixed: [PLACEHOLDER: water spilling into caves and ravines in Biomes O' Plenty worlds. Final wording when the fix merges.]
+*   Fixed: in Default, Biomes O' Plenty and other worlds with 1.18 caves, caves and canyons cut open lakes, rivers and the sea, so water poured down into them. Caves now stop short of surface water, as in 1.12.
 *   Less lag in Caves & Cliffs worlds: new chunks no longer check the disk for missing region files.
 *   The jar is now named `Backport-CavesAndCliffs-1.3.0.jar`. If you install by hand, delete the old `CavesAndCliffsBackport-*.jar` first, or Forge stops with a duplicate mod error.
 *   For mod authors: the coremod helpers, cave biome weights, composter hand-over, baby models and axolotl animations use Backport Core's shared code.
