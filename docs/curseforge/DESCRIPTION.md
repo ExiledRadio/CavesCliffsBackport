@@ -25,11 +25,11 @@ The new biomes are meadows, groves, snowy slopes, jagged, frozen and stony peaks
 | <img src="https://media.forgecdn.net/attachments/2205/647/cc-jagged-peaks-jpg.jpg" alt="Jagged peaks with goats"> | <img src="https://media.forgecdn.net/attachments/2319/67/cc-meadow-v2-jpg.jpg" alt="A meadow below the mountains">     |
 | <img src="https://media.forgecdn.net/attachments/2315/525/cc-lush-caves-jpg.jpg" alt="A lush cave"> | <img src="https://media.forgecdn.net/attachments/2315/526/cc-dripstone-caves-jpg.jpg" alt="A dripstone cave"> |
 
-Underground there are cheese, spaghetti and noodle caves, aquifers with their own water and lava levels, ore veins, and deepslate below y 0. The ground is shaped around villages and outposts as in 1.18.
+Underground there are cheese, spaghetti and noodle caves, aquifers with their own water and lava levels, ore veins, and deepslate below y 0. The ground is shaped around villages and outposts as in 1.18. Settings change how often each kind of cave generates and at which heights, in 1.12 worlds too. The defaults are vanilla's.
 
 Generation runs on worker threads, ahead of where you're going. It is faster than vanilla 1.12's.
 
-Default is still under World Type, for 1.12's terrain, and a server keeps the type it names in server.properties. A config option turns the new default off. Existing worlds keep their 0-255 height. They still get the 1.17 blocks, ores, geodes and cave biomes in new chunks.
+Default is still under World Type, for 1.12's terrain, and a server keeps the type it names in server.properties. A config option turns the new default off. Existing worlds keep their 0-255 height. They still get the 1.17 blocks, ores, geodes and cave biomes in new chunks. New Default worlds get 1.18's caves under their 1.12 surface; a switch keeps 1.12's caves, and another makes a new Default world fully 1.18.
 
 Customize on Create World picks vanilla's Large Biomes or Amplified (seeds still match 1.18) and, with Biomes O' Plenty, how much of the world other mods' biomes take.
 

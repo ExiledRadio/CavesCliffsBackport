@@ -42,8 +42,6 @@ public final class Carvers {
     private static final int CAVE_EXTRA_UNDERGROUND = 1;
     private static final int CANYON = 2;
     private static final float[] PROBABILITY = {0.15F, 0.07F, 0.01F};
-    /** UniformHeight maxInclusive: absolute(180), absolute(47); both from aboveBottom(8). */
-    private static final int[] CAVE_MAX_Y = {180, 47};
 
     /** 1.19's mud, in 1.19's #dirt and so carved (only 1.19's mangrove swamp has it). */
     private static final int MUD = BlockCodes.register("mud");
@@ -63,6 +61,8 @@ public final class Carvers {
     private final long seed;
     private final ChunkFiller.Aquifer aquifer;
     private final SurfaceBuilder surface;
+    /** What a carved block becomes in 1.12 terrain (LegacyCaves), or null for 1.18's aquifer and surface. */
+    private final Hook hook;
     private final LegacyRandom random = new LegacyRandom(0L);
 
     // The recorded systems, direct-mapped by start chunk.
@@ -88,6 +88,41 @@ public final class Carvers {
         this.seed = noise.seed;
         this.aquifer = new ChunkFiller.Aquifer(noise, columns);
         this.surface = surface;
+        this.hook = null;
+    }
+
+    /** True for the block codes 1.18's carvers may carve (WorldCarver's replaceable tag). */
+    static boolean replaceable(int code) {
+        return code < REPLACEABLE.length && REPLACEABLE[code];
+    }
+
+    /** What a carved block becomes, when the carvers cut 1.12 terrain (docs/CAVE_OVERRIDE.md). */
+    interface Hook {
+        /** AIR, WATER or LAVA, or a negative value to leave the block (an aquifer barrier). */
+        int carved(int x, int y, int z);
+    }
+
+    /**
+     * Carvers for caves in 1.12 terrain (LegacyCaves): the same paths, with the hook deciding each carved block. The
+     * exposed dirt under grass a carver removes becomes GRASS_BLOCK, which the caller maps to the 1.12 biome's top
+     * block.
+     */
+    Carvers(long seed, Hook hook) {
+        this.seed = seed;
+        this.aquifer = null;
+        this.surface = null;
+        this.hook = hook;
+    }
+
+    /** Carves a chunk of 1.12 terrain (hook constructor) up to y highest. */
+    void carveLegacy(int cx, int cz, char[] blocks, int highest) {
+        this.highest = highest;
+        this.extra = null;
+        try {
+            carveChunk(cx, cz, blocks);
+        } finally {
+            this.highest = HIGHEST_CARVED;
+        }
     }
 
     /**
@@ -117,7 +152,15 @@ public final class Carvers {
         }
     }
 
+    /** The cave settings the recorded paths were made with (docs/CAVE_WEIGHTS.md). */
+    private CaveSettings settings = CaveSettings.VANILLA;
+
     private void carveChunk(int cx, int cz, char[] blocks) {
+        CaveSettings now = CaveSettings.current();
+        if (now != settings) {
+            settings = now;
+            Arrays.fill(cachePresent, false);
+        }
         this.blocks = blocks;
         this.cx = cx;
         this.cz = cz;
@@ -126,7 +169,9 @@ public final class Carvers {
         midX = (double) (minX + 8);
         midZ = (double) (minZ + 8);
         Arrays.fill(mask, 0L);
-        aquifer.begin(cx, cz);
+        if (aquifer != null) {
+            aquifer.begin(cx, cz);
+        }
         for (int j = -8; j <= 8; ++j) {
             for (int k = -8; k <= 8; ++k) {
                 Path[] paths = system(cx + j, cz + k);
@@ -205,16 +250,17 @@ public final class Carvers {
         }
         List<Path> out = null;
         LegacyRandom r = random;
+        CaveSettings s = settings;
         for (int l = 0; l < 3; ++l) {
             r.setLargeFeatureSeed(seed + (long) l, sx, sz);
-            if (r.nextFloat() <= PROBABILITY[l]) {
+            if (r.nextFloat() <= s.probability(l, PROBABILITY[l])) {
                 if (out == null) {
                     out = new ArrayList<>();
                 }
                 if (l == CANYON) {
-                    canyon(out, r, sx, sz);
+                    canyon(out, r, sx, sz, s.minY[CANYON], s.maxY[CANYON]);
                 } else {
-                    cave(out, r, sx, sz, CAVE_MAX_Y[l]);
+                    cave(out, r, sx, sz, s.minY[l], s.maxY[l]);
                 }
             }
         }
@@ -226,12 +272,12 @@ public final class Carvers {
     }
 
     /** CaveWorldCarver.carve. */
-    private static void cave(List<Path> out, LegacyRandom r, int sx, int sz, int maxY) {
+    private static void cave(List<Path> out, LegacyRandom r, int sx, int sz, int minY, int maxY) {
         int i = RANGE_BLOCKS;
         int j = r.nextInt(r.nextInt(r.nextInt(15) + 1) + 1);
         for (int k = 0; k < j; ++k) {
             double d0 = (double) ((sx << 4) + r.nextInt(16));
-            double d1 = (double) r.between(LAVA_LEVEL, maxY);
+            double d1 = (double) r.between(minY, maxY);
             double d2 = (double) ((sz << 4) + r.nextInt(16));
             double d3 = (double) r.between(0.7F, 1.4F);
             double d4 = (double) r.between(0.8F, 1.3F);
@@ -306,10 +352,10 @@ public final class Carvers {
     }
 
     /** CanyonWorldCarver.carve and doCarve, recorded. */
-    private static void canyon(List<Path> out, LegacyRandom r, int sx, int sz) {
+    private static void canyon(List<Path> out, LegacyRandom r, int sx, int sz, int minY, int maxY) {
         int i = RANGE_BLOCKS;
         double d0 = (double) ((sx << 4) + r.nextInt(16));
-        int j = r.between(10, 67);
+        int j = r.between(minY, maxY);
         double d1 = (double) ((sz << 4) + r.nextInt(16));
         float f = r.nextFloat() * ((float) Math.PI * 2F);
         float f1 = r.between(-0.125F, 0.125F);
@@ -456,12 +502,15 @@ public final class Carvers {
         if (state >= REPLACEABLE.length || !REPLACEABLE[state]) {
             return grass;
         }
-        int carved = y <= LAVA_LEVEL ? LAVA : aquifer.computeSubstance(x, y, z, 0.0D);
+        int carved = hook != null ? hook.carved(x, y, z)
+            : y <= LAVA_LEVEL ? LAVA : aquifer.computeSubstance(x, y, z, 0.0D);
         if (carved < 0) {
             return grass;
         }
         b[at] = (char) carved;
-        if (grass && b[at - 1] == DIRT) {
+        if (grass && b[at - 1] == DIRT && hook != null) {
+            b[at - 1] = (char) GRASS_BLOCK;
+        } else if (grass && b[at - 1] == DIRT) {
             int top = surface.topMaterial(cx, cz, b, x, y - 1, z, carved != AIR);
             if (top >= 0) {
                 b[at - 1] = (char) top;

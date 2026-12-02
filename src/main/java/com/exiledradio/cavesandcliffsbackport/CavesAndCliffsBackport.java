@@ -92,6 +92,7 @@ public final class CavesAndCliffsBackport {
         com.exiledradio.cavesandcliffsbackport.height.DefaultWorldType.serverInit();
         com.exiledradio.cavesandcliffsbackport.common.Compat.init();
         com.exiledradio.cavesandcliffsbackport.changes.Mineshafts.init();
+        com.exiledradio.cavesandcliffsbackport.caves.CaveWeights.init();
         com.exiledradio.cavesandcliffsbackport.changes.SmallChanges.init();
         com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateContent.init();
         com.exiledradio.cavesandcliffsbackport.copper.CopperContent.init();
