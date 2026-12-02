@@ -51,6 +51,8 @@ final class HeldStore implements Pipeline.Store {
     private final WorldServer world;
     private final File dir;
     private final Map<Long, RegionFile> regions = new HashMap<>();
+    /** Regions found without a file: only {@link #region} creates one, so none is looked for on disk again. */
+    private final java.util.Set<Long> noFile = new java.util.HashSet<>();
     /**
      * Set by {@link #close}: no region file is opened or kept after it. The world still saves and reads a few chunks
      * after its Unload event; a file reopened then was never closed, and Windows would not let the world be deleted.
@@ -226,10 +228,15 @@ final class HeldStore implements Pipeline.Store {
             }
             RegionFile r = regions.get(k);
             if (r == null) {
-                File f = new File(dir, "r." + (cx >> 5) + "." + (cz >> 5) + ".mca");
-                if (!create && !f.isFile()) {
+                if (!create && noFile.contains(k)) {
                     return null;
                 }
+                File f = new File(dir, "r." + (cx >> 5) + "." + (cz >> 5) + ".mca");
+                if (!create && !f.isFile()) {
+                    noFile.add(k);
+                    return null;
+                }
+                noFile.remove(k);
                 dir.mkdirs();
                 r = new RegionFile(f);
                 regions.put(k, r);
