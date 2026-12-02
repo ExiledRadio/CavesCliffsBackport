@@ -652,6 +652,15 @@ public final class ModdedBiomes {
         CavesAndCliffsBackport.LOGGER.info("  {}", plan.trim());
     }
 
+    /** Every modded biome the regions place ({@code /locate biome}'s possible biomes). */
+    List<Biome> biomes() {
+        List<Biome> out = new ArrayList<>();
+        for (Entry e : entries) {
+            out.add(e.biome);
+        }
+        return out;
+    }
+
     /** The modded biome in place of 1.18 biome {@code host} at block x, z, or null for the 1.18 biome itself. */
     @Nullable
     Entry at(int x, int z, int host) {
