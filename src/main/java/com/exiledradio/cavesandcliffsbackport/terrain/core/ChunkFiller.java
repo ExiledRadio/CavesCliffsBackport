@@ -595,7 +595,7 @@ public final class ChunkFiller {
     /** NoiseBasedAquifer, for one chunk at a time. */
     static final class Aquifer {
         private static final int WAY_BELOW_MIN_Y = -2032 << 4;
-        private static final int LAVA_LEVEL = -54;
+        private static final int VANILLA_LAVA_LEVEL = -54;
         private static final double FLOWING_UPDATE_SIMILARITY = similarity(10 * 10, 12 * 12);
         private static final int[][] SURFACE_SAMPLING_OFFSETS_IN_CHUNKS = {{-2, -1}, {-1, -1}, {0, -1}, {1, -1}, {-3, 0},
             {-2, 0}, {-1, 0}, {0, 0}, {1, 0}, {-2, 1}, {-1, 1}, {0, 1}, {1, 1}};
@@ -606,6 +606,13 @@ public final class ChunkFiller {
 
         private final OverworldNoise noise;
         private final ColumnCache columns;
+        /**
+         * The global lava level: 1.18's -54, or 1.12's 10 when the aquifer fills caves carved into 1.12 terrain
+         * (LegacyCaves, docs/CAVE_OVERRIDE.md).
+         */
+        int lavaLevel = VANILLA_LAVA_LEVEL;
+        /** The preliminary surface level at x, z in place of the noise's, or null (LegacyCaves: 1.12's heights). */
+        java.util.function.IntBinaryOperator surfaceSource;
         private int minGridX;
         private int minGridY;
         private int minGridZ;
@@ -689,12 +696,12 @@ public final class ChunkFiller {
         }
 
         /** The global fluid picker: lava below y -54, the sea above. True for lava. */
-        private static boolean globalLava(int y) {
-            return y < LAVA_LEVEL;
+        private boolean globalLava(int y) {
+            return y < lavaLevel;
         }
 
-        private static int globalLevel(int y) {
-            return y < LAVA_LEVEL ? LAVA_LEVEL : OverworldNoise.SEA_LEVEL;
+        private int globalLevel(int y) {
+            return y < lavaLevel ? lavaLevel : OverworldNoise.SEA_LEVEL;
         }
 
         // Summaries of the 12 aquifer centers a position looks at, by (gx0, gy0, gz0). A block's answer comes
@@ -743,7 +750,7 @@ public final class ChunkFiller {
 
         /** The block of a position whose density is not above 0, when the summaries decide it; else UNDECIDED. */
         int quick(int x, int y, int z) {
-            if (y < LAVA_LEVEL) {
+            if (y < lavaLevel) {
                 // The global status below -54 is lava up to -54.
                 return LAVA;
             }
@@ -759,10 +766,10 @@ public final class ChunkFiller {
          * it is that, else UNDECIDED.
          */
         int quickCell(int x, int y, int z) {
-            if (y + 7 < LAVA_LEVEL) {
+            if (y + 7 < lavaLevel) {
                 return LAVA;
             }
-            if (y < LAVA_LEVEL) {
+            if (y < lavaLevel) {
                 return UNDECIDED;
             }
             int gxa = Math.floorDiv(x - 5, 16);
@@ -1052,7 +1059,8 @@ public final class ChunkFiller {
             for (int[] offset : sampling) {
                 int sx = x + (offset[0] << 4);
                 int sz = z + (offset[1] << 4);
-                int surface = columns.preliminarySurfaceLevel(sx, sz);
+                int surface = surfaceSource != null ? surfaceSource.applyAsInt(sx, sz)
+                    : columns.preliminarySurfaceLevel(sx, sz);
                 int top = surface + 8;
                 boolean center = offset[0] == 0 && offset[1] == 0;
                 if (center && below > top) {

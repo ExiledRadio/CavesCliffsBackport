@@ -464,6 +464,52 @@ public final class OverworldNoise {
         return slide(v, y);
     }
 
+    /** caveTerms' outputs: see {@link #caveDensity}. */
+    static final int TERM_CHEESE = 0;
+    static final int TERM_TUNNELS = 1;
+    static final int TERM_PILLARS = 2;
+    static final int TERM_ENTRANCES5 = 3;
+    static final int TERMS = 4;
+
+    /**
+     * mainDensity's cave terms at a point, without the sloped cheese (LegacyCaves, docs/CAVE_OVERRIDE.md): the cheese
+     * caves (d6 less its sloped term), min(entrances, spaghetti), the pillars, and entrances x 5. They are noise
+     * only, so they can be interpolated between cell corners; {@link #caveDensity} then adds a sloped cheese per
+     * block.
+     */
+    void caveTerms(int x, int y, int z, CaveSettings caves, double[] out, int at) {
+        boolean vanilla = caves.noiseVanilla();
+        double closeSpaghetti = vanilla ? 0.0D : CLOSE * caves.closed(CaveSettings.SPAGHETTI, y);
+        double roughness = roughness(x, y, z);
+        double entrances = vanilla ? entrances(x, y, z, roughness)
+            : entrances(x, y, z, roughness, CLOSE * caves.closed(CaveSettings.ENTRANCES, y), closeSpaghetti);
+        double layer = caveLayer.getValue((double) x, (double) y * 8.0D, (double) z);
+        double cheese = caveCheese.getValue((double) x, (double) y * 0.6666666666666666D, (double) z);
+        double d6 = layer * layer * 4.0D + clamp(0.27D + cheese, -1.0D, 1.0D);
+        if (!vanilla) {
+            d6 += CLOSE * caves.closed(CaveSettings.CHEESE, y);
+        }
+        double spaghetti = spaghetti2d(x, y, z) + roughness + closeSpaghetti;
+        double pillars = pillars(x, y, z);
+        out[at + TERM_CHEESE] = d6;
+        out[at + TERM_TUNNELS] = Math.min(entrances, spaghetti);
+        // No pillar is -64, not -1000000: the terms are interpolated, and -64 is already below every other term.
+        out[at + TERM_PILLARS] = pillars >= -1000000.0D && pillars < 0.03D ? -64.0D : pillars;
+        out[at + TERM_ENTRANCES5] = entrances * 5.0D;
+    }
+
+    /** mainDensity from caveTerms' (interpolated) terms and a sloped cheese: the same branches. */
+    static double caveDensity(double cheese, double tunnels, double pillars, double entrances5, double sloped, int y) {
+        double v;
+        if (sloped < 1.5625D) {
+            v = Math.min(sloped, entrances5);
+        } else {
+            double d6 = cheese + clamp(1.5D + sloped * -0.64D, 0.0D, 0.5D);
+            v = Math.max(Math.min(d6, tunnels), pillars);
+        }
+        return slide(v, y);
+    }
+
     private static boolean yInside(int y, double min, double maxExclusive) {
         double v = yFunction(y);
         return v >= min && v < maxExclusive;

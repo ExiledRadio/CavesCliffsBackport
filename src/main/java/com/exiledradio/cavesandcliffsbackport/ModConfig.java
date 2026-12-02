@@ -655,6 +655,41 @@ public final class ModConfig {
         @Config.LangKey("config.cavesandcliffsbackport.caves.oldRavineMaxY")
         @Config.RangeInt(min = 0, max = 255)
         public int oldRavineMaxY = 66;
+
+        @Config.Comment("Override 1.12.2 caves: worlds with 1.12 terrain (Default, Large Biomes, Amplified and others using vanilla's cave carver) get 1.18's caves in place of 1.12's, under their own 1.12 surface. Decided when a world is made: existing worlds keep 1.12 caves unless overrideExistingWorlds is on. Off: 1.12 caves everywhere.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.override112Caves")
+        public boolean override112Caves = true;
+
+        @Config.Comment("With the cave override: 1.18's cheese, spaghetti, noodle and entrance caves (their switches and heights above apply).")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.overrideNoiseCaves")
+        public boolean overrideNoiseCaves = true;
+
+        @Config.Comment("With the cave override: 1.18's cave tunnels and canyons in place of 1.12's caves and ravines (their chances and heights above apply). Off: no carved tunnels at all, only noise caves.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.overrideCarvers")
+        public boolean overrideCarvers = true;
+
+        @Config.Comment("With the cave override: 1.18's aquifers fill carved space (water pockets at their own levels, lava under y 10). Off: 1.12's rule, air with lava under y 10.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.overrideAquifers")
+        public boolean overrideAquifers = true;
+
+        @Config.Comment("With the cave override: caves may open at the surface as in 1.18. Off: nothing within 8 blocks of the 1.12 surface is carved, so the surface stays exactly 1.12's.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.overrideSurfaceOpenings")
+        public boolean overrideSurfaceOpenings = true;
+
+        @Config.Comment("With the cave override: worlds made before it (or with it off) get 1.18 caves in their new chunks too. Their tunnels stop where new chunks meet old ones.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.overrideExistingWorlds")
+        public boolean overrideExistingWorlds = false;
+
+        @Config.Comment("Override 1.12.2 surface terrain: a new world of the Default type is made as a Caves & Cliffs world (1.18 terrain, biomes and caves, y -64 to 319). Existing worlds keep their terrain (see /cavesandcliffs upgradeworld). Chunkbase then matches its 1.18 map, not 1.12's.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.override112Surface")
+        public boolean override112Surface = false;
     }
 
     public static final class Height {

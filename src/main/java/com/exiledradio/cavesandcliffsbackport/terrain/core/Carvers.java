@@ -61,6 +61,8 @@ public final class Carvers {
     private final long seed;
     private final ChunkFiller.Aquifer aquifer;
     private final SurfaceBuilder surface;
+    /** What a carved block becomes in 1.12 terrain (LegacyCaves), or null for 1.18's aquifer and surface. */
+    private final Hook hook;
     private final LegacyRandom random = new LegacyRandom(0L);
 
     // The recorded systems, direct-mapped by start chunk.
@@ -86,6 +88,41 @@ public final class Carvers {
         this.seed = noise.seed;
         this.aquifer = new ChunkFiller.Aquifer(noise, columns);
         this.surface = surface;
+        this.hook = null;
+    }
+
+    /** True for the block codes 1.18's carvers may carve (WorldCarver's replaceable tag). */
+    static boolean replaceable(int code) {
+        return code < REPLACEABLE.length && REPLACEABLE[code];
+    }
+
+    /** What a carved block becomes, when the carvers cut 1.12 terrain (docs/CAVE_OVERRIDE.md). */
+    interface Hook {
+        /** AIR, WATER or LAVA, or a negative value to leave the block (an aquifer barrier). */
+        int carved(int x, int y, int z);
+    }
+
+    /**
+     * Carvers for caves in 1.12 terrain (LegacyCaves): the same paths, with the hook deciding each carved block. The
+     * exposed dirt under grass a carver removes becomes GRASS_BLOCK, which the caller maps to the 1.12 biome's top
+     * block.
+     */
+    Carvers(long seed, Hook hook) {
+        this.seed = seed;
+        this.aquifer = null;
+        this.surface = null;
+        this.hook = hook;
+    }
+
+    /** Carves a chunk of 1.12 terrain (hook constructor) up to y highest. */
+    void carveLegacy(int cx, int cz, char[] blocks, int highest) {
+        this.highest = highest;
+        this.extra = null;
+        try {
+            carveChunk(cx, cz, blocks);
+        } finally {
+            this.highest = HIGHEST_CARVED;
+        }
     }
 
     /**
@@ -132,7 +169,9 @@ public final class Carvers {
         midX = (double) (minX + 8);
         midZ = (double) (minZ + 8);
         Arrays.fill(mask, 0L);
-        aquifer.begin(cx, cz);
+        if (aquifer != null) {
+            aquifer.begin(cx, cz);
+        }
         for (int j = -8; j <= 8; ++j) {
             for (int k = -8; k <= 8; ++k) {
                 Path[] paths = system(cx + j, cz + k);
@@ -463,12 +502,15 @@ public final class Carvers {
         if (state >= REPLACEABLE.length || !REPLACEABLE[state]) {
             return grass;
         }
-        int carved = y <= LAVA_LEVEL ? LAVA : aquifer.computeSubstance(x, y, z, 0.0D);
+        int carved = hook != null ? hook.carved(x, y, z)
+            : y <= LAVA_LEVEL ? LAVA : aquifer.computeSubstance(x, y, z, 0.0D);
         if (carved < 0) {
             return grass;
         }
         b[at] = (char) carved;
-        if (grass && b[at - 1] == DIRT) {
+        if (grass && b[at - 1] == DIRT && hook != null) {
+            b[at - 1] = (char) GRASS_BLOCK;
+        } else if (grass && b[at - 1] == DIRT) {
             int top = surface.topMaterial(cx, cz, b, x, y - 1, z, carved != AIR);
             if (top >= 0) {
                 b[at - 1] = (char) top;

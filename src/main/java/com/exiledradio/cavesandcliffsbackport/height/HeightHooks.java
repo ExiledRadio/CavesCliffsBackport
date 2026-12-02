@@ -71,6 +71,10 @@ public final class HeightHooks {
             if (ffdDir != null) {
                 com.exiledradio.cavesandcliffsbackport.upgrade.ffd.FfdConversion.worldConstructed(world, ffdDir, world.getWorldInfo());
             }
+            // The 1.12.2 overrides (docs/CAVE_OVERRIDE.md): the caves choice, and a new Default world made as ours.
+            if (ffdDir != null) {
+                com.exiledradio.cavesandcliffsbackport.caves.CaveOverride.worldConstructed(world, ffdDir, world.getWorldInfo());
+            }
         }
         if (!HeightContent.allowed() || world.provider == null) {
             return;

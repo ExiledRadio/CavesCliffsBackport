@@ -119,6 +119,16 @@ public final class CaveWeights implements CaveSettings.Source {
     /** 1.12.2's MapGenCaves, with the caves settings' chance and start y. */
     public static final class OldCaves extends MapGenCaves {
         @Override
+        public void generate(World worldIn, int x, int z, ChunkPrimer primer) {
+            if (CaveOverride.active(worldIn)) {
+                // 1.18's caves in place of these (docs/CAVE_OVERRIDE.md).
+                CaveOverride.carve(worldIn, x, z, primer);
+                return;
+            }
+            super.generate(worldIn, x, z, primer);
+        }
+
+        @Override
         protected void recursiveGenerate(World worldIn, int chunkX, int chunkZ, int originalX, int originalZ,
                                          ChunkPrimer chunkPrimerIn) {
             if (oldCavesVanilla()) {
@@ -156,6 +166,15 @@ public final class CaveWeights implements CaveSettings.Source {
 
     /** 1.12.2's MapGenRavine, with the caves settings' chance and start y. */
     public static final class OldRavines extends MapGenRavine {
+        @Override
+        public void generate(World worldIn, int x, int z, ChunkPrimer primer) {
+            if (CaveOverride.active(worldIn)) {
+                // 1.18's canyon carver runs with its caves instead.
+                return;
+            }
+            super.generate(worldIn, x, z, primer);
+        }
+
         @Override
         protected void recursiveGenerate(World worldIn, int chunkX, int chunkZ, int originalX, int originalZ,
                                          ChunkPrimer chunkPrimerIn) {

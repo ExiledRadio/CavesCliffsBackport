@@ -59,6 +59,7 @@ public final class SelfTestRunner {
             new MusicSelfTest(),
             new BiomeWeightsSelfTest(),
             new CaveWeightsSelfTest(),
+            new CaveOverrideSelfTest(),
             new LookFeelSelfTest(),
             new WaterlogSelfTest(),
             new HeightSelfTest(),

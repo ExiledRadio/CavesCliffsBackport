@@ -42,6 +42,8 @@ final class CaveWeightsSelfTest implements SelfTest {
     @Override
     public void run(Check c) throws Exception {
         ModConfig.Caves saved = copy(ModConfig.caves);
+        // The 1.12 wrappers are measured as 1.12's: the 1.18 cave override (caveoverride's own test) is off here.
+        com.exiledradio.cavesandcliffsbackport.caves.CaveOverride.forceForTest(false);
         try {
             defaults(c);
             noCaves(c);
@@ -51,6 +53,7 @@ final class CaveWeightsSelfTest implements SelfTest {
             oldCarvers(c);
         } finally {
             restore(saved);
+            com.exiledradio.cavesandcliffsbackport.caves.CaveOverride.forceForTest(null);
         }
     }
 

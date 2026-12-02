@@ -29,7 +29,7 @@ Underground there are cheese, spaghetti and noodle caves, aquifers with their ow
 
 Generation runs on worker threads, ahead of where you're going. It is faster than vanilla 1.12's.
 
-Default is still under World Type, for 1.12's terrain, and a server keeps the type it names in server.properties. A config option turns the new default off. Existing worlds keep their 0-255 height. They still get the 1.17 blocks, ores, geodes and cave biomes in new chunks.
+Default is still under World Type, for 1.12's terrain, and a server keeps the type it names in server.properties. A config option turns the new default off. Existing worlds keep their 0-255 height. They still get the 1.17 blocks, ores, geodes and cave biomes in new chunks. New Default worlds get 1.18's caves under their 1.12 surface; a switch keeps 1.12's caves, and another makes a new Default world fully 1.18.
 
 ![A huge cave above a lava aquifer](https://media.forgecdn.net/attachments/2315/527/cc-deep-caves-jpg.jpg)
 
