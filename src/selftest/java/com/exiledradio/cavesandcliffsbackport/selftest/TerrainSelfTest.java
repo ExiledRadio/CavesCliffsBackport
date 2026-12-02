@@ -60,6 +60,7 @@ public final class TerrainSelfTest implements SelfTest {
         NewerBiomesSelfTest.run(check, world, generator);
         GameDropsEditionSelfTest.run(check, world, generator);
         structures(check, world, generator);
+        deepslateAxis(check, world);
         TerrainHeights heights = TerrainHeights.forWorld(world);
         check.ok(heights != null, "Backport Core's TerrainHeights has a sampler for this world");
         if (heights != null) {
@@ -81,6 +82,39 @@ public final class TerrainSelfTest implements SelfTest {
         check.ok(world.getBlockState(below).getBlockFaceShape(world, below, net.minecraft.util.EnumFacing.UP)
                 == net.minecraft.block.state.BlockFaceShape.SOLID, "the spawn stands on a full top face ("
                 + world.getBlockState(below) + ")");
+    }
+
+    /**
+     * Every deepslate block a 1.18 area generates (terrain, ores, veins, geodes, caves, structures) stands upright,
+     * as vanilla's: a 5 x 5 chunk area, the inner 3 x 3 populated.
+     */
+    private static void deepslateAxis(Check check, WorldServer world) {
+        int ax = 40, az = -40;
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                world.getChunkProvider().provideChunk(ax + x, az + z);
+            }
+        }
+        int[] counts = new int[3];
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                Chunk chunk = world.getChunk(ax + x, az + z);
+                for (int bx = 0; bx < 16; bx++) {
+                    for (int bz = 0; bz < 16; bz++) {
+                        for (int y = -64; y < 320; y++) {
+                            IBlockState st = chunk.getBlockState(bx, y, bz);
+                            if (st.getBlock() instanceof com.exiledradio.cavesandcliffsbackport.deepslate.BlockCCPillar) {
+                                counts[st.getValue(net.minecraft.block.BlockRotatedPillar.AXIS).ordinal()]++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport.LOGGER.info(
+                "SELFTEST 1.18 deepslate axis in 3x3 chunks: x={} y={} z={}", counts[0], counts[1], counts[2]);
+        check.ok(counts[1] > 9 * 1000, "lots of generated deepslate: " + counts[1]);
+        check.eq(0, counts[0] + counts[2], "every generated deepslate block is axis=y (x=" + counts[0] + ", z=" + counts[2] + ")");
     }
 
     /** One chunk, block for block, against a second pipeline. */
@@ -105,12 +139,18 @@ public final class TerrainSelfTest implements SelfTest {
         String first = null;
         int bedrock = 0;
         int deepslate = 0;
+        int allDeepslate = 0;
+        int sideways = 0;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = -64; y < 320; y++) {
                     IBlockState vein = veinBlocks.get((x * 16 + z) * Pipeline.HEIGHT + y - Pipeline.MIN_Y);
                     IBlockState expected = vein != null ? vein : map.state(p.get(x, y, z));
                     IBlockState actual = chunk.getBlockState(x, y, z);
+                    if (actual.getBlock() instanceof com.exiledradio.cavesandcliffsbackport.deepslate.BlockCCPillar) {
+                        allDeepslate++;
+                        sideways += actual.getValue(net.minecraft.block.BlockRotatedPillar.AXIS) != net.minecraft.util.EnumFacing.Axis.Y ? 1 : 0;
+                    }
                     if (expected != actual) {
                         // Glow lichen spreads from a direction order every spread in the JVM shuffles (vanilla's too).
                         if (expected.getBlock().getRegistryName().getPath().startsWith("glow_lichen")
@@ -135,6 +175,7 @@ public final class TerrainSelfTest implements SelfTest {
         check.ok(lichen < 16, "glow lichen differs in at most a few blocks (" + lichen + ")");
         check.eq(256, bedrock, "bedrock at y -64 in every column");
         check.ok(deepslate > 0, "deepslate below y 0 (" + deepslate + " columns at y -8)");
+        check.eq(0, sideways, "every generated deepslate block is axis=y, as vanilla's (" + allDeepslate + " in the chunk)");
         byte[] biomes = com.exiledradio.cavesandcliffsbackport.height.IdsCompat.biomeBytes(chunk);
         int biomeWrong = 0;
         for (int x = 0; x < 16; x++) {

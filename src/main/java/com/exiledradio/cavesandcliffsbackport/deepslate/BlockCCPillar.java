@@ -9,13 +9,15 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumFacing;
 
 import javax.annotation.Nullable;
 import java.util.Random;
 
 /**
  * A block with an axis, as logs have: deepslate. Without Silk Touch it may drop another block
- * (deepslate drops cobbled deepslate); with it, or when no other drop is set, it drops itself.
+ * (deepslate drops cobbled deepslate); with it, or when no other drop is set, it drops itself. Its default state
+ * stands upright (axis=y), as vanilla's.
  */
 public class BlockCCPillar extends BlockRotatedPillar {
 
@@ -24,6 +26,9 @@ public class BlockCCPillar extends BlockRotatedPillar {
 
     public BlockCCPillar(Material material, MapColor color, SoundType sound, float hardness, float resistance) {
         super(material, color);
+        // 1.12's BlockRotatedPillar sets no default, so it would be axis=x (the property's first value): /fill,
+        // /setblock and any code using getDefaultState() then lay deepslate on its side. Vanilla's is axis=y.
+        setDefaultState(this.blockState.getBaseState().withProperty(AXIS, EnumFacing.Axis.Y));
         setSoundType(sound);
         setHardness(hardness);
         BlockBasic.resistance(this, resistance);
