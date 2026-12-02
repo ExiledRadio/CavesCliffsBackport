@@ -360,6 +360,19 @@ public final class OverworldNoise {
         return Math.min(d7, roughness + d4);
     }
 
+    /** entrances with closeEntrance added to the cave entrance half and closeSpaghetti to the spaghetti 3D half. */
+    double entrances(int x, int y, int z, double roughness, double closeEntrance, double closeSpaghetti) {
+        double d6 = caveEntrance.getValue((double) x * 0.75D, (double) y * 0.5D, (double) z * 0.75D);
+        double d7 = d6 + 0.37D + clampedMap((double) y, -10.0D, 30.0D, 0.3D, 0.0D) + closeEntrance;
+        double rarity = spaghettiRarity3d(spaghetti3dRarity.getValue((double) x * 2.0D, (double) y, (double) z * 2.0D));
+        double thickness = spaghetti3dThickness.getValue((double) x, (double) y, (double) z) * SPAGHETTI_3D_THICKNESS_SCALE
+            + SPAGHETTI_3D_THICKNESS_OFFSET;
+        double s1 = weird(spaghetti3d1, rarity, x, y, z);
+        double s2 = weird(spaghetti3d2, rarity, x, y, z);
+        double d4 = clamp(Math.max(s1, s2) + thickness, -1.0D, 1.0D);
+        return Math.min(d7, roughness + d4 + closeSpaghetti);
+    }
+
     /** overworld/caves/spaghetti_2d. */
     public double spaghetti2d(int x, int y, int z) {
         double rarity = spaghettiRarity2d(spaghetti2dModulator.getValue((double) x * 2.0D, (double) y, (double) z * 2.0D));
@@ -411,8 +424,25 @@ public final class OverworldNoise {
 
     /** The same, from the sloped cheese already computed there. */
     public double mainDensity(int x, int y, int z, double sloped) {
+        return mainDensity(x, y, z, sloped, CaveSettings.current());
+    }
+
+    /**
+     * How much a closed noise cave kind adds to its density term (docs/CAVE_WEIGHTS.md): every term it is added to
+     * stays above -1, so +2 makes it stone.
+     */
+    private static final double CLOSE = 2.0D;
+
+    /**
+     * mainDensity with the given cave settings: each noise cave kind's term gets CLOSE times how closed the kind is
+     * at y. With vanilla settings nothing is added.
+     */
+    public double mainDensity(int x, int y, int z, double sloped, CaveSettings caves) {
+        boolean vanilla = caves.noiseVanilla();
+        double closeSpaghetti = vanilla ? 0.0D : CLOSE * caves.closed(CaveSettings.SPAGHETTI, y);
         double roughness = roughness(x, y, z);
-        double entrances = entrances(x, y, z, roughness);
+        double entrances = vanilla ? entrances(x, y, z, roughness)
+            : entrances(x, y, z, roughness, CLOSE * caves.closed(CaveSettings.ENTRANCES, y), closeSpaghetti);
         double v;
         if (sloped >= -1000000.0D && sloped < 1.5625D) {
             v = Math.min(sloped, entrances * 5.0D);
@@ -422,7 +452,11 @@ public final class OverworldNoise {
             double cheese = caveCheese.getValue((double) x, (double) y * 0.6666666666666666D, (double) z);
             double d5 = clamp(0.27D + cheese, -1.0D, 1.0D) + clamp(1.5D + sloped * -0.64D, 0.0D, 0.5D);
             double d6 = d3 + d5;
-            double d7 = Math.min(Math.min(d6, entrances), spaghetti2d(x, y, z) + roughness);
+            if (!vanilla) {
+                d6 += CLOSE * caves.closed(CaveSettings.CHEESE, y);
+            }
+            double spaghetti = spaghetti2d(x, y, z) + roughness + closeSpaghetti;
+            double d7 = Math.min(Math.min(d6, entrances), spaghetti);
             double pillars = pillars(x, y, z);
             double d9 = pillars >= -1000000.0D && pillars < 0.03D ? -1000000.0D : pillars;
             v = Math.max(d7, d9);
@@ -437,6 +471,16 @@ public final class OverworldNoise {
 
     public double noodleToggle(int x, int y, int z) {
         return yInside(y, -60.0D, 321.0D) ? noodle.getValue((double) x, (double) y, (double) z) : -1.0D;
+    }
+
+    /**
+     * noodleToggle with the given cave settings: where noodles are closed the toggle is pulled under 0, which is how
+     * vanilla turns them off outside y -60..320.
+     */
+    public double noodleToggle(int x, int y, int z, CaveSettings caves) {
+        double v = noodleToggle(x, y, z);
+        double c = caves.closed(CaveSettings.NOODLE, y);
+        return c == 0.0D ? v : c >= 1.0D ? -1.0D : v - CLOSE * c;
     }
 
     public double noodleThickness(int x, int y, int z) {

@@ -107,6 +107,7 @@ public final class ChunkFiller {
      * values come blended from the column cache ({@link ColumnCache#setBlender}).
      */
     public void fill(int cx, int cz, char[] out, Beardifier beard, Blending.Blender blender) {
+        this.caves = CaveSettings.current();
         this.blender = blender;
         try {
             fillChunk(cx, cz, out, beard);
@@ -224,6 +225,7 @@ public final class ChunkFiller {
 
     /** Sets up the cell column holding x, z; returns the column's index in the chunk (local x * 16 + local z). */
     private int startColumn(int x, int z) {
+        caves = CaveSettings.current();
         if (columnScratch == null) {
             columnScratch = new char[16 * 16 * HEIGHT];
         }
@@ -260,12 +262,12 @@ public final class ChunkFiller {
                         double v = known[c] == SKY
                             ? noise.slopedCheese(x, y, z, columnOffset[column], columnFactor[column], columnJaggedness[column])
                             : sloped[c];
-                        double main = noise.mainDensity(x, y, z, v);
+                        double main = noise.mainDensity(x, y, z, v, caves);
                         corners[F_MAIN][c] = blender == null ? main : blender.blendDensity(x, y, z, main);
                         break;
                     }
                     case DONE_NOODLE_TOGGLE:
-                        corners[F_NOODLE][c] = noise.noodleToggle(x, y, z);
+                        corners[F_NOODLE][c] = noise.noodleToggle(x, y, z, caves);
                         break;
                     case DONE_NOODLE:
                         corners[F_NOODLE_THICKNESS][c] = noise.noodleThickness(x, y, z);
@@ -366,6 +368,8 @@ public final class ChunkFiller {
     }
 
     private Beardifier beard;
+    /** The cave settings of the fill or column being made (docs/CAVE_WEIGHTS.md). */
+    private CaveSettings caves = CaveSettings.VANILLA;
 
     private void fillCell(int cellX, int cellY, int cellZ, int localX, int localZ, char[] out) {
         if (beard != null && beard.touches(cellX, cellY, cellZ, cellX + 3, cellY + 7, cellZ + 3)) {

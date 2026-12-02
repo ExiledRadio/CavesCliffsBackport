@@ -42,8 +42,6 @@ public final class Carvers {
     private static final int CAVE_EXTRA_UNDERGROUND = 1;
     private static final int CANYON = 2;
     private static final float[] PROBABILITY = {0.15F, 0.07F, 0.01F};
-    /** UniformHeight maxInclusive: absolute(180), absolute(47); both from aboveBottom(8). */
-    private static final int[] CAVE_MAX_Y = {180, 47};
 
     /** 1.19's mud, in 1.19's #dirt and so carved (only 1.19's mangrove swamp has it). */
     private static final int MUD = BlockCodes.register("mud");
@@ -117,7 +115,15 @@ public final class Carvers {
         }
     }
 
+    /** The cave settings the recorded paths were made with (docs/CAVE_WEIGHTS.md). */
+    private CaveSettings settings = CaveSettings.VANILLA;
+
     private void carveChunk(int cx, int cz, char[] blocks) {
+        CaveSettings now = CaveSettings.current();
+        if (now != settings) {
+            settings = now;
+            Arrays.fill(cachePresent, false);
+        }
         this.blocks = blocks;
         this.cx = cx;
         this.cz = cz;
@@ -205,16 +211,17 @@ public final class Carvers {
         }
         List<Path> out = null;
         LegacyRandom r = random;
+        CaveSettings s = settings;
         for (int l = 0; l < 3; ++l) {
             r.setLargeFeatureSeed(seed + (long) l, sx, sz);
-            if (r.nextFloat() <= PROBABILITY[l]) {
+            if (r.nextFloat() <= s.probability(l, PROBABILITY[l])) {
                 if (out == null) {
                     out = new ArrayList<>();
                 }
                 if (l == CANYON) {
-                    canyon(out, r, sx, sz);
+                    canyon(out, r, sx, sz, s.minY[CANYON], s.maxY[CANYON]);
                 } else {
-                    cave(out, r, sx, sz, CAVE_MAX_Y[l]);
+                    cave(out, r, sx, sz, s.minY[l], s.maxY[l]);
                 }
             }
         }
@@ -226,12 +233,12 @@ public final class Carvers {
     }
 
     /** CaveWorldCarver.carve. */
-    private static void cave(List<Path> out, LegacyRandom r, int sx, int sz, int maxY) {
+    private static void cave(List<Path> out, LegacyRandom r, int sx, int sz, int minY, int maxY) {
         int i = RANGE_BLOCKS;
         int j = r.nextInt(r.nextInt(r.nextInt(15) + 1) + 1);
         for (int k = 0; k < j; ++k) {
             double d0 = (double) ((sx << 4) + r.nextInt(16));
-            double d1 = (double) r.between(LAVA_LEVEL, maxY);
+            double d1 = (double) r.between(minY, maxY);
             double d2 = (double) ((sz << 4) + r.nextInt(16));
             double d3 = (double) r.between(0.7F, 1.4F);
             double d4 = (double) r.between(0.8F, 1.3F);
@@ -306,10 +313,10 @@ public final class Carvers {
     }
 
     /** CanyonWorldCarver.carve and doCarve, recorded. */
-    private static void canyon(List<Path> out, LegacyRandom r, int sx, int sz) {
+    private static void canyon(List<Path> out, LegacyRandom r, int sx, int sz, int minY, int maxY) {
         int i = RANGE_BLOCKS;
         double d0 = (double) ((sx << 4) + r.nextInt(16));
-        int j = r.between(10, 67);
+        int j = r.between(minY, maxY);
         double d1 = (double) ((sz << 4) + r.nextInt(16));
         float f = r.nextFloat() * ((float) Math.PI * 2F);
         float f1 = r.between(-0.125F, 0.125F);

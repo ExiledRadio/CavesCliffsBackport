@@ -58,6 +58,7 @@ public final class SelfTestRunner {
             new ModelParticleSelfTest(),
             new MusicSelfTest(),
             new BiomeWeightsSelfTest(),
+            new CaveWeightsSelfTest(),
             new LookFeelSelfTest(),
             new WaterlogSelfTest(),
             new HeightSelfTest(),

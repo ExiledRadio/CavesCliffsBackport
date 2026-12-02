@@ -75,7 +75,7 @@ public final class ModConfig {
     public static final Music music = new Music();
     @Setting.Feature(icon = "cavesandcliffsbackport:glow_berries")
     @Config.LangKey("config.cavesandcliffsbackport.caves")
-    @Config.Comment("Where lush and dripstone caves are: the regions the cave streams decorate.")
+    @Config.Comment("Where lush and dripstone caves are, and how often each kind of cave generates and at which heights.")
     public static final Caves caves = new Caves();
     @Setting.Feature(icon = "minecraft:bedrock")
     @Config.LangKey("config.cavesandcliffsbackport.height")
@@ -497,6 +497,164 @@ public final class ModConfig {
         @Setting.NewChunks
         @Config.LangKey("config.cavesandcliffsbackport.caves.dripstoneRegions")
         public boolean dripstoneRegions = true;
+
+        @Config.Comment("Cave tunnels (1.18 carver): chance per chunk as a multiple of vanilla's (0.15). 1 is vanilla, 0 none, 2 twice as many. In Caves & Cliffs worlds, and below y 0 in upgraded and hybrid worlds.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.caveChance")
+        @Config.RangeDouble(min = 0.0D, max = 20.0D)
+        public double caveChance = 1.0D;
+
+        @Config.Comment("Cave tunnels: the lowest y they start at (vanilla -56).")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.caveMinY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int caveMinY = -56;
+
+        @Config.Comment("Cave tunnels: the highest y they start at (vanilla 180).")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.caveMaxY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int caveMaxY = 180;
+
+        @Config.Comment("Deep cave tunnels (1.18 carver): chance per chunk as a multiple of vanilla's (0.07). 1 is vanilla, 0 none, 2 twice as many. In Caves & Cliffs worlds, and below y 0 in upgraded and hybrid worlds.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.extraCaveChance")
+        @Config.RangeDouble(min = 0.0D, max = 20.0D)
+        public double extraCaveChance = 1.0D;
+
+        @Config.Comment("Deep cave tunnels: the lowest y they start at (vanilla -56).")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.extraCaveMinY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int extraCaveMinY = -56;
+
+        @Config.Comment("Deep cave tunnels: the highest y they start at (vanilla 47).")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.extraCaveMaxY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int extraCaveMaxY = 47;
+
+        @Config.Comment("Canyons (1.18 carver): chance per chunk as a multiple of vanilla's (0.01). 1 is vanilla, 0 none, 2 twice as many. In Caves & Cliffs worlds, and below y 0 in upgraded and hybrid worlds.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.canyonChance")
+        @Config.RangeDouble(min = 0.0D, max = 20.0D)
+        public double canyonChance = 1.0D;
+
+        @Config.Comment("Canyons: the lowest y they start at (vanilla 10).")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.canyonMinY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int canyonMinY = 10;
+
+        @Config.Comment("Canyons: the highest y they start at (vanilla 67).")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.canyonMaxY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int canyonMaxY = 67;
+
+        @Config.Comment("Cheese caves: the big open caverns, in Caves & Cliffs worlds. Turning them off can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.cheeseCaves")
+        public boolean cheeseCaves = true;
+
+        @Config.Comment("Cheese caves: the lowest y they can form at (vanilla -64: everywhere). Changing it can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.cheeseMinY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int cheeseMinY = -64;
+
+        @Config.Comment("Cheese caves: the highest y they can form at (vanilla 320: everywhere). Changing it can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.cheeseMaxY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int cheeseMaxY = 320;
+
+        @Config.Comment("Spaghetti caves: the long thin winding tunnels, in Caves & Cliffs worlds. Turning them off can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.spaghettiCaves")
+        public boolean spaghettiCaves = true;
+
+        @Config.Comment("Spaghetti caves: the lowest y they can form at (vanilla -64: everywhere). Changing it can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.spaghettiMinY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int spaghettiMinY = -64;
+
+        @Config.Comment("Spaghetti caves: the highest y they can form at (vanilla 320: everywhere). Changing it can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.spaghettiMaxY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int spaghettiMaxY = 320;
+
+        @Config.Comment("Cave entrances: the wide tunnels that open caves to the surface, in Caves & Cliffs worlds. Turning them off can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.entranceCaves")
+        public boolean entranceCaves = true;
+
+        @Config.Comment("Cave entrances: the lowest y they can form at (vanilla -64: everywhere). Changing it can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.entranceMinY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int entranceMinY = -64;
+
+        @Config.Comment("Cave entrances: the highest y they can form at (vanilla 320: everywhere). Changing it can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.entranceMaxY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int entranceMaxY = 320;
+
+        @Config.Comment("Noodle caves: the very thin squiggly tunnels, in Caves & Cliffs worlds. Turning them off can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.noodleCaves")
+        public boolean noodleCaves = true;
+
+        @Config.Comment("Noodle caves: the lowest y they can form at (vanilla -64: everywhere). Changing it can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.noodleMinY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int noodleMinY = -64;
+
+        @Config.Comment("Noodle caves: the highest y they can form at (vanilla 320: everywhere). Changing it can now and then change where structures are, compared with vanilla on the same seed.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.noodleMaxY")
+        @Config.RangeInt(min = -64, max = 320)
+        public int noodleMaxY = 320;
+
+        @Config.Comment("1.12 caves: chance per chunk as a multiple of vanilla's (1 in 7). 1 is vanilla, 0 none, 2 twice as many. In Default and other 1.12 world types, unless another mod replaced this generator.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.oldCaveChance")
+        @Config.RangeDouble(min = 0.0D, max = 20.0D)
+        public double oldCaveChance = 1.0D;
+
+        @Config.Comment("1.12 caves: the lowest y they start at (vanilla 0). Vanilla's lean toward low starts is kept.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.oldCaveMinY")
+        @Config.RangeInt(min = 0, max = 255)
+        public int oldCaveMinY = 0;
+
+        @Config.Comment("1.12 caves: the highest y they start at (vanilla 126).")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.oldCaveMaxY")
+        @Config.RangeInt(min = 0, max = 255)
+        public int oldCaveMaxY = 126;
+
+        @Config.Comment("1.12 ravines: chance per chunk as a multiple of vanilla's (1 in 50). 1 is vanilla, 0 none, 2 twice as many. In Default and other 1.12 world types, unless another mod replaced this generator.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.oldRavineChance")
+        @Config.RangeDouble(min = 0.0D, max = 20.0D)
+        public double oldRavineChance = 1.0D;
+
+        @Config.Comment("1.12 ravines: the lowest y they start at (vanilla 20). Vanilla's lean toward low starts is kept.")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.oldRavineMinY")
+        @Config.RangeInt(min = 0, max = 255)
+        public int oldRavineMinY = 20;
+
+        @Config.Comment("1.12 ravines: the highest y they start at (vanilla 66).")
+        @Setting.NewChunks
+        @Config.LangKey("config.cavesandcliffsbackport.caves.oldRavineMaxY")
+        @Config.RangeInt(min = 0, max = 255)
+        public int oldRavineMaxY = 66;
     }
 
     public static final class Height {
