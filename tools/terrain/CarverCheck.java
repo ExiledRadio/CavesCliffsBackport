@@ -39,7 +39,7 @@ public final class CarverCheck {
         char[] actual = new char[16 * 16 * 384];
         char[] before = new char[16 * 16 * 384];
         for (long seed : seeds) {
-            OverworldNoise noise = new OverworldNoise(seed);
+            OverworldNoise noise = new OverworldNoise(seed, 0, ToolPreset.PRESET);
             ColumnCache columns = new ColumnCache(noise);
             ChunkFiller filler = new ChunkFiller(noise, columns);
             BiomeSource biomes = new BiomeSource(noise, columns, climate);

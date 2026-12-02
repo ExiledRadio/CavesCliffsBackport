@@ -43,13 +43,41 @@ public final class ModernTerrain {
 
     /** The newer versions' additions this world has ({@link Editions}), decided when it was made. */
     final int editions;
+    /** The world's own settings (its generator options: the Customize screen's preset and modded biomes). */
+    final WorldOptions options;
 
-    private ModernTerrain(long seed, int editions) {
+    private ModernTerrain(long seed, int editions, WorldOptions options) {
         this.editions = editions;
-        this.noise = new OverworldNoise(seed, editions);
+        this.options = options;
+        this.noise = new OverworldNoise(seed, editions, options.preset);
         this.climate = new Climate(editions);
         this.map = new BiomeMap();
-        this.map.modded(ModdedBiomes.create(seed, this.noise, this.climate));
+        this.map.modded(ModdedBiomes.create(seed, this.noise, this.climate, options));
+    }
+
+    /**
+     * A world's own terrain settings: a Caves &amp; Cliffs world's generator options ({@link WorldOptions}); Normal and
+     * the config's for any other world (a hybrid world's options are its own generator's).
+     */
+    static WorldOptions options(World world) {
+        if (!(world.getWorldType() instanceof com.exiledradio.cavesandcliffsbackport.height.WorldTypeCavesAndCliffs)) {
+            return WorldOptions.DEFAULT;
+        }
+        String raw = world.getWorldInfo().getGeneratorOptions();
+        StringBuilder problem = new StringBuilder();
+        WorldOptions o = WorldOptions.parse(raw, problem);
+        if (problem.length() > 0) {
+            CavesAndCliffsBackport.LOGGER.warn("This world's generator settings '{}' are {}: it gets Normal terrain.", raw, problem);
+        }
+        if (!o.equals(WorldOptions.DEFAULT)) {
+            CavesAndCliffsBackport.LOGGER.info("1.18 terrain settings: {}", o);
+        }
+        return o;
+    }
+
+    /** The world's terrain preset ({@link com.exiledradio.cavesandcliffsbackport.terrain.core.Presets}). */
+    public int preset() {
+        return noise.preset;
     }
 
     /** The shared terrain objects of a server world that gets 1.18 terrain, or null. */
@@ -65,7 +93,7 @@ public final class ModernTerrain {
             if (editions < 0) {
                 return null;
             }
-            t = new ModernTerrain(world.getSeed(), editions);
+            t = new ModernTerrain(world.getSeed(), editions, options(world));
             WORLDS.put(world, t);
         }
         return t;

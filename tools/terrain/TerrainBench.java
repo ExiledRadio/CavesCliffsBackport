@@ -25,7 +25,7 @@ public final class TerrainBench {
         double[] ms = new double[rounds];
         long checksum = 0L;
         for (int round = 0; round <= rounds; round++) {
-            OverworldNoise noise = new OverworldNoise(seed);
+            OverworldNoise noise = new OverworldNoise(seed, 0, ToolPreset.PRESET);
             ChunkFiller filler = new ChunkFiller(noise);
             ModdedVeins veins = null;
             if (veinMetals > 0) {

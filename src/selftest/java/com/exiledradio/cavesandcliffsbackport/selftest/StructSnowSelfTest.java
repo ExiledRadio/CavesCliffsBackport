@@ -51,7 +51,7 @@ public final class StructSnowSelfTest implements SelfTest {
         }
         ModernGenerator generator = (ModernGenerator) world.getChunkProvider().chunkGenerator;
         check.ok(FreezeTopLayer.climate(world) == generator, "the generator gives Core its 1.18 climate");
-        OverworldNoise noise = new OverworldNoise(world.getSeed());
+        OverworldNoise noise = new OverworldNoise(world.getSeed(), 0, generator.preset());
         ColumnCache columns = new ColumnCache(noise);
         Structures core = new Structures(noise, columns,
                 new BiomeSource(noise, columns, new com.exiledradio.cavesandcliffsbackport.terrain.core.Climate()));

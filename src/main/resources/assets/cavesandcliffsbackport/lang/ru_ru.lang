@@ -329,6 +329,36 @@ tile.cavesandcliffsbackport.light.name=Свет
 
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
+cavesandcliffsbackport.customize.title=Настройка мира: Caves & Cliffs
+cavesandcliffsbackport.customize.reset=Сброс
+cavesandcliffsbackport.customize.preset=Шаблон мира
+cavesandcliffsbackport.customize.preset.sub=Типы миров ванильной игры. Зерно даёт тот же мир, что и в ванили при том же типе.
+cavesandcliffsbackport.customize.preset.normal=Обычный
+cavesandcliffsbackport.customize.preset.normal.sub=Стандартный рельеф 1.18.
+cavesandcliffsbackport.customize.preset.normal.info=Стандартный Верхний мир 1.18, такой же, как стандартный тип мира в ванили.
+cavesandcliffsbackport.customize.preset.large_biomes=Большие биомы
+cavesandcliffsbackport.customize.preset.large_biomes.sub=Биомы и континенты в четыре раза шире.
+cavesandcliffsbackport.customize.preset.large_biomes.info=«Большие биомы» из ванили: биомы, континенты и эрозия в четыре раза шире. Пещеры, реки и горные хребты сохраняют размер.
+cavesandcliffsbackport.customize.preset.amplified=Расширенный
+cavesandcliffsbackport.customize.preset.amplified.sub=Горы до предела высоты строительства.
+cavesandcliffsbackport.customize.preset.amplified.info=«Расширенный» мир из ванили: холмы вдвое выше, горы до y 320. На слабых компьютерах исследовать его медленно.
+cavesandcliffsbackport.customize.modded=Биомы других модов
+cavesandcliffsbackport.customize.modded.sub=Биомы других модов в регионах, которые размещает TerraBlender.
+cavesandcliffsbackport.customize.share=Доля мира
+cavesandcliffsbackport.customize.share.sub=Какую часть мира занимают регионы других модов.
+cavesandcliffsbackport.customize.share.value=%s%%
+cavesandcliffsbackport.customize.share.info=Доля мира в регионах с биомами других модов. Жёлтая отметка показывает вес регионов из конфигурации. Океаны, реки и пещеры остаются как в 1.18 даже при 100%%.
+cavesandcliffsbackport.customize.regionSize=Размер регионов
+cavesandcliffsbackport.customize.regionSize.sub=Каждый шаг удваивает ширину регионов.
+cavesandcliffsbackport.customize.regionSize.value=%s
+cavesandcliffsbackport.customize.regionSize.info=Размер регионов TerraBlender: насколько велики области, в которых общие биомы одного региона. Жёлтая отметка показывает значение из конфигурации.
+cavesandcliffsbackport.customize.mod.biomes=Биомы: %s
+cavesandcliffsbackport.customize.mod.info=Генерируются ли биомы этого мода в этом мире.
+cavesandcliffsbackport.customize.weights=Частота биомов
+cavesandcliffsbackport.customize.weights.sub=Как часто генерируются биомы каждого бэкпорта, для всех миров.
+cavesandcliffsbackport.customize.weights.open=Частота биомов...
+cavesandcliffsbackport.customize.weights.info=Открывает страницу «Частота биомов» Backport Core. Эти веса образуют единый список семейства и действуют во всех мирах.
+cavesandcliffsbackport.customize.note=Ползунков температуры, осадков и размера суши нет: они изменили бы то, что создаёт зерно, а зёрна совпадают с ванильными.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=Глубинный сланец и камень

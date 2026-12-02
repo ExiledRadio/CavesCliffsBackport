@@ -28,7 +28,7 @@ public final class SurfaceBench {
         long checksum = 0L;
         Climate climate = new Climate();
         for (int round = 0; round <= rounds; round++) {
-            OverworldNoise noise = new OverworldNoise(seed);
+            OverworldNoise noise = new OverworldNoise(seed, 0, ToolPreset.PRESET);
             ColumnCache columns = new ColumnCache(noise);
             ChunkFiller filler = new ChunkFiller(noise, columns);
             BiomeSource biomes = new BiomeSource(noise, columns, climate);

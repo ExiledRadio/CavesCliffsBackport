@@ -278,6 +278,11 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         return terrain.editions;
     }
 
+    /** The world's vanilla preset ({@code terrain.core.Presets}), from its generator options. */
+    public int preset() {
+        return terrain.noise.preset;
+    }
+
     /** The structure pieces' terrain adaptation, for the self-test's second pipeline (null without structures). */
     public Pipeline.BeardSource beards() {
         return beards;

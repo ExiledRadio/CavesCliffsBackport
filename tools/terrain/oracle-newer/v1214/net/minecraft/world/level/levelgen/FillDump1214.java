@@ -31,6 +31,21 @@ import java.util.Random;
  * Arguments: outDir side scattered [seeds...]
  */
 public final class FillDump1214 {
+    /** -Dpreset=normal|large_biomes|amplified: the overworld's noise settings. */
+    static net.minecraft.resources.ResourceKey<NoiseGeneratorSettings> presetKey() {
+        String p = System.getProperty("preset", "normal");
+        switch (p) {
+            case "large_biomes":
+                return NoiseGeneratorSettings.LARGE_BIOMES;
+            case "amplified":
+                return NoiseGeneratorSettings.AMPLIFIED;
+            case "normal":
+                return NoiseGeneratorSettings.OVERWORLD;
+            default:
+                throw new IllegalArgumentException("unknown preset " + p);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         File out = new File(args[0]);
         out.mkdirs();
@@ -58,7 +73,7 @@ public final class FillDump1214 {
         codes.put(Blocks.TUFF.defaultBlockState(), (byte) 9);
         LevelHeightAccessor height = LevelHeightAccessor.create(-64, 384);
         HolderLookup.Provider lookup = VanillaRegistries.createLookup();
-        var settingsHolder = lookup.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var settingsHolder = lookup.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(presetKey());
         var biomeLookup = lookup.lookupOrThrow(Registries.BIOME);
         NoiseBasedChunkGenerator generator = new NoiseBasedChunkGenerator(
                 net.minecraft.world.level.biome.MultiNoiseBiomeSource.createFromList(

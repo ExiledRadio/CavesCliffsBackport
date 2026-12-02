@@ -554,6 +554,75 @@ Against the whole chunk (fill, surface, carvers and decoration) it is well under
 thread when the chunk is written, only in worlds with a listed metal; with no tech mods it never runs. The first version
 (the toggle at all 5x5 corners, the random before the ribbon test) cost +12%, +3.2% and +4.9%.
 
+## Presets: Large Biomes and Amplified (2026-12-02)
+
+`core/Presets` holds vanilla's three overworld noise settings (1.18.2's `NoiseGeneratorSettings.OVERWORLD`,
+`LARGE_BIOMES` and `AMPLIFIED`; 1.19 to 1.21.11 build the same through `TerrainProvider` and `slideOverworld`).
+`new OverworldNoise(seed, editions, preset)` takes one; the two-argument constructor is Normal.
+
+- Large Biomes: the temperature, vegetation, continentalness and erosion noises are the `_large` ones (seeded from
+  `minecraft:<name>_large`, first octave 2 lower). Ridges, the shift and every cave noise are Normal's.
+- Amplified: `TerrainShaper(true)` transforms only the constants handed to `Spline.Builder.add` (offset `v < 0 ? v :
+  v * 2`, factor `1.25 - 6.25 / (v + 5)`, jaggedness `v * 2`); the factor's outer spline and its 6.25 erosion branch
+  are untransformed, as vanilla's. The top slide's offset is 0 instead of 8 and the bottom slide goes to 0.4 instead
+  of 0.1171875. `preliminarySurface` and `slidePreset` are the instance versions; the static ones stay Normal's.
+
+Surface rules, carvers, features and structures are the same in all three.
+
+Verified with the oracles run under `-Dpreset=large_biomes` / `-Dpreset=amplified` (`VanillaWorld.presetKey()`;
+`tools/terrain/oracle/dump-presets.sh`, run from the reference workspace, writes `oracle-out-<preset>`), and our tools under the same `-Dpreset`
+(`tools/terrain/ToolPreset`):
+
+| Check (1.18.2, seeds 42, 12345, -7346534567, 8675309) | Large Biomes | Amplified |
+| --- | --- | --- |
+| TerrainCheck: 4,000 points, 64 chunks, 1,500 big chunks per seed | ALL IDENTICAL | ALL IDENTICAL |
+| BiomeCheck: 13,729,792 quarts, all 50 biomes | ALL IDENTICAL | ALL IDENTICAL |
+| SurfaceCheck | ALL IDENTICAL (2,714 chunks, 266.8M blocks) | ALL IDENTICAL (2,752 chunks, 270.5M blocks) |
+| Newer fills, `TerrainCheck -Deditions=1/3/7/15` (1.19.2, 1.20.1, 1.21.4, 1.21.11; `oracle-newer` FillDumps, 228 big chunks per seed) | ALL IDENTICAL x4 | ALL IDENTICAL x4 |
+
+Normal is still ALL IDENTICAL on every earlier check. The `presets` self-test keeps three fill checksums per preset
+(seed 42) and runs the whole pipeline in each.
+
+Speed (one E-core, Java 8, 12x12 chunks, median of 5; vanilla is `VanillaFillBench` on Java 17 with the same
+preset, same checksum):
+
+| Seed 42 at 0,0 | Fill (ours) | Fill (vanilla 1.18.2) | Biomes + fill + surface (`SurfaceBench`) |
+| --- | --- | --- | --- |
+| Normal | 2.37 ms/chunk | 44.4 ms/chunk | 2.61 ms/chunk |
+| Large Biomes | 2.86 | 37.2 | 3.09 |
+| Amplified | 2.67 | 34.6 | 3.31 (surface 0.75: more exposed stone and steep slopes) |
+
+At seed 12345 500,-300 the fills are 2.88 (Normal), 3.03 (Large Biomes) and 3.02 (Amplified) ms/chunk. The
+differences are the terrain (more land, taller columns), not overhead: the noise router does the same work per
+cell in every preset.
+
+```
+JAVA_OPTS=-Dpreset=amplified sh tools/terrain/run.sh TerrainCheck E:/MincraftModding/Workspaces/MC1182Reference/oracle-out-amplified
+JAVA_OPTS="-Deditions=15 -Dpreset=large_biomes" sh tools/terrain/run.sh TerrainCheck G:/MCDownloads/minecraft-1.21.11/fill-large_biomes
+set BENCH_OPTS=-Dpreset=large_biomes & tools	errainench.cmd 8 TerrainBench 42 12 5
+```
+
+### The world's settings (generator options)
+
+A Caves & Cliffs world keeps its settings in its generator options string (level.dat `generatorOptions`), read by
+`terrain/WorldOptions`. The Customize screen (`client/CustomizeWorldScreen`) writes it on Create World; a server
+takes it from server.properties `generator-settings` when it makes the world. Empty, or a world from before 1.3.0,
+is Normal with the config's modded biome settings. The string is a preset name alone (`normal`, `large_biomes`,
+`amplified`; case, `-`, `_` and a `minecraft:` prefix are ignored, `large` works too) or JSON, every key optional:
+
+```
+{"preset":"large_biomes","moddedShare":75,"regionSize":4,"excludedMods":["traverse"]}
+```
+
+- `moddedShare`: percent of the world in other mods' biome regions, 0 to 100 (absent: the config's region weights,
+  60% with Biomes O' Plenty alone). Implemented as vanilla's region weight against the modded weights; at 100
+  vanilla's regions are gone but oceans, rivers and cave biomes stay 1.18's.
+- `regionSize`: TerraBlender's region size, 2 to 6 (absent: `height.terraBlenderRegionSize`).
+- `excludedMods`: mod ids left out of this world, on top of `height.moddedBiomesExcluded`.
+
+Unknown keys are ignored; a string that cannot be read means Normal and a warning in the log. The preset is
+fixed once the world exists (changing it would change what the seed makes); the modded keys are read at every load.
+
 ## Not done
 
 Terrain, in the order to build it, each checked against the oracle the same way:

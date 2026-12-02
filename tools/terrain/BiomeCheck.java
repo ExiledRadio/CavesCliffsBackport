@@ -30,7 +30,7 @@ public final class BiomeCheck {
         long checked = 0L;
         int[] counts = new int[Biomes.COUNT];
         for (long seed : seeds) {
-            OverworldNoise noise = new OverworldNoise(seed);
+            OverworldNoise noise = new OverworldNoise(seed, 0, ToolPreset.PRESET);
             BiomeSource source = new BiomeSource(noise, new ColumnCache(noise), climate);
             long seedDifferences = 0L;
             try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(

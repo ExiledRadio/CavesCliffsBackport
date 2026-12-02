@@ -21,7 +21,32 @@ public abstract class Spline {
     }
 
     public static Builder builder(int coordinate) {
-        return new Builder(coordinate);
+        return new Builder(coordinate, NO_TRANSFORM);
+    }
+
+    /** A builder whose constant values go through a value transformer first (CubicSpline.Builder's). */
+    public static Builder builder(int coordinate, int transform) {
+        return new Builder(coordinate, transform);
+    }
+
+    /** TerrainShaper's value transformers: none, and amplified's offset, factor and jaggedness. */
+    public static final int NO_TRANSFORM = 0;
+    public static final int AMPLIFIED_OFFSET = 1;
+    public static final int AMPLIFIED_FACTOR = 2;
+    public static final int AMPLIFIED_JAGGEDNESS = 3;
+
+    /** TerrainShaper.getAmplifiedOffset, getAmplifiedFactor, getAmplifiedJaggedness. */
+    static float transform(int transform, float v) {
+        switch (transform) {
+            case AMPLIFIED_OFFSET:
+                return v < 0.0F ? v : v * 2.0F;
+            case AMPLIFIED_FACTOR:
+                return 1.25F - 6.25F / (v + 5.0F);
+            case AMPLIFIED_JAGGEDNESS:
+                return v * 2.0F;
+            default:
+                return v;
+        }
     }
 
     private static final class Constant extends Spline {
@@ -89,16 +114,18 @@ public abstract class Spline {
 
     public static final class Builder {
         private final int coordinate;
+        private final int transform;
         private final List<Float> locations = new ArrayList<Float>();
         private final List<Spline> values = new ArrayList<Spline>();
         private final List<Float> derivatives = new ArrayList<Float>();
 
-        Builder(int coordinate) {
+        Builder(int coordinate, int transform) {
             this.coordinate = coordinate;
+            this.transform = transform;
         }
 
         public Builder add(float location, float value, float derivative) {
-            return add(location, new Constant(value), derivative);
+            return add(location, new Constant(transform(transform, value)), derivative);
         }
 
         public Builder add(float location, Spline value, float derivative) {

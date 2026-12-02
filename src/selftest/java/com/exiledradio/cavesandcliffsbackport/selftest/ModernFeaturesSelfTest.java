@@ -50,7 +50,7 @@ final class ModernFeaturesSelfTest implements SelfTest {
         if (!tricky) {
             return;
         }
-        OverworldNoise noise = new OverworldNoise(world.getSeed(), generator.editions());
+        OverworldNoise noise = new OverworldNoise(world.getSeed(), generator.editions(), generator.preset());
         BiomeSource source = new BiomeSource(noise, new ColumnCache(noise), new Climate(generator.editions()));
         long before = FluidUpdates.modernRuns;
         Map<String, Integer> all = new TreeMap<>();

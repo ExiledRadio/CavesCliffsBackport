@@ -44,7 +44,7 @@ public final class TerrainCheck {
     }
 
     static long points(File dir, long seed) throws Exception {
-        OverworldNoise n = new OverworldNoise(seed);
+        OverworldNoise n = new OverworldNoise(seed, 0, ToolPreset.PRESET);
         double[] col = new double[OverworldNoise.COL_SIZE];
         float[] point = new float[4];
         long[] bad = new long[ROUTER.length];
@@ -98,7 +98,7 @@ public final class TerrainCheck {
     static final int EDITIONS = Integer.getInteger("editions", 0);
 
     static long chunks(File dir, long seed, String prefix) throws Exception {
-        OverworldNoise n = new OverworldNoise(seed, EDITIONS);
+        OverworldNoise n = new OverworldNoise(seed, EDITIONS, ToolPreset.PRESET);
         ChunkFiller filler = new ChunkFiller(n);
         char[] ours = new char[16 * 16 * 384];
         byte[] theirs = new byte[16 * 16 * 384];

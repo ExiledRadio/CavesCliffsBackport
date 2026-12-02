@@ -329,6 +329,36 @@ tile.cavesandcliffsbackport.light.name=Işık
 
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
+cavesandcliffsbackport.customize.title=Dünyayı Özelleştir: Caves & Cliffs
+cavesandcliffsbackport.customize.reset=Sıfırla
+cavesandcliffsbackport.customize.preset=Dünya Ön Ayarı
+cavesandcliffsbackport.customize.preset.sub=Vanilla'nın dünya türleri. Tohumlar, aynı türde Vanilla'daki dünyayı verir.
+cavesandcliffsbackport.customize.preset.normal=Normal
+cavesandcliffsbackport.customize.preset.normal.sub=1.18'in varsayılan arazisi.
+cavesandcliffsbackport.customize.preset.normal.info=1.18'in varsayılan Üst Dünyası, Vanilla'nın Varsayılan dünya türüyle aynıdır.
+cavesandcliffsbackport.customize.preset.large_biomes=Büyük Biyomlar
+cavesandcliffsbackport.customize.preset.large_biomes.sub=Biyomlar ve kıtalar dört kat daha geniş.
+cavesandcliffsbackport.customize.preset.large_biomes.info=Vanilla'nın Büyük Biyomlar türü: biyomlar, kıtalar ve erozyon dört kat daha geniştir. Mağaralar, nehirler ve dağ sırtları boyutunu korur.
+cavesandcliffsbackport.customize.preset.amplified=Genişletilmiş
+cavesandcliffsbackport.customize.preset.amplified.sub=İnşa sınırına kadar dağlar.
+cavesandcliffsbackport.customize.preset.amplified.info=Vanilla'nın Genişletilmiş türü: tepeler iki kat yüksek, dağlar y 320'ye kadar çıkar. Zayıf bilgisayarlarda keşfetmek yavaştır.
+cavesandcliffsbackport.customize.modded=Modlu Biyomlar
+cavesandcliffsbackport.customize.modded.sub=Diğer modların biyomları, TerraBlender'ın yerleştirdiği bölgeler halinde.
+cavesandcliffsbackport.customize.share=Dünyadaki Pay
+cavesandcliffsbackport.customize.share.sub=Dünyanın ne kadarı diğer modların bölgelerinden oluşur.
+cavesandcliffsbackport.customize.share.value=%%%s
+cavesandcliffsbackport.customize.share.info=Dünyanın diğer modların biyom bölgelerinde olan payı. Sarı işaret, yapılandırmadaki bölge ağırlığıdır. Okyanuslar, nehirler ve mağaralar %%100'de bile 1.18'inkiler kalır.
+cavesandcliffsbackport.customize.regionSize=Bölge Boyutu
+cavesandcliffsbackport.customize.regionSize.sub=Her adım bölgelerin genişliğini ikiye katlar.
+cavesandcliffsbackport.customize.regionSize.value=%s
+cavesandcliffsbackport.customize.regionSize.info=TerraBlender'ın bölge boyutu: bir bölgenin biyomlarını paylaşan alanların ne kadar büyük olduğu. Sarı işaret, yapılandırmadakidir.
+cavesandcliffsbackport.customize.mod.biomes=%s biyomları
+cavesandcliffsbackport.customize.mod.info=Bu modun biyomlarının bu dünyada oluşup oluşmayacağı.
+cavesandcliffsbackport.customize.weights=Biyom Sıklığı
+cavesandcliffsbackport.customize.weights.sub=Her backport'un biyomlarının ne sıklıkla oluştuğu, her dünya için.
+cavesandcliffsbackport.customize.weights.open=Biyom Sıklığı...
+cavesandcliffsbackport.customize.weights.info=Backport Core'un "Biyom Sıklığı" sayfasını açar. Bu ağırlıklar ailenin tek listesidir ve her dünyada geçerlidir.
+cavesandcliffsbackport.customize.note=Sıcaklık, yağış veya kara boyutu kaydırıcıları yoktur: bir tohumun ürettiğini değiştirirlerdi ve tohumlar Vanilla'nınkilerle eşleşir.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=Derin Kayrak Taşı ve Taş

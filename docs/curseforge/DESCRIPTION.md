@@ -31,6 +31,10 @@ Generation runs on worker threads, ahead of where you're going. It is faster tha
 
 Default is still under World Type, for 1.12's terrain, and a server keeps the type it names in server.properties. A config option turns the new default off. Existing worlds keep their 0-255 height. They still get the 1.17 blocks, ores, geodes and cave biomes in new chunks.
 
+Customize on Create World picks vanilla's Large Biomes or Amplified (seeds still match 1.18) and, with Biomes O' Plenty, how much of the world other mods' biomes take.
+
+**Biomes O' Plenty, Defiled Lands, Traverse** and any mod with biomes in Forge's BiomeManager: in Caves & Cliffs worlds their biomes replace the closest 1.18 biome in some regions, as TerraBlender does in 1.18. They keep their own top blocks, trees, plants, ores and mobs. The Customize screen (or the `height` settings, for every new world) sets how much of the world they take, the region size, and which mods take part. Without such a mod, the terrain is exactly 1.18's.
+
 ![A huge cave above a lava aquifer](https://media.forgecdn.net/attachments/2315/527/cc-deep-caves-jpg.jpg)
 
 ## Upgrading an old world
@@ -100,8 +104,6 @@ Every feature can be turned off in Backport Core's settings screen, under Mod Op
 ![Caves & Cliffs Backport's settings](https://media.forgecdn.net/attachments/2215/354/cc-settings-jpg.jpg)
 
 ## Compatibility
-
-**Biomes O' Plenty, Defiled Lands, Traverse** and any mod with biomes in Forge's BiomeManager: in Caves & Cliffs worlds their biomes replace the closest 1.18 biome in some regions, as TerraBlender does in 1.18. They keep their own top blocks, trees, plants, ores and mobs. The `height` settings set how much of the world they take (at most half), the region size, and which mods take part. Without such a mod, the terrain is exactly 1.18's.
 
 **Farmer's Future Delight**: a world made with it can be opened with this mod and the other backports instead. It is converted once as it loads: its 1.18 world becomes a Caves & Cliffs world, everything from y -64 to 319 stays, and its blocks, items and mobs become the backports'. Back up the world first.
 

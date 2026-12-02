@@ -34,6 +34,21 @@ import java.util.Map;
 public final class Oracle1182Terrain {
     static final long[] SEEDS = {42L, 12345L, -7346534567L, 8675309L};
 
+    /** -Dpreset=normal|large_biomes|amplified: the overworld's noise settings (WorldGenSettings.create's level types). */
+    static net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.NoiseGeneratorSettings> presetKey() {
+        String p = System.getProperty("preset", "normal");
+        switch (p) {
+            case "large_biomes":
+                return net.minecraft.world.level.levelgen.NoiseGeneratorSettings.LARGE_BIOMES;
+            case "amplified":
+                return net.minecraft.world.level.levelgen.NoiseGeneratorSettings.AMPLIFIED;
+            case "normal":
+                return net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD;
+            default:
+                throw new IllegalArgumentException("unknown preset " + p);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         File out = new File(args[0]);
         out.mkdirs();
@@ -63,7 +78,7 @@ public final class Oracle1182Terrain {
         codes.put(Blocks.TUFF.defaultBlockState(), 9);
         LevelHeightAccessor height = LevelHeightAccessor.create(-64, 384);
         for (long seed : seeds) {
-            NoiseBasedChunkGenerator generator = WorldGenSettings.makeDefaultOverworld(access, seed);
+            NoiseBasedChunkGenerator generator = WorldGenSettings.makeOverworld(access, seed, presetKey());
             NoiseRouter r = generator.router();
             DensityFunction[] router = {r.barrierNoise(), r.fluidLevelFloodednessNoise(), r.fluidLevelSpreadNoise(),
                 r.lavaNoise(), r.temperature(), r.humidity(), r.continents(), r.erosion(), r.depth(), r.ridges(),

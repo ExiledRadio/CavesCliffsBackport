@@ -329,6 +329,36 @@ tile.cavesandcliffsbackport.light.name=Luz
 
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
+cavesandcliffsbackport.customize.title=Customizar mundo: Caves & Cliffs
+cavesandcliffsbackport.customize.reset=Redefinir
+cavesandcliffsbackport.customize.preset=Predefinição de mundo
+cavesandcliffsbackport.customize.preset.sub=Os tipos de mundo do jogo base. As sementes dão o mesmo mundo do jogo base com o mesmo tipo.
+cavesandcliffsbackport.customize.preset.normal=Normal
+cavesandcliffsbackport.customize.preset.normal.sub=O terreno padrão da 1.18.
+cavesandcliffsbackport.customize.preset.normal.info=O mundo superfície padrão da 1.18, igual ao tipo de mundo padrão do jogo base.
+cavesandcliffsbackport.customize.preset.large_biomes=Biomas vastos
+cavesandcliffsbackport.customize.preset.large_biomes.sub=Biomas e continentes quatro vezes mais largos.
+cavesandcliffsbackport.customize.preset.large_biomes.info=Os biomas vastos do jogo base: biomas, continentes e erosão quatro vezes mais largos. Cavernas, rios e cordilheiras mantêm o tamanho.
+cavesandcliffsbackport.customize.preset.amplified=Amplificado
+cavesandcliffsbackport.customize.preset.amplified.sub=Montanhas até o limite de construção.
+cavesandcliffsbackport.customize.preset.amplified.info=O mundo amplificado do jogo base: colinas com o dobro da altura e montanhas até y 320. Lento para explorar em computadores mais fracos.
+cavesandcliffsbackport.customize.modded=Biomas de outros mods
+cavesandcliffsbackport.customize.modded.sub=Biomas de outros mods, em regiões como o TerraBlender as posiciona.
+cavesandcliffsbackport.customize.share=Parcela do mundo
+cavesandcliffsbackport.customize.share.sub=Quanto do mundo são regiões de outros mods.
+cavesandcliffsbackport.customize.share.value=%s%%
+cavesandcliffsbackport.customize.share.info=A parcela do mundo em regiões com biomas de outros mods. A marca amarela é o peso das regiões na configuração. Oceanos, rios e cavernas continuam os da 1.18 mesmo em 100%%.
+cavesandcliffsbackport.customize.regionSize=Tamanho das regiões
+cavesandcliffsbackport.customize.regionSize.sub=Cada passo dobra a largura das regiões.
+cavesandcliffsbackport.customize.regionSize.value=%s
+cavesandcliffsbackport.customize.regionSize.info=O tamanho das regiões do TerraBlender: quão grandes são as áreas que compartilham os biomas de uma região. A marca amarela é a da configuração.
+cavesandcliffsbackport.customize.mod.biomes=Biomas de %s
+cavesandcliffsbackport.customize.mod.info=Se os biomas deste mod são gerados neste mundo.
+cavesandcliffsbackport.customize.weights=Frequência dos biomas
+cavesandcliffsbackport.customize.weights.sub=Com que frequência os biomas de cada backport são gerados, em todos os mundos.
+cavesandcliffsbackport.customize.weights.open=Frequência dos biomas...
+cavesandcliffsbackport.customize.weights.info=Abre a página "Frequência dos biomas" do Backport Core. Essas frequências são a lista única da família e valem para todos os mundos.
+cavesandcliffsbackport.customize.note=Não há controles deslizantes de temperatura, chuva ou tamanho de terra: eles mudariam o que uma semente gera, e as sementes coincidem com as do jogo base.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=Ardósia e pedra

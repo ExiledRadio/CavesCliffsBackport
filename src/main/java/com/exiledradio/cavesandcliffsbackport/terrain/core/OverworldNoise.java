@@ -1,7 +1,7 @@
 package com.exiledradio.cavesandcliffsbackport.terrain.core;
 
 /**
- * 1.18.2's overworld noise router (NoiseRouterData.overworldWithNewCaves, normal biomes), written out as plain
+ * 1.18.2's overworld noise router (NoiseRouterData.overworldWithNewCaves, any {@link Presets preset}), written out as plain
  * code instead of a tree of density function objects. Every method computes what Mojang's function computes at
  * one position, with the same floating-point operations in the same order.
  *
@@ -54,7 +54,7 @@ public final class OverworldNoise {
     final DoubleNoise noodleRidgeA;
     final DoubleNoise noodleRidgeB;
     final BlendedNoise base3d;
-    final TerrainShaper shaper = new TerrainShaper();
+    final TerrainShaper shaper;
 
     // mapFromUnitTo(noise, from, to) = noise * scale + offset, with Mojang's own arithmetic for the two constants.
     private static final double SPAGHETTI_3D_THICKNESS_OFFSET = (-0.065D + -0.088D) * 0.5D;
@@ -79,21 +79,40 @@ public final class OverworldNoise {
 
     /** The newer versions' additions the world has ({@link Editions}): only the aquifers read it here. */
     public final int editions;
+    /** The vanilla noise settings preset ({@link Presets}). */
+    public final int preset;
+    /** The top slide's offset in cells (NoiseSlider(-0.078125, 2, 8), amplified 0). */
+    private final double topSlideOffset;
+    /** The bottom slide's target (NoiseSlider(0.1171875, 3, 0), amplified 0.4). */
+    private final double bottomSlideTarget;
 
     public OverworldNoise(long seed) {
         this(seed, Editions.NONE);
     }
 
     public OverworldNoise(long seed, int editions) {
+        this(seed, editions, Presets.NORMAL);
+    }
+
+    public OverworldNoise(long seed, int editions, int preset) {
         this.seed = seed;
         this.editions = editions;
+        this.preset = preset;
+        boolean amplified = preset == Presets.AMPLIFIED;
+        boolean large = preset == Presets.LARGE_BIOMES;
+        shaper = new TerrainShaper(amplified);
+        topSlideOffset = amplified ? 0.0D : 8.0D;
+        bottomSlideTarget = amplified ? 0.4D : 0.1171875D;
+        // NoiseData.registerBiomeNoises(large ? -2 : 0, ...): the "_large" noises, first octaves 2 lower.
+        String suffix = large ? "_large" : "";
+        int octaves = large ? -2 : 0;
         Xoroshiro.Positional positional = Xoroshiro.ofSeed(seed).forkPositional();
         this.positional = positional;
         shift = noise(positional, "offset", -3, 1, 1, 1, 0);
-        temperature = noise(positional, "temperature", -10, 1.5, 0, 1, 0, 0, 0);
-        vegetation = noise(positional, "vegetation", -8, 1, 1, 0, 0, 0, 0);
-        continentalness = noise(positional, "continentalness", -9, 1, 1, 2, 2, 2, 1, 1, 1, 1);
-        erosion = noise(positional, "erosion", -9, 1, 1, 0, 1, 1);
+        temperature = noise(positional, "temperature" + suffix, -10 + octaves, 1.5, 0, 1, 0, 0, 0);
+        vegetation = noise(positional, "vegetation" + suffix, -8 + octaves, 1, 1, 0, 0, 0, 0);
+        continentalness = noise(positional, "continentalness" + suffix, -9 + octaves, 1, 1, 2, 2, 2, 1, 1, 1, 1);
+        erosion = noise(positional, "erosion" + suffix, -9 + octaves, 1, 1, 0, 1, 1);
         ridge = noise(positional, "ridge", -7, 1, 2, 1, 0, 0, 0);
         jagged = noise(positional, "jagged", -16, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
         aquiferBarrier = noise(positional, "aquifer_barrier", -3, 1);
@@ -276,13 +295,22 @@ public final class OverworldNoise {
         return (m > 0.0D ? m : m * 0.25D) * 4.0D;
     }
 
-    /** NoiseRouterData.computePreliminarySurfaceLevelScanning for a column's offset and factor. */
+    /** NoiseRouterData.computePreliminarySurfaceLevelScanning for a column's offset and factor (Normal's slides). */
     public static int preliminarySurfaceLevel(double offset, double factor) {
+        return preliminarySurfaceLevel(offset, factor, 8.0D, 0.1171875D);
+    }
+
+    /** The same with this world's preset's slides. */
+    public int preliminarySurface(double offset, double factor) {
+        return preliminarySurfaceLevel(offset, factor, topSlideOffset, bottomSlideTarget);
+    }
+
+    private static int preliminarySurfaceLevel(double offset, double factor, double topOffset, double bottomTarget) {
         for (int cell = 40; cell >= -8; cell--) {
             int y = cell * 8;
             double d1 = initialDensity(y, offset, factor) + -0.703125D;
             double d2 = clamp(d1, -64.0D, 64.0D);
-            d2 = slide(d2, y);
+            d2 = slide(d2, y, topOffset, bottomTarget);
             if (d2 > 0.390625D) {
                 return y;
             }
@@ -290,11 +318,24 @@ public final class OverworldNoise {
         return Integer.MAX_VALUE;
     }
 
-    /** NoiseRouterData.applySlide with the overworld's sliders. */
+    /** NoiseRouterData.applySlide with the overworld's sliders (Normal's). */
     public static double slide(double v, int y) {
+        return slide(v, y, 8.0D, 0.1171875D);
+    }
+
+    /** NoiseRouterData.applySlide with this world's preset's sliders. */
+    public double slidePreset(double v, int y) {
+        return slide(v, y, topSlideOffset, bottomSlideTarget);
+    }
+
+    /**
+     * NoiseSlider.applySlide for the top (target -0.078125, size 2, offset topOffset cells) and the bottom (target
+     * bottomTarget, size 3, offset 0), in cells of 8 blocks from y -64 (48 cells).
+     */
+    private static double slide(double v, int y, double topOffset, double bottomTarget) {
         double d0 = (double) (y / 8 - -8);
-        v = clampedLerp(-0.078125D, v, ((48.0D - d0) - 8.0D) / 2.0D);
-        return clampedLerp(0.1171875D, v, (d0 - 0.0D) / 3.0D);
+        v = clampedLerp(-0.078125D, v, ((48.0D - d0) - topOffset) / 2.0D);
+        return clampedLerp(bottomTarget, v, (d0 - 0.0D) / 3.0D);
     }
 
     // ---- 3D ----
@@ -427,7 +468,7 @@ public final class OverworldNoise {
             double d9 = pillars >= -1000000.0D && pillars < 0.03D ? -1000000.0D : pillars;
             v = Math.max(d7, d9);
         }
-        return slide(v, y);
+        return slide(v, y, topSlideOffset, bottomSlideTarget);
     }
 
     private static boolean yInside(int y, double min, double maxExclusive) {
