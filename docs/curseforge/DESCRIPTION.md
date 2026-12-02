@@ -61,7 +61,7 @@ Goats live on the mountains, jump up to five blocks and ram anything that stands
 
 ![An axolotl hunting cod in a lush cave pool](https://media.forgecdn.net/attachments/description/1788326/description_8d5829ce-bcf8-46d1-af7e-17cce75805e7.gif)
 
-![Glow squid in a cave lake](https://media.forgecdn.net/attachments/2315/531/cc-glow-squid-jpg.jpg)
+![Glow squid glowing in a dark cave lake](https://media.forgecdn.net/attachments/description/1788326/description_b9d00235-657d-4ab5-8cd9-c7934f7c6e11.gif)
 
 ## Amethyst
 
