@@ -143,6 +143,10 @@ both branches, +30 `caveweights`, +24 `caveoverride`; `powdersnow`'s real-terrai
 test world now has 1.18 caves). One run hung in log4j's terminal setup (jline exec), not in a test; rerun with stdin
 closed. A run on a world a previous run had left fails `oreheights` ("the fixed chunk is new"), as before.
 
+Shots (Complementary Reimagined, Default world, seed 12345, a cutaway at x 288..543, z -60..120, y 1..255 seen
+from 415.5 35 119 facing north): `G:\VBPTest\caveweights\shots\cave-override-before-after.png` (override off, then
+on: the same 1.12 surface, 1.18's caves and lava under y 10 below it).
+
 ## 5. Not built
 
 * The hybrid seam at y 0..4 (section 2), after the BOP hybrid session's branch.
