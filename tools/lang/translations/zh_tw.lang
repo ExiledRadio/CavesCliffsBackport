@@ -337,7 +337,6 @@ cavesandcliffsbackport.customize.weights=生態域頻率
 cavesandcliffsbackport.customize.weights.sub=各個 Backport 的生態域產生的頻率，對所有世界生效。
 cavesandcliffsbackport.customize.weights.open=生態域頻率...
 cavesandcliffsbackport.customize.weights.info=開啟 Backport Core 的「生態域頻率」頁面。這些權重是整個系列共用的一份列表，對所有世界生效。
-cavesandcliffsbackport.customize.note=沒有溫度、降雨量或陸地大小的滑塊：它們會改變種子產生的結果，而種子需要與原版一致。
 key.cavesandcliffsbackport.spyglassZoom=使用望遠鏡縮放
 key.categories.cavesandcliffsbackport=Caves & Cliffs Backport
 config.cavesandcliffsbackport.amethyst.zoomKey=使用望遠鏡縮放鍵

@@ -354,7 +354,6 @@ cavesandcliffsbackport.customize.weights=生物群系频率
 cavesandcliffsbackport.customize.weights.sub=各个 Backport 的生物群系生成的频率，对所有世界生效。
 cavesandcliffsbackport.customize.weights.open=生物群系频率...
 cavesandcliffsbackport.customize.weights.info=打开 Backport Core 的“生物群系频率”页面。这些权重是整个系列共用的一份列表，对所有世界生效。
-cavesandcliffsbackport.customize.note=没有温度、降雨量或陆地大小的滑块：它们会改变种子生成的结果，而种子需要与原版一致。
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=深板岩与石头

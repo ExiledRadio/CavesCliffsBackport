@@ -337,7 +337,6 @@ cavesandcliffsbackport.customize.weights=Frequência dos biomas
 cavesandcliffsbackport.customize.weights.sub=Com que frequência os biomas de cada backport são gerados, em todos os mundos.
 cavesandcliffsbackport.customize.weights.open=Frequência dos biomas...
 cavesandcliffsbackport.customize.weights.info=Abre a página "Frequência dos biomas" do Backport Core. Essas frequências são a lista única da família e valem para todos os mundos.
-cavesandcliffsbackport.customize.note=Não há controles deslizantes de temperatura, chuva ou tamanho de terra: eles mudariam o que uma semente gera, e as sementes coincidem com as do jogo base.
 key.cavesandcliffsbackport.spyglassZoom=Aproximar com a luneta
 key.categories.cavesandcliffsbackport=Caves & Cliffs Backport
 config.cavesandcliffsbackport.amethyst.zoomKey=Tecla de aproximar com a luneta

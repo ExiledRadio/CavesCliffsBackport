@@ -354,7 +354,6 @@ cavesandcliffsbackport.customize.weights=Biyom Sıklığı
 cavesandcliffsbackport.customize.weights.sub=Her backport'un biyomlarının ne sıklıkla oluştuğu, her dünya için.
 cavesandcliffsbackport.customize.weights.open=Biyom Sıklığı...
 cavesandcliffsbackport.customize.weights.info=Backport Core'un "Biyom Sıklığı" sayfasını açar. Bu ağırlıklar ailenin tek listesidir ve her dünyada geçerlidir.
-cavesandcliffsbackport.customize.note=Sıcaklık, yağış veya kara boyutu kaydırıcıları yoktur: bir tohumun ürettiğini değiştirirlerdi ve tohumlar Vanilla'nınkilerle eşleşir.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=Derin Kayrak Taşı ve Taş

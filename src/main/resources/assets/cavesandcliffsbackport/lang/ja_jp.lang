@@ -354,7 +354,6 @@ cavesandcliffsbackport.customize.weights=バイオームの頻度
 cavesandcliffsbackport.customize.weights.sub=各バックポートのバイオームが生成される頻度です。すべてのワールドに適用されます。
 cavesandcliffsbackport.customize.weights.open=バイオームの頻度...
 cavesandcliffsbackport.customize.weights.info=Backport Coreの「バイオームの頻度」ページを開きます。この重みはファミリー共通の1つのリストで、すべてのワールドに適用されます。
-cavesandcliffsbackport.customize.note=気温、降水量、陸地の大きさのスライダーはありません。シードで生成される内容が変わってしまい、シードはバニラと一致させているためです。
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=深層岩と石

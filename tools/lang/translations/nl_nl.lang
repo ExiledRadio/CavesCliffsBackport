@@ -29,7 +29,6 @@ cavesandcliffsbackport.customize.weights=Biomenfrequentie
 cavesandcliffsbackport.customize.weights.sub=Hoe vaak de biomen van elke backport worden gegenereerd, voor elke wereld.
 cavesandcliffsbackport.customize.weights.open=Biomenfrequentie...
 cavesandcliffsbackport.customize.weights.info=Opent de pagina „Biomenfrequentie” van Backport Core. Deze gewichten zijn de ene lijst van de familie en gelden voor elke wereld.
-cavesandcliffsbackport.customize.note=Er zijn geen schuifregelaars voor temperatuur, neerslag of landgrootte: ze zouden veranderen wat een seed maakt, en seeds komen overeen met die van vanilla.
 config.cavesandcliffsbackport.deepslate=Wrevelsteen en steen
 config.cavesandcliffsbackport.deepslate.tooltip=Wrevelsteen en de bijbehorende blokken, calciet, tufsteen, glad basalt, wrevelsteenertsen en ruwe ertsen.
 config.cavesandcliffsbackport.copper=Koper

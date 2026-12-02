@@ -29,7 +29,6 @@ cavesandcliffsbackport.customize.weights=생물 군계 빈도
 cavesandcliffsbackport.customize.weights.sub=각 백포트의 생물 군계가 생성되는 빈도이며, 모든 월드에 적용됩니다.
 cavesandcliffsbackport.customize.weights.open=생물 군계 빈도...
 cavesandcliffsbackport.customize.weights.info=Backport Core의 '생물 군계 빈도' 페이지를 엽니다. 이 가중치는 패밀리 전체가 공유하는 하나의 목록이며 모든 월드에 적용됩니다.
-cavesandcliffsbackport.customize.note=기온, 강수량, 육지 크기 슬라이더는 없습니다. 시드가 만드는 결과가 달라지는데, 시드는 바닐라와 일치하도록 유지되기 때문입니다.
 config.cavesandcliffsbackport.deepslate=심층암과 돌
 config.cavesandcliffsbackport.deepslate.tooltip=심층암과 그 블록 세트, 방해석, 응회암, 매끄러운 현무암, 심층암 광석과 원석.
 config.cavesandcliffsbackport.copper=구리

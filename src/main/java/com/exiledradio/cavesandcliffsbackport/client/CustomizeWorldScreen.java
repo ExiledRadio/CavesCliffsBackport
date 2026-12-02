@@ -179,7 +179,6 @@ public final class CustomizeWorldScreen extends GuiScreen {
             y = add(new Header("cavesandcliffsbackport.customize.weights", "cavesandcliffsbackport.customize.weights.sub"), y);
             y = add(new WeightsRow(), y);
         }
-        y = add(new NoteRow(), y);
         this.contentHeight = y;
         this.scroll = MathHelper.clamp(this.scroll, 0, Math.max(0, this.contentHeight - (this.listBottom - this.listTop)));
     }
@@ -619,21 +618,6 @@ public final class CustomizeWorldScreen extends GuiScreen {
         @Override
         String info() {
             return I18n.format("cavesandcliffsbackport.customize.weights.info");
-        }
-    }
-
-    /** Why there are no climate sliders. */
-    final class NoteRow extends Row {
-        NoteRow() {
-            this.h = 30;
-        }
-
-        @Override
-        void draw(int x, int y, int w, int mouseX, int mouseY, boolean hover, float partialTicks) {
-            List<String> lines = fontRenderer.listFormattedStringToWidth(I18n.format("cavesandcliffsbackport.customize.note"), w - 12);
-            for (int i = 0; i < Math.min(2, lines.size()); i++) {
-                fontRenderer.drawString(lines.get(i), x + 6, y + 6 + i * 10, DIM);
-            }
         }
     }
 }

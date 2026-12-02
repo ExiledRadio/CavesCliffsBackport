@@ -354,7 +354,6 @@ cavesandcliffsbackport.customize.weights=Biom-Gewichtung
 cavesandcliffsbackport.customize.weights.sub=Wie oft die Biome jedes Backports entstehen, für jede Welt.
 cavesandcliffsbackport.customize.weights.open=Biom-Gewichtung ...
 cavesandcliffsbackport.customize.weights.info=Öffnet die Seite „Biom-Gewichtung“ von Backport Core. Diese Gewichtungen sind die eine Liste der Familie und gelten für jede Welt.
-cavesandcliffsbackport.customize.note=Es gibt keine Regler für Temperatur, Niederschlag oder Landgröße: Sie würden ändern, was ein Startwert erzeugt, und Startwerte entsprechen denen von Vanilla.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=Tiefenschiefer und Stein

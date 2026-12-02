@@ -29,7 +29,6 @@ cavesandcliffsbackport.customize.weights=Częstość biomów
 cavesandcliffsbackport.customize.weights.sub=Jak często generują się biomy każdego backportu, w każdym świecie.
 cavesandcliffsbackport.customize.weights.open=Częstość biomów...
 cavesandcliffsbackport.customize.weights.info=Otwiera stronę „Częstość biomów” z Backport Core. Te wagi to jedna lista całej rodziny i obowiązują w każdym świecie.
-cavesandcliffsbackport.customize.note=Nie ma suwaków temperatury, opadów ani rozmiaru lądu: zmieniłyby to, co tworzy ziarno, a ziarna są zgodne z podstawową grą.
 config.cavesandcliffsbackport.deepslate=Łupek i kamień
 config.cavesandcliffsbackport.deepslate.tooltip=Łupek i bloki z niego, kalcyt, tuf, gładki bazalt, łupkowe złoża i surowe rudy.
 config.cavesandcliffsbackport.copper=Miedź

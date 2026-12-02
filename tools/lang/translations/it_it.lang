@@ -337,7 +337,6 @@ cavesandcliffsbackport.customize.weights=Frequenza dei biomi
 cavesandcliffsbackport.customize.weights.sub=Con che frequenza si generano i biomi di ogni backport, per tutti i mondi.
 cavesandcliffsbackport.customize.weights.open=Frequenza dei biomi...
 cavesandcliffsbackport.customize.weights.info=Apre la pagina «Frequenza dei biomi» di Backport Core. Queste frequenze sono l'unico elenco della famiglia e valgono per tutti i mondi.
-cavesandcliffsbackport.customize.note=Non ci sono cursori per temperatura, precipitazioni o dimensione della terraferma: cambierebbero ciò che produce un seme, e i semi coincidono con quelli di Vanilla.
 key.cavesandcliffsbackport.spyglassZoom=Zoom con il cannocchiale
 key.categories.cavesandcliffsbackport=Caves & Cliffs Backport
 config.cavesandcliffsbackport.amethyst.zoomKey=Tasto zoom con il cannocchiale

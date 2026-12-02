@@ -93,7 +93,6 @@ cavesandcliffsbackport.customize.weights=Biome Weights
 cavesandcliffsbackport.customize.weights.sub=How often each backport's biomes generate, for every world.
 cavesandcliffsbackport.customize.weights.open=Biome Weights...
 cavesandcliffsbackport.customize.weights.info=Opens Backport Core's Biome Weights page. These weights are the family's one list and apply to every world.
-cavesandcliffsbackport.customize.note=There are no temperature, rainfall or land size sliders: they would change what a seed makes, and seeds match vanilla's.
 config.cavesandcliffsbackport.deepslate=Deepslate and Stone
 config.cavesandcliffsbackport.deepslate.tooltip=Deepslate and its sets, calcite, tuff, smooth basalt, deepslate ores and raw ores.
 config.cavesandcliffsbackport.copper=Copper

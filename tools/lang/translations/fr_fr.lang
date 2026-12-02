@@ -337,7 +337,6 @@ cavesandcliffsbackport.customize.weights=Fréquence des biomes
 cavesandcliffsbackport.customize.weights.sub=La fréquence de génération des biomes de chaque backport, pour tous les mondes.
 cavesandcliffsbackport.customize.weights.open=Fréquence des biomes...
 cavesandcliffsbackport.customize.weights.info=Ouvre la page « Fréquence des biomes » de Backport Core. Ces fréquences forment la liste unique de la famille et valent pour tous les mondes.
-cavesandcliffsbackport.customize.note=Il n'y a pas de curseurs de température, de précipitations ni de taille des terres : ils changeraient ce que produit une graine, et les graines correspondent à celles de Vanilla.
 key.cavesandcliffsbackport.spyglassZoom=Zoomer avec la longue-vue
 key.categories.cavesandcliffsbackport=Caves & Cliffs Backport
 config.cavesandcliffsbackport.amethyst.zoomKey=Touche de zoom avec la longue-vue

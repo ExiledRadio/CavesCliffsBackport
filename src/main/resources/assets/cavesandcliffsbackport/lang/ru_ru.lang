@@ -354,7 +354,6 @@ cavesandcliffsbackport.customize.weights=Частота биомов
 cavesandcliffsbackport.customize.weights.sub=Как часто генерируются биомы каждого бэкпорта, для всех миров.
 cavesandcliffsbackport.customize.weights.open=Частота биомов...
 cavesandcliffsbackport.customize.weights.info=Открывает страницу «Частота биомов» Backport Core. Эти веса образуют единый список семейства и действуют во всех мирах.
-cavesandcliffsbackport.customize.note=Ползунков температуры, осадков и размера суши нет: они изменили бы то, что создаёт зерно, а зёрна совпадают с ванильными.
 
 # --- common ---
 config.cavesandcliffsbackport.deepslate=Глубинный сланец и камень

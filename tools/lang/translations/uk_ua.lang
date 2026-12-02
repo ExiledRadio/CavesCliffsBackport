@@ -29,7 +29,6 @@ cavesandcliffsbackport.customize.weights=Частота біомів
 cavesandcliffsbackport.customize.weights.sub=Як часто генеруються біоми кожного бекпорту, для всіх світів.
 cavesandcliffsbackport.customize.weights.open=Частота біомів...
 cavesandcliffsbackport.customize.weights.info=Відкриває сторінку «Частота біомів» Backport Core. Ці ваги — єдиний список родини й діють в усіх світах.
-cavesandcliffsbackport.customize.note=Повзунків температури, опадів і розміру суші немає: вони змінили б те, що створює зерно, а зерна збігаються з ванільними.
 config.cavesandcliffsbackport.deepslate=Глибосланець і камінь
 config.cavesandcliffsbackport.deepslate.tooltip=Глибосланець і блоки з нього, кальцит, туф, гладкий базальт, глибосланцеві руди та необроблені метали.
 config.cavesandcliffsbackport.copper=Мідь
