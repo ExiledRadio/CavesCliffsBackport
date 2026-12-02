@@ -85,6 +85,47 @@ public final class CaveOverride {
         return made || c.overrideExistingWorlds;
     }
 
+    /**
+     * The Create New World notice for a new world of this type (caves.client.OverrideNotice): the lang key of what the
+     * overrides will change, or null when they change nothing (the Caves &amp; Cliffs type, Superflat, Debug, or every
+     * override off). Surface wins: a Default world made as a Caves &amp; Cliffs world has 1.18 caves anyway.
+     */
+    public static String createNoticeKey(WorldType type) {
+        WorldType ours = HeightContent.worldType();
+        if (type == null || type == ours || type == WorldType.FLAT || type == WorldType.DEBUG_ALL_BLOCK_STATES) {
+            return null;
+        }
+        ModConfig.Caves c = ModConfig.caves;
+        if (type == WorldType.DEFAULT && c.override112Surface && ours != null && HeightContent.allowed()) {
+            return CavesAndCliffsBackport.MOD_ID + ".createworld.surface";
+        }
+        if (c.override112Caves && (c.overrideNoiseCaves || c.overrideCarvers)) {
+            return CavesAndCliffsBackport.MOD_ID + ".createworld.caves";
+        }
+        return null;
+    }
+
+    /**
+     * What the overrides would change in the new chunks of this existing world, as one lang key, or null for nothing:
+     * for the load confirmation (upgrade.LoadChanges). Only the caves override with overrideExistingWorlds can change
+     * an existing world; Surface never does. Reads the saved choice and writes nothing.
+     */
+    public static String loadChange(File worldDir, WorldInfo info) {
+        ModConfig.Caves c = ModConfig.caves;
+        if (worldDir == null || !c.override112Caves || !c.overrideExistingWorlds
+                || !(c.overrideNoiseCaves || c.overrideCarvers)) {
+            return null;
+        }
+        WorldType type = info == null ? null : info.getTerrainType();
+        if (type == null || type == HeightContent.worldType() || type == WorldType.FLAT
+                || type == WorldType.DEBUG_ALL_BLOCK_STATES) {
+            return null;
+        }
+        NBTTagCompound tag = read(new File(new File(worldDir, "data"), FILE));
+        boolean made = tag != null ? tag.getBoolean("Caves") : !hasRegions(worldDir);
+        return made ? null : CavesAndCliffsBackport.MOD_ID + ".loadchange.caves";
+    }
+
     /** Self-tests: the caves choice in place of the world's saved one (null: the saved one again). */
     public static void forceForTest(Boolean caves) {
         forced = caves;

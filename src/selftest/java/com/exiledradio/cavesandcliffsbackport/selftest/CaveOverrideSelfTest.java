@@ -53,6 +53,7 @@ final class CaveOverrideSelfTest implements SelfTest {
             realGenerator(c);
             savedChoice(c);
             surface(c);
+            notices(c);
         } finally {
             restore(saved);
             CaveOverride.forceForTest(null);
@@ -375,6 +376,41 @@ final class CaveOverrideSelfTest implements SelfTest {
         } finally {
             ModConfig.caves.override112Surface = false;
         }
+    }
+
+    /** The Create New World notice key and the load-change query (upgrade.LoadChanges). */
+    private void notices(Check c) throws Exception {
+        restore(new ModConfig.Caves());
+        String caves = CavesAndCliffsBackport.MOD_ID + ".createworld.caves";
+        c.eq(caves, CaveOverride.createNoticeKey(WorldType.DEFAULT), "notice: Default gets the caves notice");
+        c.eq(caves, CaveOverride.createNoticeKey(WorldType.AMPLIFIED), "notice: Amplified gets the caves notice");
+        c.eq(null, CaveOverride.createNoticeKey(HeightContent.worldType()), "notice: none for the Caves & Cliffs type");
+        c.eq(null, CaveOverride.createNoticeKey(WorldType.FLAT), "notice: none for Superflat");
+        ModConfig.caves.override112Surface = true;
+        if (HeightContent.allowed() && HeightContent.worldType() != null) {
+            c.eq(CavesAndCliffsBackport.MOD_ID + ".createworld.surface", CaveOverride.createNoticeKey(WorldType.DEFAULT),
+                    "notice: Default gets the surface notice with the surface override");
+        }
+        c.eq(caves, CaveOverride.createNoticeKey(WorldType.LARGE_BIOMES), "notice: Large Biomes keeps the caves notice");
+        ModConfig.caves.override112Caves = false;
+        c.eq(null, CaveOverride.createNoticeKey(WorldType.LARGE_BIOMES), "notice: none with every override off");
+        restore(new ModConfig.Caves());
+
+        File old = Files.createTempDirectory("ccload").toFile();
+        new File(old, "region").mkdirs();
+        new File(old, "region/r.0.0.mca").createNewFile();
+        File made = Files.createTempDirectory("ccload").toFile();
+        WorldInfo info = new WorldInfo(c.world.getWorldInfo().cloneNBTCompound(null));
+        info.setTerrainType(WorldType.DEFAULT);
+        CaveOverride.worldConstructed(c.world, made, info);
+        c.eq(null, CaveOverride.loadChange(old, info), "load change: none without overrideExistingWorlds");
+        ModConfig.caves.overrideExistingWorlds = true;
+        c.eq(CavesAndCliffsBackport.MOD_ID + ".loadchange.caves", CaveOverride.loadChange(old, info),
+                "load change: an existing 1.12-caves world would get 1.18 caves");
+        c.ok(!new File(old, "data/" + CavesAndCliffsBackport.MOD_ID + "_overrides.dat").exists(),
+                "load change: writes nothing");
+        c.eq(null, CaveOverride.loadChange(made, info), "load change: none for a world made with the override");
+        restore(new ModConfig.Caves());
     }
 
     private static NBTTagCompound saved(File dir) throws Exception {

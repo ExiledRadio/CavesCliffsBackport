@@ -172,3 +172,21 @@ right on the next load. It needs extended height (`HeightContent.allowed()`); wi
   Cliffs.
 * **`otherWorldTypes` hybrids** (RTG, OTG, BOP, Large Biomes and the rest) keep their own surface; the surface override
   is for Default only. The caves override applies to them where they use vanilla's cave carver.
+
+## 7. Create New World notice and the load-change query
+
+`caves/client/OverrideNotice` draws a short notice on both pages of the Create New World screen when the selected type will be changed by an override. It updates as the World Type button cycles.
+
+- **Caves:** Default, Large Biomes, Amplified, Customized and other mods' types with `override112Caves` and noise caves or carvers on: "This world will get 1.18 caves under its 1.12 terrain (1.12.2 cave override)."
+- **Surface:** Default with `override112Surface` on: "This Default world will be made with 1.18 terrain and caves (1.12.2 surface override)."
+- **None:** for the Caves & Cliffs type, Superflat and Debug, or when every override is off.
+- **How to change it:** a second, gray line names Mods > Caves & Cliffs Backport > Config > Caves (Backport Core's settings screen) and `config/cavesandcliffsbackport.cfg`.
+- **Placement:** the notice goes in the band between the lowest button above and the Create / Cancel row, worked out from the screen's real button list, so another mod's buttons (BOP's customize button, for example) push it down rather than overlap it. Where the band is tight it uses the space under that button's description line, then drops the gray line, and only then puts one trimmed line above the title.
+- **Lang:** `cavesandcliffsbackport.createworld.caves|surface|change`, all 18 languages.
+- **Shots:** at GUI scale 2 and on auto (1920x1080, scale 4), both pages, for Default, Amplified, Superflat and the C&C type: `G:\VBPTest\caveweights\shots\create-world-notice.png`. The notice fits at both scales, overlaps nothing, and is absent on the C&C type and Superflat.
+
+`CaveOverride.loadChange(File worldDir, WorldInfo info)` returns `cavesandcliffsbackport.loadchange.caves` ("New chunks get 1.18's caves below the 1.12 terrain.") or null, for the BOP session's `upgrade.LoadChanges` confirm screen.
+
+- It returns the key only with `overrideExistingWorlds` on, for a world that was not made with the override and is not the C&C type, Superflat or Debug.
+- It only reads: the saved choice, or region files when there is none.
+- Register it with `LoadChanges.register(CaveOverride::loadChange)` once both branches are in.
