@@ -22,7 +22,7 @@ The new biomes are meadows, groves, snowy slopes, jagged, frozen and stony peaks
 
 |                                                                                                                   |                                                                                                                      |
 | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| <img src="https://media.forgecdn.net/attachments/2205/647/cc-jagged-peaks-jpg.jpg" alt="Jagged peaks with goats"> | <img src="https://media.forgecdn.net/attachments/2315/524/cc-meadow-jpg.jpg" alt="A meadow below the mountains">     |
+| <img src="https://media.forgecdn.net/attachments/2205/647/cc-jagged-peaks-jpg.jpg" alt="Jagged peaks with goats"> | <img src="https://media.forgecdn.net/attachments/2319/67/cc-meadow-v2-jpg.jpg" alt="A meadow below the mountains">     |
 | <img src="https://media.forgecdn.net/attachments/2315/525/cc-lush-caves-jpg.jpg" alt="A lush cave"> | <img src="https://media.forgecdn.net/attachments/2315/526/cc-dripstone-caves-jpg.jpg" alt="A dripstone cave"> |
 
 Underground there are cheese, spaghetti and noodle caves, aquifers with their own water and lava levels, ore veins, and deepslate below y 0. The ground is shaped around villages and outposts as in 1.18.
