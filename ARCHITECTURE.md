@@ -26,7 +26,11 @@ Other top-level classes:
 - `common/Compat`: soft integrations with the family (composter hand-over, stonecutter recipes).
 - `common/CaveRegions`: the 3D lush and dripstone cave regions in Default worlds (PLAN, "Shared by the cave streams").
 
-No `GuiHandler` or `ConfigMigration`.
+- `ConfigMigration` (code root): changed defaults carried into an installed config from the mod constructor, once
+  each, only where the old default is still there (1.3.0: `BIOMESOP` in `height.otherWorldTypes`). What ran is kept in
+  `config/cavesandcliffsbackport-migrations.txt`.
+
+No `GuiHandler`.
 
 ## Features
 
@@ -52,7 +56,8 @@ No `GuiHandler` or `ConfigMigration`.
 | `spawning` | Local mob cap, spawn light rule, rabbit/wolf/squid spawn rules | 1.18 |
 | `terrain` | The Caves & Cliffs chunk generator, biomes, features, structures; the world's settings (`WorldOptions`: preset and modded biome share, from the generator options string, edited on `client/CustomizeWorldScreen`) | 1.18.2 |
 | `terrain/core` | The terrain core: noise, biomes, surface, carvers, features ([docs/TERRAIN_CORE.md](docs/TERRAIN_CORE.md)); vanilla's Normal, Large Biomes and Amplified presets (`Presets`); newer editions up to 26.4 (`Editions`) | 1.18.2 |
-| `upgrade` | `/cavesandcliffs upgradeworld`: an old 0-255 world to y -64..319 | 1.18 |
+| `upgrade` | `/cavesandcliffs upgradeworld`, and `AutoUpgrade` (`height.upgradeOldWorlds`) at open: an old 0-255 world to y -64..319; `LoadChanges`: what changes a world as it opens, and its zip backup | 1.18 |
+| `upgrade/client` | The world list's warning before a world that changes as it opens (`LoadWarningScreen`) | 1.18-26 |
 | `upgrade/ffd` | Converting Farmer's Future Delight worlds ([docs/FFD_WORLDS.md](docs/FFD_WORLDS.md)) | - |
 | `client`, `common`, `lookfeel`, `network` | Infrastructure | - |
 
@@ -122,7 +127,7 @@ Scripts:
 - `tools/flat/selftest.sh`: `FlatSelfTest` in a superflat world.
 - `tools/height/upgrade.sh`: the world upgrade test, three servers on one world.
 - `tools/terrain/restart.sh`: decoration across a server restart.
-- `tools/height/hybrid.sh`: RTG/OTG world types at extended height on a real Forge server.
+- `tools/height/hybrid.sh`: RTG/OTG/BIOMESOP world types at extended height on a real Forge server.
 - `tools/height/ids-selftest.sh`, `tools/height/phosphor-selftest.sh`: REID/JEID and Phosphor/Hesperus.
 - `tools/cubic/compare.sh`, `tools/cubic/bench.sh`: Cubic Chunks against the normal world, and its speed.
 - `tools/release/boot-server.sh`: boots release jars on a plain Forge server.

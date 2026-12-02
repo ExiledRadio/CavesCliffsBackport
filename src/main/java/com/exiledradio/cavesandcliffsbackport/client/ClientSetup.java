@@ -33,6 +33,7 @@ public final class ClientSetup {
     public static void init() {
         MinecraftForge.EVENT_BUS.register(new ClientSetup());
         MinecraftForge.EVENT_BUS.register(new com.exiledradio.cavesandcliffsbackport.height.client.CreateWorldDefault());
+        MinecraftForge.EVENT_BUS.register(new com.exiledradio.cavesandcliffsbackport.upgrade.client.LoadWarningClient());
         if (com.exiledradio.cavesandcliffsbackport.ModConfig.amethyst.enabled) {
             com.exiledradio.cavesandcliffsbackport.amethyst.client.SpyglassClient.init();
         }
@@ -90,6 +91,14 @@ public final class ClientSetup {
                 Class.forName("com.exiledradio.cavesandcliffsbackport.selftest.ClientAxolotlHitboxTest").getMethod("register").invoke(null);
             } catch (ReflectiveOperationException e) {
                 CavesAndCliffsBackport.LOGGER.error("AXHITBOX DONE pass=0 fail=1: the test classes are not in this build.", e);
+            }
+        }
+        if ("loadwarning".equals(System.getProperty(CavesAndCliffsBackport.MOD_ID + ".clienttest"))) {
+            // runClient -Pclienttest=loadwarning: the world list's warning before a world this mod changes, with a screenshot.
+            try {
+                Class.forName("com.exiledradio.cavesandcliffsbackport.selftest.ClientLoadWarningTest").getMethod("register").invoke(null);
+            } catch (ReflectiveOperationException e) {
+                CavesAndCliffsBackport.LOGGER.error("LOADWARNING DONE pass=0 fail=1: the test classes are not in this build.", e);
             }
         }
         if ("babyrender".equals(System.getProperty(CavesAndCliffsBackport.MOD_ID + ".clienttest"))) {

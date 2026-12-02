@@ -39,11 +39,11 @@ Customize on Create World picks vanilla's Large Biomes or Amplified (seeds still
 
 ## Upgrading an old world
 
-`/cavesandcliffs upgradeworld` turns a world made before into a Caves & Cliffs world, as 1.18 upgraded old worlds. An operator runs it once and confirms; it backs up level.dat, and the world is upgraded when it next loads.
+A world made before is upgraded to y -64 to 319 when it opens, as 1.18 upgraded old worlds. level.dat is backed up first, and explored chunks get deepslate and the new caves below y 0 as they load. Set `height.upgradeOldWorlds=false` to keep old worlds at 0 to 255; `/cavesandcliffs upgradeworld` then upgrades one world when an operator runs it and confirms.
 
 Explored chunks keep everything from y 0 up. Below them come deepslate, caves, ores and aquifers down to y -64, and their bedrock floor moves there too. New chunks get 1.18's terrain and biomes, blended into the old ones at the border. No new structure starts in or reaches into an old chunk.
 
-It works on Default, RTG and OTG worlds and can't be undone, so back up the world first. RTG and OTG worlds stay RTG and OTG worlds: their new chunks keep their own terrain from y 0 up and get 1.18's below.
+It works on Default, RTG, OTG and Biomes O' Plenty worlds and can't be undone, so back up the world first. RTG, OTG and Biomes O' Plenty worlds keep their world type: their new chunks keep their own terrain from y 0 up and get 1.18's below.
 
 |                                                                                        |                                                                                         |
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -113,7 +113,7 @@ Every feature can be turned off in Backport Core's settings screen, under Mod Op
 
 **Dynamic Trees**: its trees replace the 1.18 trees, tree by tree by the biome each stands in, so they don't grow twice.
 
-**Realistic Terrain Generation and Open Terrain Generator**: new RTG and OTG worlds run from y -64 to 319. Their own terrain, biomes and structures stay from y 0 up. Below y 0 come 1.18's deepslate, caves, aquifers, ores, lush caves, dripstone caves and, with Wild Update Backport, the deep dark.
+**Realistic Terrain Generation, Open Terrain Generator and Biomes O' Plenty**: new RTG, OTG and Biomes O' Plenty (`BIOMESOP`) worlds run from y -64 to 319. Their own terrain, biomes and structures stay from y 0 up. Below y 0 come 1.18's deepslate, caves, aquifers, ores, lush caves, dripstone caves and, with Wild Update Backport, the deep dark.
 
 **Cubic Chunks**: the Caves & Cliffs world type becomes a cubic world with the same 1.18 terrain, block for block, from y -64 to 319.
 

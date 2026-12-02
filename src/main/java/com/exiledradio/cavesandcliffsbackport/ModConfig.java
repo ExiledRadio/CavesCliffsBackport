@@ -521,13 +521,22 @@ public final class ModConfig {
         @Config.LangKey("config.cavesandcliffsbackport.height.defaultWorldType")
         public boolean defaultWorldType = true;
 
-        @Config.Comment({"Other world types (their names, as in level.dat: other mods' such as RTG and OTG, or vanilla's",
-                "largeBiomes and amplified) whose new worlds also run from y -64 to 319.",
+        @Config.Comment({"Upgrade old worlds to y -64 to 319 as they open, as 1.18 did, without /cavesandcliffs upgradeworld.",
+                "A y 0 to 255 overworld that already has chunks, of the Default type or one in height.otherWorldTypes, is",
+                "upgraded when it loads: level.dat is backed up as level.dat.before-extended-height first, explored chunks",
+                "keep everything from y 0 up and get deepslate, caves, ores and aquifers below as they load, and the log",
+                "says what was done. It can't be undone: back up the world folder before opening an old world. Turn this",
+                "off to keep worlds at y 0 to 255; /cavesandcliffs upgradeworld then upgrades one at a time."})
+        @Config.LangKey("config.cavesandcliffsbackport.height.upgradeOldWorlds")
+        public boolean upgradeOldWorlds = true;
+
+        @Config.Comment({"Other world types (their names, as in level.dat: other mods' such as RTG, OTG and Biomes O' Plenty's",
+                "BIOMESOP, or vanilla's largeBiomes and amplified) whose new worlds also run from y -64 to 319.",
                 "Their own terrain stays from y 0 up; below it each chunk gets 1.18's deepslate, caves, aquifers, ores,",
                 "lush caves, dripstone caves and the deep dark, as 1.18 gave old worlds. Remove a name to keep its new",
                 "worlds at y 0 to 255. Existing worlds change only with /cavesandcliffs upgradeworld."})
         @Config.LangKey("config.cavesandcliffsbackport.height.otherWorldTypes")
-        public String[] otherWorldTypes = {"RTG", "OTG"};
+        public String[] otherWorldTypes = {"RTG", "OTG", "BIOMESOP"};
 
         @Setting.ListOf(Setting.Kind.ANY)
         @Config.Comment({"Dimension ids (-1 is the Nether, 1 the End, others are other mods') whose new worlds also run from",

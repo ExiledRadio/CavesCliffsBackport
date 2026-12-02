@@ -57,6 +57,8 @@ public final class CavesAndCliffsBackport {
 
     /** Before any mod's pre-init: what must exist before the first spawn list is read. */
     public CavesAndCliffsBackport() {
+        // Changed defaults into an installed config, before Forge reads it into ModConfig.
+        ConfigMigration.run();
         com.exiledradio.cavesandcliffsbackport.glowsquid.GlowSquidContent.construct();
     }
 

@@ -80,13 +80,13 @@ PY
 }
 
 rm -rf "$dir/world"
-set_types "RTG,OTG"
+set_types "RTG,OTG,$type"
 run hybridnew
 run hybridreload
 run hybridrespawn
 rm -rf "$dir/world"
 set_types ""
 run hybridold1
-set_types "RTG,OTG"
+set_types "RTG,OTG,$type"
 run hybridold2
 exit $status

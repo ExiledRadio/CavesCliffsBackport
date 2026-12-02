@@ -101,8 +101,10 @@ slot, boundary flags two sections to a bit).
   (`cavesandcliffs`), and a config switch that makes it the default for new worlds. Other mods' world types join it
   through `height.otherWorldTypes` (section 10), other dimensions through `height.dimensions` (section 11). By
   default the Nether and the End keep 0-255.
-* **Existing worlds keep 0-255** unless an operator upgrades them with `/cavesandcliffs upgradeworld` (section 9),
-  the way 1.18 upgraded old worlds. Adding the mod to an old world changes nothing by itself.
+* **Existing worlds are upgraded as they open** (`height.upgradeOldWorlds`, on by default, section 9), the way 1.18
+  upgraded old worlds: a 0-255 Default world, or one of a type in `height.otherWorldTypes`, gets level.dat backed up
+  and switches to y -64..319 at load. With the setting off, worlds keep 0-255 until an operator runs
+  `/cavesandcliffs upgradeworld`.
 * The 1.17 streams already built (deepslate layer, ores, geodes) keep working in old worlds within 0-255. In an
   extended world, the deepslate layer pass steps aside (it already skips worlds whose minimum is below 0), and
   the terrain places deepslate itself.
@@ -258,6 +260,33 @@ keeps `World.isOutsideBuildHeight` at 0-255; the structure guard patch was not a
 Default (1.18 upgraded Default, Large Biomes and Amplified; this mod has only Default's terrain); the world is
 extended or upgraded already, or the request is pending.
 
+**At open, without the command** (`height.upgradeOldWorlds`, default true; `upgrade.AutoUpgrade`). 1.18 upgraded an
+old world when it was opened. With the setting on, `WorldUpgrade.worldConstructed` finds an overworld with no upgrade
+state and asks `AutoUpgrade.run`, which leaves it alone, with a log line saying why, when: the world has no chunks yet
+(a new world: it is made at the configured height instead); it has an upgrade state or its height file says y -64
+already; its type is neither Default nor in `height.otherWorldTypes`; extended height is off or refused (the
+command's reasons; `AutoUpgrade.heightOff` logs for the "off" case, which returns before the upgrade code); or
+level.dat can't be copied. Otherwise it copies `level.dat` to `level.dat.before-extended-height` (every time, over an
+older copy), marks the world pending as `upgradeworld confirm` does, logs the backup's full path, and the switch below
+runs in the same call, before any chunk is loaded or ticked. Server side, so the same on a dedicated server; in single
+player the first player in is told once in chat, with the backup's path. A world made 0-255 on purpose in a game with
+the setting on is upgraded at its next open, so the setting's comment says to turn it off for such games; the command
+stays for upgrading one world at a time with the setting off. Self-test `autoupgrade` runs every case on fixture
+folders; `tools/height/dimensions.sh` turns the setting off for its second run, which reopens a 0-255 Default world.
+
+**Warning and backup** (`upgrade.LoadChanges`, `upgrade.client.LoadWarningScreen`). Everything that changes an
+existing world as it opens answers one query, `LoadChanges.describe(worldDir, WorldInfo)`: translation keys for plain
+lines saying what changes, nothing written. The upgrade above is built in; other parts register a
+`LoadChanges.Source`. In single player the world list's entries are swapped (`LoadWarningClient`, at the screen's
+init) for ones that ask before vanilla's own join: a world that would change shows what changes, that the whole world
+is copied first and where, Back and Continue, and "Don't show this again", which is kept in the world's
+`data/cavesandcliffsbackport_loadwarning.dat` so each world asks once. Back changes nothing. At load, before anything
+changes (`HeightHooks.worldConstructed`, server thread), `LoadChanges.atLoad` logs the same lines and, the first
+time, zips the whole world (all but session.lock) to `backups/<date>_<folder>.zip` beside `saves`, or beside a
+server's world folder, as modern vanilla's "Backup and load" does; the zip's path is kept in the same file. A
+dedicated server has no screen: the log is its warning, and the zip is made all the same. If the zip fails, the
+world is left as it is at that load. Client test `runClient -Pclienttest=loadwarning` drives the real world list.
+
 **The switch, at load** (`WorldUpgrade.worldConstructed`, from `HeightHooks.worldConstructed`, before the world's
 height is read and before its chunk generator exists). The checks run again; then every chunk in `region/*.mca` is
 recorded as old (one bit per chunk, from the region headers), `cavesandcliffsbackport_terrain.dat` says 1.18 (with the
@@ -316,9 +345,9 @@ pieces.
 
 A world made with Farmer's Future Delight (its own y -64..319 world type) is converted when it is opened without it, and becomes an upgraded world whose chunks are all old and done: `docs/FFD_WORLDS.md`.
 
-## 10. Other mods' world types (RTG, OTG)
+## 10. Other mods' world types (RTG, OTG, Biomes O' Plenty)
 
-New worlds of a world type in `height.otherWorldTypes` (default `RTG`, `OTG`) run from y -64 to 319 under their own
+New worlds of a world type in `height.otherWorldTypes` (default `RTG`, `OTG`, `BIOMESOP`) run from y -64 to 319 under their own
 terrain. They keep their world type, chunk generator, biome provider and structures. Each chunk gets 1.18's part below
 y 0 by section 9's old-chunk rule, so every chunk of such a world is an old chunk (`WorldUpgrade.hybrid`, saved as
 `Hybrid` in `cavesandcliffsbackport_upgrade.dat`). The user chose this level on 2026-11-24 ("A"). The alternative, 1.18's
@@ -374,6 +403,28 @@ caves and aquifers from their surface down, was not built.
     (`RespawnProbe`);
   - `hybridold1`: a 0-255 world of the type, then the command;
   - `hybridold2`: the upgrade.
+
+**Biomes O' Plenty (1.3.0).** BoP 7.0.1.2445's world type is `BIOMESOP` (`WorldTypeBOP`), and its generator
+`ChunkGeneratorOverworldBOP` implements IChunkGenerator directly. It needed no code of its own: its biomes lay bedrock
+at y <= rand(5) as vanilla's do (`BOPOverworldBiome.genTerrainBlocks`), so every chunk has bedrock at y 0 and takes the
+hybrid rule. Its caves and ravines are vanilla's `MapGenCaves`/`MapGenRavine` through `InitMapGenEvent`, and its
+decoration (gem ores at y 4-32 and the rest) runs from population, from y 0 up. Its `generator-settings` JSON
+(`tempScheme` and the rest) stays in level.dat through the upgrade.
+* **Defaults.** `BIOMESOP` joined the default list in 1.3.0. `ConfigMigration` adds it, once, to an installed config
+  whose list is still `RTG, OTG` (Forge never writes a changed default into an existing file). It records the step in
+  `config/cavesandcliffsbackport-migrations.txt`, so a player who takes it out again keeps it out; a list someone
+  edited is left alone. Self-test `configmigration` (in `all`).
+* **Tests** (rig `G:\VBPTest\cc-hybrid-bop`, Forge 2860, BoP universal jar, Core 1.6.0, Fluidlogged API):
+  `sh tools/height/hybrid.sh <rig> BIOMESOP <jar>` passes all five phases with BoP's default settings and with
+  `generator-settings={"tempScheme":"latitude"}`: hybridnew 275/0 (324 chunks: 248,632 bedrock blocks at y 0..4 became
+  deepslate, 0 other changes from y 0 up; lush caves below 0), hybridreload 14/0, hybridrespawn 16/0, hybridold1 3/0
+  (the command accepts the BoP world), hybridold2 21/0 (100 old chunks upgraded, every block from y 0 up kept,
+  level.dat backed up as `level.dat.before-extended-height`). The structure guard stays off, as for RTG and OTG: BoP's
+  structures start where they always did.
+* **In game** (shot rig `G:\VBPTest\ccbop-shots`, latitude, seed 12345): a 0-255 BoP world was upgraded by the
+  command after the migration added `BIOMESOP` on the server's first 1.3.0 start; 1,167 old chunks. Census of 2,044
+  chunks: no BoP block below y 0 (its gem ores stay at y 4-32 and get this mod's deepslate forms in the deepslate band),
+  no bedrock left at y 0..4. The same world not upgraded stays 0-255 after the update (it has region files).
 
 **Other world types, beyond RTG and OTG (1.3.0).** Any world type can be listed by its level.dat name, vanilla's too
 (`largeBiomes`, `amplified`, `customized`), as long as it is not `default` (that is section 9's upgrade). The hybrid
