@@ -7,6 +7,7 @@
 *   Fixed: an axolotl looking around was drawn turned and shifted off its hitbox, so hitting it could miss. Its body now stays turned with its head, as in 1.17, and the model sits on its hitbox again (the tail still sticks out the back, as in vanilla).
 *   The coremod's shared helpers now come from Backport Core 1.6.0 (`AsmUtil`) instead of a copy in this mod. No change in game.
 *   For mod authors: the cave biome weights and the composter hand-over now use Backport Core's shared code instead of copies of it. Nothing changes in game.
+*   Baby mob models and the baby axolotl's animations now use Backport Core's shared model and animation code. Nothing changes in game.
 
 Needs Backport Core 1.6.0 or newer.
 

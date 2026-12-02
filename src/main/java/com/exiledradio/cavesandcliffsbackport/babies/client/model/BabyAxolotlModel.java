@@ -1,5 +1,14 @@
 package com.exiledradio.cavesandcliffsbackport.babies.client.model;
 
+import com.exiledradio.backportcore.client.anim.AnimationState;
+import com.exiledradio.backportcore.client.anim.KeyframeAnimation;
+import com.exiledradio.backportcore.client.model.BabyModel;
+import com.exiledradio.backportcore.client.model.CubeDeformation;
+import com.exiledradio.backportcore.client.model.CubeListBuilder;
+import com.exiledradio.backportcore.client.model.LayerDefinition;
+import com.exiledradio.backportcore.client.model.MeshDefinition;
+import com.exiledradio.backportcore.client.model.PartDefinition;
+import com.exiledradio.backportcore.client.model.PartPose;
 import com.exiledradio.cavesandcliffsbackport.axolotl.EntityAxolotl;
 
 import java.util.Map;
@@ -26,13 +35,13 @@ public final class BabyAxolotlModel extends BabyModel<EntityAxolotl> {
 
     public BabyAxolotlModel() {
         super(createBodyLayer());
-        swimAnimation = BabyAxolotlAnimation.BABY_AXOLOTL_SWIM.bake(root);
-        walkAnimation = BabyAxolotlAnimation.AXOLOTL_WALK_FLOOR.bake(root);
-        walkUnderwaterAnimation = BabyAxolotlAnimation.WALK_FLOOR_UNDERWATER.bake(root);
-        idleUnderWaterAnimation = BabyAxolotlAnimation.IDLE_UNDERWATER.bake(root);
-        idleOnGroundUnderWaterAnimation = BabyAxolotlAnimation.IDLE_FLOOR_UNDERWATER.bake(root);
-        idleOnGroundAnimation = BabyAxolotlAnimation.BABY_AXOLOTL_IDLE_FLOOR.bake(root);
-        playDeadAnimation = BabyAxolotlAnimation.BABY_AXOLOTL_PLAY_DEAD.bake(root);
+        swimAnimation = KeyframeAnimation.bake(BabyAxolotlAnimation.BABY_AXOLOTL_SWIM, root);
+        walkAnimation = KeyframeAnimation.bake(BabyAxolotlAnimation.AXOLOTL_WALK_FLOOR, root);
+        walkUnderwaterAnimation = KeyframeAnimation.bake(BabyAxolotlAnimation.WALK_FLOOR_UNDERWATER, root);
+        idleUnderWaterAnimation = KeyframeAnimation.bake(BabyAxolotlAnimation.IDLE_UNDERWATER, root);
+        idleOnGroundUnderWaterAnimation = KeyframeAnimation.bake(BabyAxolotlAnimation.IDLE_FLOOR_UNDERWATER, root);
+        idleOnGroundAnimation = KeyframeAnimation.bake(BabyAxolotlAnimation.BABY_AXOLOTL_IDLE_FLOOR, root);
+        playDeadAnimation = KeyframeAnimation.bake(BabyAxolotlAnimation.BABY_AXOLOTL_PLAY_DEAD, root);
     }
 
     /** 26.3's {@code BabyAxolotlModel.createBodyLayer}. */

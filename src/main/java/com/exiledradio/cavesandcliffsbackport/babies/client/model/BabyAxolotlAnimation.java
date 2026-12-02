@@ -1,8 +1,12 @@
 package com.exiledradio.cavesandcliffsbackport.babies.client.model;
 
-import com.exiledradio.cavesandcliffsbackport.babies.client.model.AnimationChannel.Interpolations;
-import com.exiledradio.cavesandcliffsbackport.babies.client.model.AnimationChannel.Targets;
-import com.exiledradio.cavesandcliffsbackport.babies.client.model.AnimationDefinition.Builder;
+import com.exiledradio.backportcore.client.anim.AnimationChannel;
+import com.exiledradio.backportcore.client.anim.AnimationDefinition;
+import com.exiledradio.backportcore.client.anim.Keyframe;
+import com.exiledradio.backportcore.client.anim.KeyframeAnimations;
+import com.exiledradio.backportcore.client.anim.AnimationChannel.Interpolations;
+import com.exiledradio.backportcore.client.anim.AnimationChannel.Targets;
+import com.exiledradio.backportcore.client.anim.AnimationDefinition.Builder;
 
 /** 26.3's {@code BabyAxolotlAnimation}, transcribed from the jar: the baby axolotl's keyframe animations. */
 public final class BabyAxolotlAnimation {
