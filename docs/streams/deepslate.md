@@ -1,7 +1,7 @@
 # Stream D: deepslate, stone and ores
 
 Package `deepslate`, shared building blocks in `common` (`BlockBasic`, `BlockCCStairs`, `BlockCCSlab`,
-`ModSounds`; walls are Backport Core's `block.ModernWall`). Config `deepslate`: `enabled`, `rawOreDrops`, `generate`, `layerTop` (16),
+`ModSounds`; walls are Backport Core's `block.ModernWall`). Config `deepslate`: `enabled`, `ores` (the deepslate ores, on their own switch since 1.3.0), `rawOreDrops`, `generate`, `layerTop` (16),
 `layerFull` (8), `tuff`, `dimensions` ({0}), `skipWorldTypes` (flat, debug).
 
 ## Changelog section
@@ -81,6 +81,19 @@ Package `deepslate`, shared building blocks in `common` (`BlockBasic`, `BlockCCS
     35,000 deepslate, 1,150 deepslate ores, 390 tuff, no stone or stone ores below y 8; saved status 2; a chunk
     loaded without a status is never converted.
 *   Switched off (`enabled=false`, fresh world): the server boots and nothing registers.
+*   Ores alone (`oresAlone`, 1.3.0): `DeepslateLayer.oresOnly` with our deepslate as the host turns a vein that
+    touches the deepslate into deepslate ore, all of it, and leaves a lone stone ore, the stone and the deepslate.
+*   Switched off with another mod's deepslate (1.3.0, rig G:/VBPTest/cc-dsoff with Deeper Depths 1.1.2a, release jars):
+    `enabled=false` and `ores` on, Caves & Cliffs world: below y 0 is Deeper Depths' deepslate with this mod's seven
+    deepslate ores in it, and no air where ores were (the 1.2.1/1.3.0-dev bug: 73,000 ore blocks of air in 576
+    chunks). Both off: stone ores in its deepslate. No deepslate mod: stone and stone ores below y 0. Lush off too: the
+    world is created (it crashed on glow lichen).
+*   Every stream off (`groupsoff`, 1.3.0): `StateMap.hideForTest` hides one group's blocks at a time (lush, amethyst,
+    dripstone, deepslate, deepslate ores, copper, candles, light, powder snow, then all of them); the generator's
+    construction steps (`resolveAll`, the ore veins) run, four real 1.18 columns are mapped, and no hidden block and no
+    unresolved state may come out. Default and Caves & Cliffs worlds.
+*   Legacy world with Deeper Depths' deepslate blobs (`spawnChances=10`), y 0-15: veins touching its deepslate became
+    this mod's deepslate ores (8,373 iron, 1,277 diamond; its copper the moddedOres form), veins in stone stayed stone.
 
 ## Not tested
 

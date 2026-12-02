@@ -92,9 +92,16 @@ public final class ModConfig {
 
     public static final class Deepslate {
         @Config.RequiresMcRestart
-        @Config.Comment("Deepslate, its stairs, slabs and walls, calcite, tuff, smooth basalt, the deepslate ores and raw iron and gold. Off, nothing is registered.")
+        @Config.Comment({"Deepslate, its stairs, slabs and walls, calcite, tuff, smooth basalt and raw iron and gold. Off, none of them is",
+                "registered, and Caves & Cliffs worlds use another mod's deepslate below y 0 (stone if there is none). The deepslate ores have their own switch."})
         @Config.LangKey("config.cavesandcliffsbackport.deepslate.enabled")
         public boolean enabled = true;
+
+        @Config.RequiresMcRestart
+        @Config.Comment({"The deepslate ores: vanilla's seven and other mods' (moddedOres). They work without the rest: with enabled off,",
+                "they generate in another mod's deepslate. Off, none is registered and ores stay stone ores in deepslate."})
+        @Config.LangKey("config.cavesandcliffsbackport.deepslate.ores")
+        public boolean ores = true;
 
         @Config.Comment({"Iron ore and gold ore drop raw iron and raw gold, as in 1.17, instead of themselves.",
                 "Silk Touch still gives the ore. Off, they and the deepslate iron and gold ores drop themselves."})

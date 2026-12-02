@@ -112,6 +112,7 @@ public final class SelfTestRunner {
             new ParityGapsSelfTest(),
             new LegacyLoadSelfTest(),
             new FfdSafetySelfTest(),
+            new GroupsOffSelfTest(),
     };
 
     private final List<String> wanted;

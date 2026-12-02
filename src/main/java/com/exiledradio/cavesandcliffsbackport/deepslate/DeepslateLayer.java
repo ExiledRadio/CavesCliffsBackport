@@ -70,6 +70,7 @@ public final class DeepslateLayer implements IWorldGenerator {
     private static final Map<Chunk, State> STATES = new WeakHashMap<Chunk, State>();
 
     private static Map<IBlockState, IBlockState> swaps;
+    private static Map<IBlockState, IBlockState> oreSwaps;
     private static int sweepTicks;
 
     static final class State {
@@ -87,7 +88,9 @@ public final class DeepslateLayer implements IWorldGenerator {
     // Tracking
 
     static boolean eligible(World world) {
-        if (world.isRemote || !DeepslateContent.enabled() || !ModConfig.deepslate.generate
+        if (world.isRemote || !ModConfig.deepslate.generate
+                // deepslate.ores alone: the ores go in another mod's deepslate, when there is one.
+                || !DeepslateContent.enabled() && (!DeepslateContent.oresEnabled() || DeepslateContent.host() == null)
                 || com.exiledradio.cavesandcliffsbackport.terrain.ModernTerrain.owns(world)
                 // A superflat world's layers are exactly its preset's, whatever skipWorldTypes says.
                 || com.exiledradio.backportcore.worldgen.FlatWorlds.isFlat(world)) {
@@ -239,14 +242,20 @@ public final class DeepslateLayer implements IWorldGenerator {
     private static Map<IBlockState, IBlockState> swaps() {
         if (swaps == null) {
             Map<IBlockState, IBlockState> m = new HashMap<IBlockState, IBlockState>();
-            IBlockState deep = DeepslateContent.deepslate.getDefaultState().withProperty(BlockRotatedPillar.AXIS, EnumFacing.Axis.Y);
-            // 1.18's granite, diorite and andesite blobs replace stone only, never deepslate, so the layer
-            // has none: every variant of 1.12's stone block becomes deepslate.
-            for (BlockStone.EnumType t : BlockStone.EnumType.values()) {
-                m.put(Blocks.STONE.getDefaultState().withProperty(BlockStone.VARIANT, t), deep);
+            List<IBlockState> rock = new ArrayList<IBlockState>();
+            if (DeepslateContent.enabled()) {
+                IBlockState deep = DeepslateContent.deepslate.getDefaultState().withProperty(BlockRotatedPillar.AXIS, EnumFacing.Axis.Y);
+                // 1.18's granite, diorite and andesite blobs replace stone only, never deepslate, so the layer
+                // has none: every variant of 1.12's stone block becomes deepslate.
+                for (BlockStone.EnumType t : BlockStone.EnumType.values()) {
+                    m.put(Blocks.STONE.getDefaultState().withProperty(BlockStone.VARIANT, t), deep);
+                    rock.add(Blocks.STONE.getDefaultState().withProperty(BlockStone.VARIANT, t));
+                }
+                rock.add(Blocks.MONSTER_EGG.getDefaultState().withProperty(BlockSilverfish.VARIANT, BlockSilverfish.EnumType.STONE));
+                m.put(Blocks.MONSTER_EGG.getDefaultState().withProperty(BlockSilverfish.VARIANT, BlockSilverfish.EnumType.STONE),
+                        DeepslateContent.infestedDeepslate.getDefaultState().withProperty(BlockRotatedPillar.AXIS, EnumFacing.Axis.Y));
             }
-            m.put(Blocks.MONSTER_EGG.getDefaultState().withProperty(BlockSilverfish.VARIANT, BlockSilverfish.EnumType.STONE),
-                    DeepslateContent.infestedDeepslate.getDefaultState().withProperty(BlockRotatedPillar.AXIS, EnumFacing.Axis.Y));
+            // The ores (deepslate.ores): none when that is off, so stone ores stay as they are in the deepslate.
             for (Map.Entry<String, String> e : DeepslateContent.ORE_NAMES.entrySet()) {
                 Block stone = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(e.getKey()));
                 Block ours = DeepslateContent.BLOCKS.get(e.getValue());
@@ -255,7 +264,9 @@ public final class DeepslateLayer implements IWorldGenerator {
                 }
             }
             Block lit = DeepslateContent.BLOCKS.get("deepslate_redstone_ore");
-            m.put(Blocks.LIT_REDSTONE_ORE.getDefaultState(), lit.getDefaultState().withProperty(BlockDeepslateRedstoneOre.LIT, true));
+            if (lit != null) {
+                m.put(Blocks.LIT_REDSTONE_ORE.getDefaultState(), lit.getDefaultState().withProperty(BlockDeepslateRedstoneOre.LIT, true));
+            }
             // Stream Cu's copper ore, looked up by name: present only when that stream is on.
             Block copper = Owners.ourBlock("copper_ore");
             Block deepCopper = Owners.ourBlock("deepslate_copper_ore");
@@ -264,9 +275,20 @@ public final class DeepslateLayer implements IWorldGenerator {
             }
             // Stream O1: other mods' confirmed stone ores become their deepslate forms.
             ModdedOres.addSwaps(m);
+            Map<IBlockState, IBlockState> ores = new HashMap<IBlockState, IBlockState>(m);
+            for (IBlockState r : rock) {
+                ores.remove(r);
+            }
+            oreSwaps = ores;
             swaps = m;
         }
         return swaps;
+    }
+
+    /** {@link #swaps()} less the rock: the ores alone. */
+    private static Map<IBlockState, IBlockState> oreSwaps() {
+        swaps();
+        return oreSwaps;
     }
 
     /**
@@ -275,6 +297,9 @@ public final class DeepslateLayer implements IWorldGenerator {
      * @return the bit mask of the storage sections changed
      */
     public static int convert(World world, Chunk chunk) {
+        if (!DeepslateContent.enabled()) {
+            return oresOnly(chunk);
+        }
         int top = Math.max(1, Math.min(ModConfig.deepslate.layerTop, 128));
         int full = Math.max(0, Math.min(ModConfig.deepslate.layerFull, top));
         Random r = new Random(world.getSeed() ^ (chunk.x * 341873128712L + chunk.z * 132897987541L) ^ 0x2D5EE9L);
@@ -322,5 +347,74 @@ public final class DeepslateLayer implements IWorldGenerator {
             }
         }
         return mask;
+    }
+
+    /**
+     * deepslate.ores without the rest of the deepslate: no layer. Another mod's deepslate (Deeper Depths' blobs, its
+     * own generation) is left where it is, and every stone ore of a vein that touches it becomes its deepslate ore:
+     * the vein's ores next to the deepslate, and the ores joined to those. Only within the chunk. Deterministic.
+     *
+     * @return the bit mask of the storage sections changed
+     */
+    public static int oresOnly(Chunk chunk) {
+        Block host = DeepslateContent.host();
+        Map<IBlockState, IBlockState> m = oreSwaps();
+        if (host == null || m.isEmpty()) {
+            return 0;
+        }
+        ExtendedBlockStorage[] storage = chunk.getBlockStorageArray();
+        int height = Math.min(storage.length, 16) << 4;
+        java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<int[]>();
+        for (int y = 0; y < height; y++) {
+            ExtendedBlockStorage s = storage[y >> 4];
+            if (s == Chunk.NULL_BLOCK_STORAGE) {
+                y |= 15;
+                continue;
+            }
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    if (m.containsKey(s.get(x, y & 15, z)) && touches(storage, x, y, z, host, height)) {
+                        queue.add(new int[] {x, y, z});
+                    }
+                }
+            }
+        }
+        int mask = 0;
+        while (!queue.isEmpty()) {
+            int[] p = queue.poll();
+            ExtendedBlockStorage s = storage[p[1] >> 4];
+            IBlockState swap = m.get(s.get(p[0], p[1] & 15, p[2]));
+            if (swap == null) {
+                continue;
+            }
+            s.set(p[0], p[1] & 15, p[2], swap);
+            mask |= 1 << (p[1] >> 4);
+            for (EnumFacing f : EnumFacing.values()) {
+                int x = p[0] + f.getXOffset(), y = p[1] + f.getYOffset(), z = p[2] + f.getZOffset();
+                if (x < 0 || x > 15 || z < 0 || z > 15 || y < 0 || y >= height) {
+                    continue;
+                }
+                ExtendedBlockStorage n = storage[y >> 4];
+                if (n != Chunk.NULL_BLOCK_STORAGE && m.containsKey(n.get(x, y & 15, z))) {
+                    queue.add(new int[] {x, y, z});
+                }
+            }
+        }
+        return mask;
+    }
+
+    /** Whether a block in the chunk has the host deepslate beside it (within the chunk). */
+    private static boolean touches(ExtendedBlockStorage[] storage, int x0, int y0, int z0, Block host, int height) {
+        for (EnumFacing f : EnumFacing.values()) {
+            int x = x0 + f.getXOffset(), y = y0 + f.getYOffset(), z = z0 + f.getZOffset();
+            if (x < 0 || x > 15 || z < 0 || z > 15 || y < 0 || y >= height) {
+                continue;
+            }
+            ExtendedBlockStorage n = storage[y >> 4];
+            if (n != Chunk.NULL_BLOCK_STORAGE && n.get(x, y & 15, z).getBlock() == host) {
+                return true;
+            }
+        }
+        return false;
     }
 }

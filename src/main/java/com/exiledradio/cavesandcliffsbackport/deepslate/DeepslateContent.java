@@ -72,6 +72,39 @@ public final class DeepslateContent {
         return ModConfig.deepslate.enabled;
     }
 
+    /** deepslate.ores: the seven deepslate ores (and, with moddedOres, other mods'), with or without the rest. */
+    public static boolean oresEnabled() {
+        return ModConfig.deepslate.ores;
+    }
+
+    private static Block host;
+    private static boolean hostLooked;
+
+    /**
+     * The deepslate the deepslate ores go in: ours, else another mod's (Deeper Depths', by the 1.18 terrain's name
+     * rules), else null. Looked up once, after every block is registered.
+     */
+    @javax.annotation.Nullable
+    public static Block host() {
+        if (!hostLooked) {
+            hostLooked = true;
+            host = enabled() ? deepslate : com.exiledradio.cavesandcliffsbackport.terrain.StateMap.modernBlock("deepslate");
+        }
+        return host;
+    }
+
+    /** The host deepslate standing up (axis y where it has an axis), or null. */
+    @javax.annotation.Nullable
+    public static IBlockState hostState() {
+        Block b = host();
+        if (b == null) {
+            return null;
+        }
+        IBlockState s = b.getDefaultState();
+        return s.getPropertyKeys().contains(net.minecraft.block.BlockRotatedPillar.AXIS)
+                ? s.withProperty(net.minecraft.block.BlockRotatedPillar.AXIS, net.minecraft.util.EnumFacing.Axis.Y) : s;
+    }
+
     public static List<Block> all() {
         return Collections.unmodifiableList(ALL);
     }
@@ -83,13 +116,36 @@ public final class DeepslateContent {
 
     @SubscribeEvent
     public static void registerBlocks(RegistryEvent.Register<Block> event) {
-        if (!enabled()) {
-            return;
-        }
         IForgeRegistry<Block> r = event.getRegistry();
         SoundType deepslateSound = ModSounds.type("block.deepslate");
         MapColor dark = MapColor.STONE;
+        if (enabled()) {
+            registerRock(r, deepslateSound, dark);
+        }
+        if (oresEnabled()) {
+            // Ores: harvest levels as their stone forms (0 wood, 1 stone, 2 iron). Raw iron and gold come with the rest
+            // (enabled): without them the iron and gold ores drop themselves.
+            ore(r, "coal", new BlockCCOre(dark, deepslateSound, () -> Items.COAL, 0, 1, 1, BlockCCOre.Bonus.MULTIPLY, 0, 2), 0);
+            ore(r, "iron", new BlockCCOre(dark, deepslateSound, () -> ModConfig.deepslate.rawOreDrops ? rawIron : null, 0, 1, 1, BlockCCOre.Bonus.MULTIPLY, 0, 0), 1);
+            ore(r, "gold", new BlockCCOre(dark, deepslateSound, () -> ModConfig.deepslate.rawOreDrops ? rawGold : null, 0, 1, 1, BlockCCOre.Bonus.MULTIPLY, 0, 0), 2);
+            ore(r, "redstone", new BlockDeepslateRedstoneOre(dark, deepslateSound), 2);
+            ore(r, "lapis", new BlockCCOre(dark, deepslateSound, () -> Items.DYE, EnumDyeColor.BLUE.getDyeDamage(), 4, 9, BlockCCOre.Bonus.MULTIPLY, 2, 5), 1);
+            ore(r, "diamond", new BlockCCOre(dark, deepslateSound, () -> Items.DIAMOND, 0, 1, 1, BlockCCOre.Bonus.MULTIPLY, 3, 7), 2);
+            ore(r, "emerald", new BlockCCOre(dark, deepslateSound, () -> Items.EMERALD, 0, 1, 1, BlockCCOre.Bonus.MULTIPLY, 3, 7), 2);
+        }
+        if (enabled()) {
+            Block rawIronBlock = add(r, "raw_iron_block", new BlockBasic(Material.ROCK, MapColor.WHITE_STAINED_HARDENED_CLAY, SoundType.STONE, 5.0F, 6.0F), "pickaxe");
+            rawIronBlock.setHarvestLevel("pickaxe", 1);
+            Block rawGoldBlock = add(r, "raw_gold_block", new BlockBasic(Material.ROCK, MapColor.GOLD, SoundType.STONE, 5.0F, 6.0F), "pickaxe");
+            rawGoldBlock.setHarvestLevel("pickaxe", 2);
+        }
+        if (!ALL.isEmpty()) {
+            CavesAndCliffsBackport.LOGGER.info("Registered {} deepslate and stone blocks.", ALL.size());
+        }
+    }
 
+    /** deepslate.enabled: deepslate, its sets, calcite, tuff and smooth basalt (the raw ore blocks follow the ores). */
+    private static void registerRock(IForgeRegistry<Block> r, SoundType deepslateSound, MapColor dark) {
         deepslate = add(r, "deepslate", new BlockCCPillar(Material.ROCK, dark, deepslateSound, 3.0F, 6.0F), "pickaxe");
         Map<String, SoundType> setSounds = new LinkedHashMap<String, SoundType>();
         setSounds.put("cobbled_deepslate", deepslateSound);
@@ -116,25 +172,18 @@ public final class DeepslateContent {
         add(r, "calcite", new BlockBasic(Material.ROCK, MapColor.WHITE_STAINED_HARDENED_CLAY, ModSounds.type("block.calcite"), 0.75F, 0.75F), "pickaxe");
         add(r, "tuff", new BlockBasic(Material.ROCK, MapColor.GRAY_STAINED_HARDENED_CLAY, ModSounds.type("block.tuff"), 1.5F, 6.0F), "pickaxe");
         add(r, "smooth_basalt", new BlockBasic(Material.ROCK, MapColor.BLACK, ModSounds.type("block.basalt"), 1.25F, 4.2F), "pickaxe");
-
-        // Ores: harvest levels as their stone forms (0 wood, 1 stone, 2 iron).
-        ore(r, "coal", new BlockCCOre(dark, deepslateSound, () -> Items.COAL, 0, 1, 1, BlockCCOre.Bonus.MULTIPLY, 0, 2), 0);
-        ore(r, "iron", new BlockCCOre(dark, deepslateSound, () -> ModConfig.deepslate.rawOreDrops ? rawIron : null, 0, 1, 1, BlockCCOre.Bonus.MULTIPLY, 0, 0), 1);
-        ore(r, "gold", new BlockCCOre(dark, deepslateSound, () -> ModConfig.deepslate.rawOreDrops ? rawGold : null, 0, 1, 1, BlockCCOre.Bonus.MULTIPLY, 0, 0), 2);
-        ore(r, "redstone", new BlockDeepslateRedstoneOre(dark, deepslateSound), 2);
-        ore(r, "lapis", new BlockCCOre(dark, deepslateSound, () -> Items.DYE, EnumDyeColor.BLUE.getDyeDamage(), 4, 9, BlockCCOre.Bonus.MULTIPLY, 2, 5), 1);
-        ore(r, "diamond", new BlockCCOre(dark, deepslateSound, () -> Items.DIAMOND, 0, 1, 1, BlockCCOre.Bonus.MULTIPLY, 3, 7), 2);
-        ore(r, "emerald", new BlockCCOre(dark, deepslateSound, () -> Items.EMERALD, 0, 1, 1, BlockCCOre.Bonus.MULTIPLY, 3, 7), 2);
-
-        Block rawIronBlock = add(r, "raw_iron_block", new BlockBasic(Material.ROCK, MapColor.WHITE_STAINED_HARDENED_CLAY, SoundType.STONE, 5.0F, 6.0F), "pickaxe");
-        rawIronBlock.setHarvestLevel("pickaxe", 1);
-        Block rawGoldBlock = add(r, "raw_gold_block", new BlockBasic(Material.ROCK, MapColor.GOLD, SoundType.STONE, 5.0F, 6.0F), "pickaxe");
-        rawGoldBlock.setHarvestLevel("pickaxe", 2);
-
-        CavesAndCliffsBackport.LOGGER.info("Registered {} deepslate and stone blocks.", ALL.size());
     }
 
-    /** Every block name this stream registers, known before registration, for Core's ownership table. */
+    /** The deepslate ores' names (deepslate.ores). */
+    public static String[] oreNames() {
+        List<String> n = new ArrayList<String>();
+        for (String ore : new String[] {"coal", "iron", "gold", "redstone", "lapis", "diamond", "emerald"}) {
+            n.add("deepslate_" + ore + "_ore");
+        }
+        return n.toArray(new String[0]);
+    }
+
+    /** Every other block name this stream registers (deepslate.enabled), known before registration, for Core's ownership table. */
     public static String[] blockNames() {
         List<String> n = new ArrayList<String>();
         n.add("deepslate");
@@ -147,15 +196,13 @@ public final class DeepslateContent {
         }
         n.addAll(java.util.Arrays.asList("chiseled_deepslate", "cracked_deepslate_bricks", "cracked_deepslate_tiles",
                 "infested_deepslate", "calcite", "tuff", "smooth_basalt", "raw_iron_block", "raw_gold_block"));
-        for (String ore : new String[] {"coal", "iron", "gold", "redstone", "lapis", "diamond", "emerald"}) {
-            n.add("deepslate_" + ore + "_ore");
-        }
         return n.toArray(new String[0]);
     }
 
     /** From the mod's pre-init: tells Core which blocks are ours (or, switched off, that nobody provides them). */
     public static void preInit() {
         Owners.declare(enabled(), blockNames());
+        Owners.declare(oresEnabled(), oreNames());
     }
 
     private static void ore(IForgeRegistry<Block> r, String kind, BlockCCOre block, int level) {
@@ -173,7 +220,7 @@ public final class DeepslateContent {
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
-        if (!enabled()) {
+        if (BLOCKS.isEmpty()) {
             return;
         }
         IForgeRegistry<Item> r = event.getRegistry();
@@ -189,16 +236,20 @@ public final class DeepslateContent {
                 Content.registerBlockItem(r, b);
             }
         }
+        if (oresEnabled()) {
+            // Ore dictionary: the stone ores' names, so machines and other mods' recipes take ours.
+            String[][] ores = {{"coal", "oreCoal"}, {"iron", "oreIron"}, {"gold", "oreGold"}, {"redstone", "oreRedstone"},
+                    {"lapis", "oreLapis"}, {"diamond", "oreDiamond"}, {"emerald", "oreEmerald"}};
+            for (String[] o : ores) {
+                OreDictionary.registerOre(o[1], BLOCKS.get("deepslate_" + o[0] + "_ore"));
+            }
+        }
+        if (!enabled()) {
+            return;
+        }
         infestedDeepslate.silkTouchGives(new ItemStack(deepslate));
         rawIron = Content.item(r, "raw_iron", new Item());
         rawGold = Content.item(r, "raw_gold", new Item());
-
-        // Ore dictionary: the stone ores' names, so machines and other mods' recipes take ours.
-        String[][] ores = {{"coal", "oreCoal"}, {"iron", "oreIron"}, {"gold", "oreGold"}, {"redstone", "oreRedstone"},
-                {"lapis", "oreLapis"}, {"diamond", "oreDiamond"}, {"emerald", "oreEmerald"}};
-        for (String[] o : ores) {
-            OreDictionary.registerOre(o[1], BLOCKS.get("deepslate_" + o[0] + "_ore"));
-        }
         OreDictionary.registerOre("rawIron", rawIron);
         OreDictionary.registerOre("rawGold", rawGold);
         OreDictionary.registerOre("blockRawIron", BLOCKS.get("raw_iron_block"));
@@ -245,20 +296,26 @@ public final class DeepslateContent {
 
     /** Smelting, from the mod's init (after every registry event). */
     public static void init() {
+        FurnaceRecipes f = FurnaceRecipes.instance();
+        if (oresEnabled()) {
+            f.addSmeltingRecipe(stack("deepslate_coal_ore", 1), new ItemStack(Items.COAL), 0.1F);
+            f.addSmeltingRecipe(stack("deepslate_iron_ore", 1), new ItemStack(Items.IRON_INGOT), 0.7F);
+            f.addSmeltingRecipe(stack("deepslate_gold_ore", 1), new ItemStack(Items.GOLD_INGOT), 1.0F);
+            f.addSmeltingRecipe(stack("deepslate_redstone_ore", 1), new ItemStack(Items.REDSTONE), 0.7F);
+            f.addSmeltingRecipe(stack("deepslate_lapis_ore", 1), new ItemStack(Items.DYE, 1, EnumDyeColor.BLUE.getDyeDamage()), 0.2F);
+            f.addSmeltingRecipe(stack("deepslate_diamond_ore", 1), new ItemStack(Items.DIAMOND), 1.0F);
+            f.addSmeltingRecipe(stack("deepslate_emerald_ore", 1), new ItemStack(Items.EMERALD), 1.0F);
+        }
+        if (enabled() || oresEnabled()) {
+            // The layer, or (deepslate.ores alone) the ores in another mod's deepslate.
+            GameRegistry.registerWorldGenerator(new DeepslateLayer(), Integer.MAX_VALUE);
+        }
         if (!enabled()) {
             return;
         }
-        FurnaceRecipes f = FurnaceRecipes.instance();
         f.addSmeltingRecipe(stack("cobbled_deepslate", 1), stack("deepslate", 1), 0.1F);
         f.addSmeltingRecipe(stack("deepslate_bricks", 1), stack("cracked_deepslate_bricks", 1), 0.1F);
         f.addSmeltingRecipe(stack("deepslate_tiles", 1), stack("cracked_deepslate_tiles", 1), 0.1F);
-        f.addSmeltingRecipe(stack("deepslate_coal_ore", 1), new ItemStack(Items.COAL), 0.1F);
-        f.addSmeltingRecipe(stack("deepslate_iron_ore", 1), new ItemStack(Items.IRON_INGOT), 0.7F);
-        f.addSmeltingRecipe(stack("deepslate_gold_ore", 1), new ItemStack(Items.GOLD_INGOT), 1.0F);
-        f.addSmeltingRecipe(stack("deepslate_redstone_ore", 1), new ItemStack(Items.REDSTONE), 0.7F);
-        f.addSmeltingRecipe(stack("deepslate_lapis_ore", 1), new ItemStack(Items.DYE, 1, EnumDyeColor.BLUE.getDyeDamage()), 0.2F);
-        f.addSmeltingRecipe(stack("deepslate_diamond_ore", 1), new ItemStack(Items.DIAMOND), 1.0F);
-        f.addSmeltingRecipe(stack("deepslate_emerald_ore", 1), new ItemStack(Items.EMERALD), 1.0F);
         f.addSmelting(rawIron, new ItemStack(Items.IRON_INGOT), 0.7F);
         f.addSmelting(rawGold, new ItemStack(Items.GOLD_INGOT), 1.0F);
         // Nether Update Backport's basalt smelts into our smooth basalt (Rule 2).
@@ -266,6 +323,5 @@ public final class DeepslateContent {
         if (Owners.present(Owners.NETHER_UPDATE) && basalt != null) {
             f.addSmeltingRecipe(new ItemStack(basalt, 1, OreDictionary.WILDCARD_VALUE), stack("smooth_basalt", 1), 0.1F);
         }
-        GameRegistry.registerWorldGenerator(new DeepslateLayer(), Integer.MAX_VALUE);
     }
 }

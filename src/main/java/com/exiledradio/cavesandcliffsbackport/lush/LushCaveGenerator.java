@@ -359,7 +359,8 @@ public final class LushCaveGenerator implements IWorldGenerator {
      * then gets no tree, not the static one.
      */
     public static boolean dynamicAzaleas(World world) {
-        if (world == null || world.isRemote || !com.exiledradio.backportcore.compat.DynamicTrees.loaded()
+        // Lush off: no azalea species of ours and no rooted dirt or hanging roots to place around one.
+        if (!LushContent.enabled() || world == null || world.isRemote || !com.exiledradio.backportcore.compat.DynamicTrees.loaded()
                 || !net.minecraftforge.fml.common.Loader.isModLoaded("dtbackport")) {
             return false;
         }

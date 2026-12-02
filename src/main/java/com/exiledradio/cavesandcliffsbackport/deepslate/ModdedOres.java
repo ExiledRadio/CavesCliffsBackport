@@ -211,7 +211,7 @@ public final class ModdedOres {
     }
 
     public static boolean enabled() {
-        return DeepslateContent.enabled() && ModConfig.deepslate.moddedOres;
+        return DeepslateContent.oresEnabled() && ModConfig.deepslate.moddedOres;
     }
 
     /** @return every candidate, confirmed or not, in registration order */

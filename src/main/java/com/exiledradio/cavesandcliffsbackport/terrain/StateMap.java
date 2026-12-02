@@ -154,8 +154,31 @@ public final class StateMap {
         v("lava", "minecraft:lava");
         v("bubble_column", "minecraft:water");
         FALLBACK.put("blue_ice", "minecraft:packed_ice");
+        // Deepslate off and no other mod's: stone, as below 1.12's y 0; the ores and raw ore blocks follow it (deepFamily).
+        FALLBACK.put("deepslate", "minecraft:stone");
+        FALLBACK.put("copper_ore", "minecraft:stone");
+        FALLBACK.put("smooth_basalt", "minecraft:stone");
+        FALLBACK.put("powder_snow", "minecraft:snow");
+        // Rock of the cave streams switched off (dripstone, lush): rock, not holes in it. Their plants go as air.
+        FALLBACK.put("dripstone_block", "minecraft:stone");
+        FALLBACK.put("moss_block", "minecraft:stone");
+        FALLBACK.put("rooted_dirt", "minecraft:dirt");
         FALLBACK.put("tuff", "minecraft:stone[variant=andesite]");
         FALLBACK.put("calcite", "minecraft:stone[variant=diorite]");
+        // Amethyst off and no other mod's: a geode's inside is rock, not a hollow; its buds go with it.
+        FALLBACK.put("amethyst_block", "minecraft:stone");
+        FALLBACK.put("budding_amethyst", "minecraft:stone");
+        for (String bud : new String[]{"small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud", "amethyst_cluster"}) {
+            FALLBACK.put(bud, "minecraft:air");
+        }
+        // Lush and dripstone off: an azalea tree keeps leaves (oak's), the cave plants are not placed.
+        FALLBACK.put("azalea_leaves", "minecraft:leaves[variant=oak,check_decay=false,decayable=true]");
+        FALLBACK.put("flowering_azalea_leaves", "minecraft:leaves[variant=oak,check_decay=false,decayable=true]");
+        for (String plant : new String[]{"azalea", "flowering_azalea", "moss_carpet", "cave_vines", "cave_vines_plant",
+            "big_dripleaf", "big_dripleaf_stem", "small_dripleaf", "spore_blossom", "hanging_roots", "glow_lichen",
+            "pointed_dripstone"}) {
+            FALLBACK.put(plant, "minecraft:air");
+        }
         // Plants from family backports (Village & Pillage, Buzzy Bees, Update Aquatic), when none is installed: the
         // nearest 1.12 flower, nothing for a plant 1.12 cannot hold up (bamboo, a nest under leaves), the water a
         // water plant stands in, and a coral reef's shape in terracotta of the coral's color.
@@ -226,6 +249,14 @@ public final class StateMap {
         }
     }
 
+    /** Blocks treated as not registered: a content group turned off, simulated by the self-tests. Empty in play. */
+    private static volatile java.util.Set<Block> testHidden = java.util.Collections.emptySet();
+
+    /** Self-tests: resolve as if these blocks were not registered (a content group off); an empty set undoes it. */
+    public static void hideForTest(java.util.Set<Block> blocks) {
+        testHidden = blocks;
+    }
+
     /** The 1.12 state of a code. */
     public IBlockState state(int code) {
         if (code >= states.length || states[code] == null) {
@@ -266,23 +297,10 @@ public final class StateMap {
         }
         IBlockState state = special(name, props);
         if (state == null) {
-            String legacy = VANILLA.get(name);
-            if (legacy != null) {
-                int lb = legacy.indexOf('[');
-                Block block = block(new ResourceLocation(lb < 0 ? legacy : legacy.substring(0, lb)));
-                state = block == null ? null : block.getDefaultState();
-                if (state != null && lb >= 0) {
-                    state = apply(state, props(legacy.substring(lb + 1, legacy.length() - 1)));
-                }
-            } else {
-                Block block = byModernName(name);
-                state = block == null ? null : block.getDefaultState();
-            }
-            if (state != null) {
-                state = apply(state, props);
-            } else if (FALLBACK.containsKey(name)) {
-                state = parse(FALLBACK.get(name));
-            }
+            state = deepFamily(name, props);
+        }
+        if (state == null) {
+            state = byName(name, props);
         }
         if (state == null) {
             unresolved.add(full);
@@ -297,6 +315,11 @@ public final class StateMap {
             f &= ~WATER;
         }
         Block b = state.getBlock();
+        // A waterlogged plant whose stand-in is nothing (its stream off): the water it stood in, as for an unresolved one.
+        if (b == Blocks.AIR && (f & WATER) != 0) {
+            state = Blocks.WATER.getDefaultState();
+            b = Blocks.WATER;
+        }
         if (b == Blocks.WATER || b == Blocks.FLOWING_WATER) {
             f &= ~WATER;
         }
@@ -317,11 +340,99 @@ public final class StateMap {
         flags[code] = (byte) f;
     }
 
+    /**
+     * A 1.18 name as a 1.12 state: the table of vanilla blocks whose 1.12 name differs, else a block registered under
+     * the 1.18 name ({@link #byModernName}), else the nearest 1.12 block ({@code FALLBACK}); null for none.
+     */
+    private static IBlockState byName(String name, Map<String, String> props) {
+        IBlockState state;
+        String legacy = VANILLA.get(name);
+        if (legacy != null) {
+            int lb = legacy.indexOf('[');
+            Block block = block(new ResourceLocation(lb < 0 ? legacy : legacy.substring(0, lb)));
+            state = block == null ? null : block.getDefaultState();
+            if (state != null && lb >= 0) {
+                state = apply(state, props(legacy.substring(lb + 1, legacy.length() - 1)));
+            }
+        } else {
+            Block block = byModernName(name);
+            state = block == null ? null : block.getDefaultState();
+        }
+        if (state != null) {
+            return apply(state, props);
+        }
+        return FALLBACK.containsKey(name) ? parse(FALLBACK.get(name)) : null;
+    }
+
+    /**
+     * Deepslate's ores, infested deepslate and the veins' raw ore blocks, which follow the deepslate the chunk has.
+     * With deepslate.enabled or deepslate.ores off (another mod's deepslate, Deeper Depths', or stone below y 0) they
+     * once found no block and generated as air: empty ore-shaped pockets in the rock.
+     * <ul>
+     * <li>A deepslate ore is a block of its 1.18 name (this mod's, deepslate.ores) only where the deepslate is a real
+     * deepslate; else its stone ore's deepslate form (moddedOres), or the stone ore, as Deeper Depths leaves ores in its
+     * deepslate; else stone.</li>
+     * <li>Infested deepslate without a block of its name: the deepslate, infested where it can be (Deeper Depths' has
+     * an infested property), else infested stone.</li>
+     * <li>A raw ore block without a block of its name: the vein's ore (deepslate iron ore, copper ore).</li>
+     * </ul>
+     */
+    private IBlockState deepFamily(String name, Map<String, String> props) {
+        if (name.startsWith("deepslate_") && name.endsWith("_ore")) {
+            if (deepslateIsRock()) {
+                Block block = byModernName(name);
+                if (block != null) {
+                    return apply(block.getDefaultState(), props);
+                }
+            }
+            IBlockState stone = byName(name.substring("deepslate_".length()), props);
+            if (stone == null) {
+                return Blocks.STONE.getDefaultState();
+            }
+            // Another mod's stone ore (Deeper Depths' copper, copper off) has a deepslate form of ours (moddedOres).
+            IBlockState form = deepslateIsRock()
+                    ? com.exiledradio.cavesandcliffsbackport.deepslate.ModdedOres.deepslateForm(stone) : null;
+            return form != null && !testHidden.contains(form.getBlock()) ? form : stone;
+        }
+        switch (name) {
+            case "infested_deepslate": {
+                Block block = byModernName(name);
+                if (block != null) {
+                    return apply(block.getDefaultState(), props);
+                }
+                return deepslateIsRock() ? apply(state(BlockCodes.DEEPSLATE), single("infested", "true"))
+                        : parse("minecraft:monster_egg[variant=stone]");
+            }
+            case "raw_iron_block":
+            case "raw_copper_block": {
+                Block block = byModernName(name);
+                if (block != null) {
+                    return apply(block.getDefaultState(), props);
+                }
+                return state(name.equals("raw_iron_block") ? BlockCodes.DEEPSLATE_IRON_ORE : BlockCodes.COPPER_ORE);
+            }
+            default:
+                return null;
+        }
+    }
+
+    /** Whether the chunk's deepslate (code {@link BlockCodes#DEEPSLATE}) is a deepslate block, not stone instead. */
+    private boolean deepslateIsRock() {
+        ResourceLocation id = state(BlockCodes.DEEPSLATE).getBlock().getRegistryName();
+        return id != null && id.getPath().equals("deepslate");
+    }
+
+    /** The block registered under a 1.18 name, by {@link #byModernName}'s rules; null for none. */
+    public static Block modernBlock(String name) {
+        return byModernName(name);
+    }
+
     /** Blocks whose 1.18 properties do not carry over by name. */
     private static IBlockState special(String name, Map<String, String> props) {
         switch (name) {
             case "glow_lichen": {
-                if (BlockGlowLichen.of(1).getBlock() == Blocks.AIR) {
+                // Lush off: no lichen (of() would throw), so it generates as nothing.
+                if (!BlockGlowLichen.registered() || block(new ResourceLocation(CavesAndCliffsBackport.MOD_ID, name)) == null) {
                     return null;
                 }
                 // Face bits by EnumFacing index: down 0, up 1, north 2, south 3, west 4, east 5.
@@ -357,7 +468,26 @@ public final class StateMap {
                         s = apply(s, single("age", String.valueOf(mapped)));
                     }
                 }
+                if (name.equals("kelp")) {
+                    // A kelp with one block for the whole stalk marks its tip (a top property); see kelp_plant.
+                    s = apply(s, single("top", "true"));
+                }
                 return apply(s, props);
+            }
+            case "kelp_plant": {
+                // The stalk is the tip's own mod's kelp_plant. A mod with one kelp block for the whole stalk and a top
+                // property (Oceanic Expanse) has none: its kelp, not the tip. Before, those stalks fell back to water
+                // and only the tips generated, floating in the ocean.
+                Block kelp = byModernName("kelp");
+                if (kelp == null || kelp.getRegistryName() == null) {
+                    return null;
+                }
+                Block plant = block(new ResourceLocation(kelp.getRegistryName().getNamespace(), "kelp_plant"));
+                if (plant != null) {
+                    return apply(plant.getDefaultState(), props);
+                }
+                props.clear();
+                return apply(kelp.getDefaultState(), single("top", "false"));
             }
             case "small_dripleaf": {
                 String half = props.remove("half");
@@ -472,7 +602,8 @@ public final class StateMap {
         boolean bestHidden = true;
         for (Map.Entry<ResourceLocation, Block> e : ForgeRegistries.BLOCKS.getEntries()) {
             // A removed mod's name the world still lists is a dummy air block (Forge keeps its id): never that.
-            if (e.getKey().getPath().equals(name) && !(e.getValue() instanceof net.minecraft.block.BlockAir)) {
+            if (e.getKey().getPath().equals(name) && !(e.getValue() instanceof net.minecraft.block.BlockAir)
+                    && !testHidden.contains(e.getValue())) {
                 String id = e.getKey().toString();
                 boolean hidden = com.exiledradio.backportcore.duplicate.DuplicateBlocks.isHidden(e.getValue());
                 if (bestId == null || bestHidden && !hidden || bestHidden == hidden && id.compareTo(bestId) < 0) {
@@ -490,7 +621,7 @@ public final class StateMap {
             return null;
         }
         Block b = ForgeRegistries.BLOCKS.getValue(id);
-        return b == Blocks.AIR && !id.getPath().equals("air") ? null : b;
+        return b == Blocks.AIR && !id.getPath().equals("air") || testHidden.contains(b) ? null : b;
     }
 
     private static Map<String, String> props(String s) {

@@ -300,7 +300,7 @@ public final class OreHeights {
     public static IBlockState placed(IBlockState ore, IBlockState replaced) {
         if (!stonesLooked) {
             stonesLooked = true;
-            deepslate = Owners.ourBlock("deepslate");
+            deepslate = com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateContent.host();
             tuff = Owners.ourBlock("tuff");
         }
         Block block = replaced.getBlock();
@@ -346,7 +346,7 @@ public final class OreHeights {
             }
             if (!stonesLooked) {
                 stonesLooked = true;
-                deepslate = Owners.ourBlock("deepslate");
+                deepslate = com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateContent.host();
                 tuff = Owners.ourBlock("tuff");
             }
             if (block != deepslate && block != tuff || block == null) {
