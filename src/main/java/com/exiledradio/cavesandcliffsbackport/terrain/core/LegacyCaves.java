@@ -14,8 +14,11 @@ import static com.exiledradio.cavesandcliffsbackport.terrain.core.BlockCodes.*;
  * the sloped cheese, the terrain's own density. 1.12 terrain has none, so each block's comes from its column's 1.12
  * height: initial_density with the offset that puts depth 0 at that height, and a fixed factor.
  *
- * <p>Original water, lava and ice never change, and no new opening touches them unless it holds the same fluid:
- * oceans, rivers and lakes never drain into caves (1.12's MapGenCaves keeps the same rule per tunnel segment).
+ * <p>Original water, lava and ice never change, and nothing next to them is carved, 1.12's rule (MapGenCaves and
+ * MapGenRavine skip a tunnel segment beside water): oceans, rivers and lakes never drain into caves. Not even a block
+ * the aquifer would fill with the same fluid: that water would carry the lake on into the cave's air beyond it.
+ * Across the chunk's sides the same rule holds against the neighbor chunks the caller knows ({@code outside}): their
+ * water, lava and ice as they stand.
  *
  * One instance per thread.
  */
@@ -42,6 +45,8 @@ public final class LegacyCaves {
     private final int[] heights = new int[256];
     private final double[] corners = new double[5 * 5 * LEVELS * FIELDS];
     private char[] original = new char[0];
+    /** The 4 neighbor planes for this carve, or null entries for neighbors not known (see {@link #carve}). */
+    private char[][] outside = new char[4][];
     private boolean aquifers;
     private int minX;
     private int minZ;
@@ -63,6 +68,22 @@ public final class LegacyCaves {
      * @param openings   caves may open at the surface; else nothing within 8 blocks of it changes
      */
     public void carve(int cx, int cz, char[] b, boolean noiseCaves, boolean carve, boolean aquifers, boolean openings) {
+        carve(cx, cz, b, noiseCaves, carve, aquifers, openings, null);
+    }
+
+    /**
+     * Carves chunk cx, cz in place, with what lies across its sides where known.
+     *
+     * @param outside null, or 4 planes of the neighbor chunks' block codes next to this chunk's sides, each
+     *                {@code [along * 256 + y]} for y 0..255: [0] the -x neighbor's column beside lx 0 (along = lz),
+     *                [1] the +x neighbor's beside lx 15, [2] the -z neighbor's beside lz 0 (along = lx), [3] the +z
+     *                neighbor's beside lz 15; a null plane for a neighbor not generated yet
+     */
+    public void carve(int cx, int cz, char[] b, boolean noiseCaves, boolean carve, boolean aquifers, boolean openings,
+                      char[][] outside) {
+        for (int i = 0; i < 4; i++) {
+            this.outside[i] = outside == null ? null : outside[i];
+        }
         this.minX = cx << 4;
         this.minZ = cz << 4;
         this.aquifers = aquifers;
@@ -203,8 +224,8 @@ public final class LegacyCaves {
     }
 
     /**
-     * Puts back what may not change: original water, lava and ice; any new opening next to one of them that does not
-     * hold the same fluid; with openings off, anything within 8 blocks of the surface.
+     * Puts back what may not change: original water, lava and ice; anything carved next to one of them (or next to
+     * fluid across a known side); with openings off, anything within 8 blocks of the surface.
      */
     private void guard(char[] b, boolean openings) {
         char[] o = original;
@@ -228,7 +249,7 @@ public final class LegacyCaves {
                         // A carver's grass for dirt under a new opening: kept unless that opening was put back.
                         continue;
                     }
-                    if (touches(o, lx, y, lz, at, now)) {
+                    if (touches(o, lx, y, lz, at, now) || touchesOutside(lx, y, lz, now)) {
                         b[at] = (char) was;
                     }
                 }
@@ -246,14 +267,19 @@ public final class LegacyCaves {
         }
     }
 
-    /** True when a neighbor of the block held original fluid other than what the block now holds. */
+    /** True when a neighbor of the block held original fluid. */
     private static boolean touches(char[] o, int lx, int y, int lz, int at, int now) {
-        return differs(o[at + 1], now) || (y > 0 && differs(o[at - 1], now))
-            || (lx > 0 && differs(o[at - 16 * HEIGHT], now)) || (lx < 15 && differs(o[at + 16 * HEIGHT], now))
-            || (lz > 0 && differs(o[at - HEIGHT], now)) || (lz < 15 && differs(o[at + HEIGHT], now));
+        return fluid(o[at + 1]) || (y > 0 && fluid(o[at - 1]))
+            || (lx > 0 && fluid(o[at - 16 * HEIGHT])) || (lx < 15 && fluid(o[at + 16 * HEIGHT]))
+            || (lz > 0 && fluid(o[at - HEIGHT])) || (lz < 15 && fluid(o[at + HEIGHT]));
     }
 
-    private static boolean differs(int neighbor, int now) {
-        return fluid(neighbor) && neighbor != now;
+    /** True when a known neighbor chunk's block across this chunk's side holds fluid. */
+    private boolean touchesOutside(int lx, int y, int lz, int now) {
+        char[][] out = outside;
+        return (lx == 0 && out[0] != null && fluid(out[0][lz * 256 + y]))
+            || (lx == 15 && out[1] != null && fluid(out[1][lz * 256 + y]))
+            || (lz == 0 && out[2] != null && fluid(out[2][lx * 256 + y]))
+            || (lz == 15 && out[3] != null && fluid(out[3][lx * 256 + y]));
     }
 }
