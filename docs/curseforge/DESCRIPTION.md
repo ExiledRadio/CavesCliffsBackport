@@ -55,7 +55,7 @@ Goats live on the mountains, jump up to five blocks and ram anything that stands
 
 ![Axolotls in a lush cave pool](https://media.forgecdn.net/attachments/2316/100/cc-axolotls-clean-jpg.jpg)
 
-![An axolotl playing dead and recovering](https://media.forgecdn.net/attachments/description/1788326/description_b3381804-248e-4d1c-b4c6-79d008ebedd0.gif)
+![An axolotl hunting cod in a lush cave pool](https://media.forgecdn.net/attachments/description/1788326/description_8d5829ce-bcf8-46d1-af7e-17cce75805e7.gif)
 
 ![Glow squid in a cave lake](https://media.forgecdn.net/attachments/2315/531/cc-glow-squid-jpg.jpg)
 
@@ -85,7 +85,7 @@ In Caves & Cliffs worlds, other mods' metals also get 1.18's large ore veins, li
 
 Deepslate and its cobbled, polished, brick and tile forms, deepslate ores, raw iron, gold and copper, tuff, calcite, dripstone and pointed dripstone, moss, azalea, cave vines with glow berries, big and small dripleaf, spore blossoms, hanging roots, rooted dirt, glow lichen, powder snow, candles in sixteen colors, smooth basalt, the light block, and lava and powder snow cauldrons.
 
-![A big dripleaf tipping under a chicken](https://media.forgecdn.net/attachments/description/1788326/description_868642a0-2893-4a69-8a9f-daf28b0e0356.gif)
+![A big dripleaf tipping under a chicken](https://media.forgecdn.net/attachments/description/1788326/description_d13b295b-9823-4c6a-b992-6d4050f4f39a.gif)
 
 ![A villager sinking into powder snow](https://media.forgecdn.net/attachments/description/1788326/description_9ecbe2a3-db0e-458b-a74b-592a19bc432c.gif)
 
