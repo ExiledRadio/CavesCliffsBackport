@@ -1,6 +1,6 @@
 # 1.4.0
 
-*   **Music moved to Backport Music**, a separate optional download. Without it this mod works the same, but its music and music discs are silent. The jar is much smaller.
+*   Music now uses Mojang's current vanilla audio files, about half the size, same tracks.
 *   Sound effects and title panoramas shared with other backports now come from Backport Core, so the jar is smaller. Nothing sounds or looks different.
 *   Needs Backport Core 1.7.0 or later.
 

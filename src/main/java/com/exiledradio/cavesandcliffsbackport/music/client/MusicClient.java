@@ -97,8 +97,8 @@ public final class MusicClient {
 
     private static boolean addPack(GameMusicPack pack) {
         if (!pack.complete()) {
-            // 1.4.0: the pack's sounds.json comes with Backport Music (the tracks' jar); without it there is nothing to add.
-            CavesAndCliffsBackport.LOGGER.info("Music: {} comes with Backport Music, which is not installed; skipped.", pack.getPackName());
+            // Skip quietly when the pack's sounds.json is not in the jar.
+            CavesAndCliffsBackport.LOGGER.info("Music: {} is missing its sounds.json; skipped.", pack.getPackName());
             return false;
         }
         try {
