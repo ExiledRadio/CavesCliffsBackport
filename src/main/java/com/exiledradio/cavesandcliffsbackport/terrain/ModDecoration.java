@@ -110,6 +110,11 @@ final class ModDecoration {
             MinecraftForge.ORE_GEN_BUS.register(deny);
             MinecraftForge.TERRAIN_GEN_BUS.register(deny);
         }
+        // The pipeline's freeze_top_layer has already snowed the chunk; 1.12 snows after its decoration. Biomes O'
+        // Plenty's trees and plants stand on the block at the height map (a snow layer there, so its fertile ground
+        // check failed and the snowy coniferous forest was bare): the population area's snow comes off for the
+        // biome's decoration and is laid again after it, as 1.12 and 1.18 both snow last.
+        boolean thawed = thaw(world, pos);
         decorating++;
         try {
             biome.decorate(world, rand, pos);
@@ -122,7 +127,32 @@ final class ModDecoration {
             }
         } finally {
             decorating--;
+            if (thawed) {
+                com.exiledradio.backportcore.structure.FreezeTopLayer.area(world, pos.getX() >> 4, pos.getZ() >> 4);
+            }
         }
+    }
+
+    /**
+     * Takes the single snow layers off the top of the chunk's population area (16 by 16 from 8 blocks in, where
+     * 1.12's decoration places), for {@link #decorateModded}.
+     *
+     * @return true if any came off (the area is frozen again after the decoration)
+     */
+    private static boolean thaw(World world, BlockPos pos) {
+        boolean any = false;
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int x = pos.getX() + 8; x < pos.getX() + 24; x++) {
+            for (int z = pos.getZ() + 8; z < pos.getZ() + 24; z++) {
+                at.setPos(x, world.getHeight(x, z), z);
+                net.minecraft.block.state.IBlockState state = world.getBlockState(at);
+                if (state.getBlock() == Blocks.SNOW_LAYER && state.getValue(net.minecraft.block.BlockSnow.LAYERS) == 1) {
+                    world.setBlockState(at, Blocks.AIR.getDefaultState(), 2);
+                    any = true;
+                }
+            }
+        }
+        return any;
     }
 
     /**
