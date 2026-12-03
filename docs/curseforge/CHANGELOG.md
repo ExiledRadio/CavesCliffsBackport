@@ -1,5 +1,6 @@
 # 1.4.0
 
+*   Fixed forests generating without trees in Caves & Cliffs worlds made with Tricky Trials.
 *   Music now uses Mojang's current vanilla audio files, about half the size, same tracks.
 *   Sound effects and title panoramas shared with other backports now come from Backport Core, so the jar is smaller. Nothing sounds or looks different.
 *   Needs Backport Core 1.7.0 or later.

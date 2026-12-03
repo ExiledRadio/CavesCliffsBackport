@@ -225,6 +225,13 @@ public final class Decorator {
             p.kind = "rooted_azalea_tree".equals(p.name) ? 0 : TreeGate.TREES;
             ported.put(p.name, p);
         }
+        // 1.21.5's forest trees (the 1.21.11 tables, an edition with Tricky Trials' pale garden) are named
+        // trees_birch_and_oak_leaf_litter; 1.18.2's selector is the same, and Tricky Trials' selectors replace it.
+        // Without this name the forest had no trees at all.
+        Placed forestTrees = ported.get("trees_birch_and_oak");
+        if (forestTrees != null) {
+            ported.put("trees_birch_and_oak_leaf_litter", forestTrees);
+        }
         for (Placed p : Fossils.placed()) {
             ported.put(p.name, p);
         }

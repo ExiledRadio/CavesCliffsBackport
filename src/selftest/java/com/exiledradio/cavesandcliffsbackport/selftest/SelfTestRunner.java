@@ -105,6 +105,7 @@ public final class SelfTestRunner {
             new AutoUpgradeSelfTest(),
             new OreHeightsSelfTest(),
             new ModernFeaturesSelfTest(),
+            new ForestTreesSelfTest(),
             new FlatSelfTest(),
             new ModCompatSelfTest(),
             new CubicSelfTest("cubic"),
