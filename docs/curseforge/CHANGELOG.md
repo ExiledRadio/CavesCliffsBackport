@@ -1,3 +1,9 @@
+# 1.4.0
+
+*   **Music moved to Backport Music**, a separate optional download. Without it this mod works the same, but its music and music discs are silent. The jar is much smaller.
+*   Sound effects and title panoramas shared with other backports now come from Backport Core, so the jar is smaller. Nothing sounds or looks different.
+*   Needs Backport Core 1.7.0 or later.
+
 # 1.3.0
 
 *   **1.18 caves in 1.12 worlds**: new Default worlds, and other world types that use vanilla's cave generator, get 1.18's cheese, spaghetti and noodle caves, cave entrances, tunnels, canyons and aquifers under their 1.12 surface. Oceans, rivers and lakes never drain into them. Each part has a switch in the Caves category. Existing worlds keep 1.12 caves unless Override Existing Worlds is on. Biome and structure positions still match Chunkbase's 1.12 map.

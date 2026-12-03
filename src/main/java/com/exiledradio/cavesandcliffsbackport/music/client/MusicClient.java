@@ -96,10 +96,12 @@ public final class MusicClient {
     }
 
     private static boolean addPack(GameMusicPack pack) {
+        if (!pack.complete()) {
+            // 1.4.0: the pack's sounds.json comes with Backport Music (the tracks' jar); without it there is nothing to add.
+            CavesAndCliffsBackport.LOGGER.info("Music: {} comes with Backport Music, which is not installed; skipped.", pack.getPackName());
+            return false;
+        }
         try {
-            if (!pack.complete()) {
-                throw new IllegalStateException(pack.getPackName() + " is missing from the jar");
-            }
             Minecraft mc = Minecraft.getMinecraft();
             // Kept for every later reload (F3+T, a resource pack change), which rebuilds from this list...
             // The two-name overload is (MCP name, SRG name) and uses one by environment: SRG first failed in every game.
