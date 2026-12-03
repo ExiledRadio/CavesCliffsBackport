@@ -95,11 +95,13 @@ public final class BopTreesSelfTest implements SelfTest, SelfTest.ByNameOnly {
                 }
             }
             info(name + " at " + at + ": biome columns " + biomeCols + "/2304, logs " + logs + " " + logKinds
-                    + ", leaves " + leaves + ", top y " + minTop + ".." + maxTop + ", decorator "
+                    + ", leaves " + leaves + ", snow-topped columns " + snowTops + ", top y " + minTop + ".." + maxTop + ", decorator "
                     + (b.decorator == null ? null : b.decorator.getClass().getName()) + " biome " + b.getClass().getName());
             info(name + " tops " + tops);
             if (name.equals("snowy_coniferous_forest")) {
                 check.ok(logs > MIN_LOGS, "snowy coniferous forest: trees generated (" + logs + " logs)");
+                // the snow is laid again after the trees (1.12 and 1.18 both snow last)
+                check.ok(snowTops > 2304 / 4, "snowy coniferous forest: snow on top (" + snowTops + " columns)");
             }
         }
     }
