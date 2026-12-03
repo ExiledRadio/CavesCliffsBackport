@@ -1,132 +1,132 @@
 {
   "block.deepslate.break": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate/break1",
-      "cavesandcliffsbackport:block/deepslate/break2",
-      "cavesandcliffsbackport:block/deepslate/break3",
-      "cavesandcliffsbackport:block/deepslate/break4"
+      "backportcore:shared/block/deepslate/break1",
+      "backportcore:shared/block/deepslate/break2",
+      "backportcore:shared/block/deepslate/break3",
+      "backportcore:shared/block/deepslate/break4"
     ],
     "subtitle": "subtitles.block.generic.break"
   },
   "block.deepslate.step": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate/step1",
-      "cavesandcliffsbackport:block/deepslate/step2",
-      "cavesandcliffsbackport:block/deepslate/step3",
-      "cavesandcliffsbackport:block/deepslate/step4",
-      "cavesandcliffsbackport:block/deepslate/step5",
-      "cavesandcliffsbackport:block/deepslate/step6"
+      "backportcore:shared/block/deepslate/step1",
+      "backportcore:shared/block/deepslate/step2",
+      "backportcore:shared/block/deepslate/step3",
+      "backportcore:shared/block/deepslate/step4",
+      "backportcore:shared/block/deepslate/step5",
+      "backportcore:shared/block/deepslate/step6"
     ],
     "subtitle": "subtitles.block.generic.footsteps"
   },
   "block.deepslate.place": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate/place1",
-      "cavesandcliffsbackport:block/deepslate/place2",
-      "cavesandcliffsbackport:block/deepslate/place3",
-      "cavesandcliffsbackport:block/deepslate/place4",
-      "cavesandcliffsbackport:block/deepslate/place5",
-      "cavesandcliffsbackport:block/deepslate/place6"
+      "backportcore:shared/block/deepslate/place1",
+      "backportcore:shared/block/deepslate/place2",
+      "backportcore:shared/block/deepslate/place3",
+      "backportcore:shared/block/deepslate/place4",
+      "backportcore:shared/block/deepslate/place5",
+      "backportcore:shared/block/deepslate/place6"
     ],
     "subtitle": "subtitles.block.generic.place"
   },
   "block.deepslate.hit": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate/step1",
-      "cavesandcliffsbackport:block/deepslate/step2",
-      "cavesandcliffsbackport:block/deepslate/step3",
-      "cavesandcliffsbackport:block/deepslate/step4",
-      "cavesandcliffsbackport:block/deepslate/step5",
-      "cavesandcliffsbackport:block/deepslate/step6"
+      "backportcore:shared/block/deepslate/step1",
+      "backportcore:shared/block/deepslate/step2",
+      "backportcore:shared/block/deepslate/step3",
+      "backportcore:shared/block/deepslate/step4",
+      "backportcore:shared/block/deepslate/step5",
+      "backportcore:shared/block/deepslate/step6"
     ],
     "subtitle": "subtitles.block.generic.hit"
   },
   "block.deepslate.fall": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate/step1",
-      "cavesandcliffsbackport:block/deepslate/step2",
-      "cavesandcliffsbackport:block/deepslate/step3",
-      "cavesandcliffsbackport:block/deepslate/step4",
-      "cavesandcliffsbackport:block/deepslate/step5",
-      "cavesandcliffsbackport:block/deepslate/step6"
+      "backportcore:shared/block/deepslate/step1",
+      "backportcore:shared/block/deepslate/step2",
+      "backportcore:shared/block/deepslate/step3",
+      "backportcore:shared/block/deepslate/step4",
+      "backportcore:shared/block/deepslate/step5",
+      "backportcore:shared/block/deepslate/step6"
     ]
   },
   "block.polished_deepslate.break": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate/break1",
-      "cavesandcliffsbackport:block/deepslate/break2",
-      "cavesandcliffsbackport:block/deepslate/break3",
-      "cavesandcliffsbackport:block/deepslate/break4"
+      "backportcore:shared/block/deepslate/break1",
+      "backportcore:shared/block/deepslate/break2",
+      "backportcore:shared/block/deepslate/break3",
+      "backportcore:shared/block/deepslate/break4"
     ],
     "subtitle": "subtitles.block.generic.break"
   },
   "block.polished_deepslate.step": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate/step1",
-      "cavesandcliffsbackport:block/deepslate/step2",
-      "cavesandcliffsbackport:block/deepslate/step3",
-      "cavesandcliffsbackport:block/deepslate/step4",
-      "cavesandcliffsbackport:block/deepslate/step5",
-      "cavesandcliffsbackport:block/deepslate/step6"
+      "backportcore:shared/block/deepslate/step1",
+      "backportcore:shared/block/deepslate/step2",
+      "backportcore:shared/block/deepslate/step3",
+      "backportcore:shared/block/deepslate/step4",
+      "backportcore:shared/block/deepslate/step5",
+      "backportcore:shared/block/deepslate/step6"
     ],
     "subtitle": "subtitles.block.generic.footsteps"
   },
   "block.polished_deepslate.place": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate/place1",
-      "cavesandcliffsbackport:block/deepslate/place2",
-      "cavesandcliffsbackport:block/deepslate/place3",
-      "cavesandcliffsbackport:block/deepslate/place4",
-      "cavesandcliffsbackport:block/deepslate/place5",
-      "cavesandcliffsbackport:block/deepslate/place6"
+      "backportcore:shared/block/deepslate/place1",
+      "backportcore:shared/block/deepslate/place2",
+      "backportcore:shared/block/deepslate/place3",
+      "backportcore:shared/block/deepslate/place4",
+      "backportcore:shared/block/deepslate/place5",
+      "backportcore:shared/block/deepslate/place6"
     ],
     "subtitle": "subtitles.block.generic.place"
   },
   "block.polished_deepslate.hit": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate/step1",
-      "cavesandcliffsbackport:block/deepslate/step2",
-      "cavesandcliffsbackport:block/deepslate/step3",
-      "cavesandcliffsbackport:block/deepslate/step4",
-      "cavesandcliffsbackport:block/deepslate/step5",
-      "cavesandcliffsbackport:block/deepslate/step6"
+      "backportcore:shared/block/deepslate/step1",
+      "backportcore:shared/block/deepslate/step2",
+      "backportcore:shared/block/deepslate/step3",
+      "backportcore:shared/block/deepslate/step4",
+      "backportcore:shared/block/deepslate/step5",
+      "backportcore:shared/block/deepslate/step6"
     ],
     "subtitle": "subtitles.block.generic.hit"
   },
   "block.polished_deepslate.fall": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate/step1",
-      "cavesandcliffsbackport:block/deepslate/step2",
-      "cavesandcliffsbackport:block/deepslate/step3",
-      "cavesandcliffsbackport:block/deepslate/step4",
-      "cavesandcliffsbackport:block/deepslate/step5",
-      "cavesandcliffsbackport:block/deepslate/step6"
+      "backportcore:shared/block/deepslate/step1",
+      "backportcore:shared/block/deepslate/step2",
+      "backportcore:shared/block/deepslate/step3",
+      "backportcore:shared/block/deepslate/step4",
+      "backportcore:shared/block/deepslate/step5",
+      "backportcore:shared/block/deepslate/step6"
     ]
   },
   "block.deepslate_bricks.break": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place1",
+        "name": "backportcore:shared/block/deepslate_bricks/place1",
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place2",
+        "name": "backportcore:shared/block/deepslate_bricks/place2",
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place3",
+        "name": "backportcore:shared/block/deepslate_bricks/place3",
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place4",
+        "name": "backportcore:shared/block/deepslate_bricks/place4",
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place5",
+        "name": "backportcore:shared/block/deepslate_bricks/place5",
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place6",
+        "name": "backportcore:shared/block/deepslate_bricks/place6",
         "volume": 0.85
       }
     ],
@@ -135,23 +135,23 @@
   "block.deepslate_bricks.step": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step1",
+        "name": "backportcore:shared/block/deepslate_bricks/step1",
         "pitch": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step2",
+        "name": "backportcore:shared/block/deepslate_bricks/step2",
         "pitch": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step3",
+        "name": "backportcore:shared/block/deepslate_bricks/step3",
         "pitch": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step4",
+        "name": "backportcore:shared/block/deepslate_bricks/step4",
         "pitch": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step5",
+        "name": "backportcore:shared/block/deepslate_bricks/step5",
         "pitch": 0.9
       }
     ],
@@ -160,27 +160,27 @@
   "block.deepslate_bricks.place": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place1",
+        "name": "backportcore:shared/block/deepslate_bricks/place1",
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place2",
+        "name": "backportcore:shared/block/deepslate_bricks/place2",
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place3",
+        "name": "backportcore:shared/block/deepslate_bricks/place3",
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place4",
+        "name": "backportcore:shared/block/deepslate_bricks/place4",
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place5",
+        "name": "backportcore:shared/block/deepslate_bricks/place5",
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place6",
+        "name": "backportcore:shared/block/deepslate_bricks/place6",
         "volume": 0.85
       }
     ],
@@ -188,52 +188,52 @@
   },
   "block.deepslate_bricks.hit": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate_bricks/step1",
-      "cavesandcliffsbackport:block/deepslate_bricks/step2",
-      "cavesandcliffsbackport:block/deepslate_bricks/step3",
-      "cavesandcliffsbackport:block/deepslate_bricks/step4",
-      "cavesandcliffsbackport:block/deepslate_bricks/step5"
+      "backportcore:shared/block/deepslate_bricks/step1",
+      "backportcore:shared/block/deepslate_bricks/step2",
+      "backportcore:shared/block/deepslate_bricks/step3",
+      "backportcore:shared/block/deepslate_bricks/step4",
+      "backportcore:shared/block/deepslate_bricks/step5"
     ],
     "subtitle": "subtitles.block.generic.hit"
   },
   "block.deepslate_bricks.fall": {
     "sounds": [
-      "cavesandcliffsbackport:block/deepslate_bricks/step1",
-      "cavesandcliffsbackport:block/deepslate_bricks/step2",
-      "cavesandcliffsbackport:block/deepslate_bricks/step3",
-      "cavesandcliffsbackport:block/deepslate_bricks/step4",
-      "cavesandcliffsbackport:block/deepslate_bricks/step5"
+      "backportcore:shared/block/deepslate_bricks/step1",
+      "backportcore:shared/block/deepslate_bricks/step2",
+      "backportcore:shared/block/deepslate_bricks/step3",
+      "backportcore:shared/block/deepslate_bricks/step4",
+      "backportcore:shared/block/deepslate_bricks/step5"
     ]
   },
   "block.deepslate_tiles.break": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place1",
+        "name": "backportcore:shared/block/deepslate_bricks/place1",
         "pitch": 1.3,
         "volume": 0.92
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place2",
+        "name": "backportcore:shared/block/deepslate_bricks/place2",
         "pitch": 1.3,
         "volume": 0.92
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place3",
+        "name": "backportcore:shared/block/deepslate_bricks/place3",
         "pitch": 1.3,
         "volume": 0.92
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place4",
+        "name": "backportcore:shared/block/deepslate_bricks/place4",
         "pitch": 1.3,
         "volume": 0.92
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place5",
+        "name": "backportcore:shared/block/deepslate_bricks/place5",
         "pitch": 1.3,
         "volume": 0.92
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place6",
+        "name": "backportcore:shared/block/deepslate_bricks/place6",
         "pitch": 1.3,
         "volume": 0.92
       }
@@ -243,23 +243,23 @@
   "block.deepslate_tiles.step": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step1",
+        "name": "backportcore:shared/block/deepslate_bricks/step1",
         "pitch": 1.2
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step2",
+        "name": "backportcore:shared/block/deepslate_bricks/step2",
         "pitch": 1.2
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step3",
+        "name": "backportcore:shared/block/deepslate_bricks/step3",
         "pitch": 1.2
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step4",
+        "name": "backportcore:shared/block/deepslate_bricks/step4",
         "pitch": 1.2
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step5",
+        "name": "backportcore:shared/block/deepslate_bricks/step5",
         "pitch": 1.2
       }
     ],
@@ -268,32 +268,32 @@
   "block.deepslate_tiles.place": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place1",
+        "name": "backportcore:shared/block/deepslate_bricks/place1",
         "pitch": 1.2,
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place2",
+        "name": "backportcore:shared/block/deepslate_bricks/place2",
         "pitch": 1.2,
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place3",
+        "name": "backportcore:shared/block/deepslate_bricks/place3",
         "pitch": 1.2,
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place4",
+        "name": "backportcore:shared/block/deepslate_bricks/place4",
         "pitch": 1.2,
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place5",
+        "name": "backportcore:shared/block/deepslate_bricks/place5",
         "pitch": 1.2,
         "volume": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/place6",
+        "name": "backportcore:shared/block/deepslate_bricks/place6",
         "pitch": 1.2,
         "volume": 0.85
       }
@@ -303,23 +303,23 @@
   "block.deepslate_tiles.hit": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step1",
+        "name": "backportcore:shared/block/deepslate_bricks/step1",
         "pitch": 1.3
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step2",
+        "name": "backportcore:shared/block/deepslate_bricks/step2",
         "pitch": 1.3
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step3",
+        "name": "backportcore:shared/block/deepslate_bricks/step3",
         "pitch": 1.3
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step4",
+        "name": "backportcore:shared/block/deepslate_bricks/step4",
         "pitch": 1.3
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step5",
+        "name": "backportcore:shared/block/deepslate_bricks/step5",
         "pitch": 1.3
       }
     ],
@@ -328,23 +328,23 @@
   "block.deepslate_tiles.fall": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step1",
+        "name": "backportcore:shared/block/deepslate_bricks/step1",
         "pitch": 1.3
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step2",
+        "name": "backportcore:shared/block/deepslate_bricks/step2",
         "pitch": 1.3
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step3",
+        "name": "backportcore:shared/block/deepslate_bricks/step3",
         "pitch": 1.3
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step4",
+        "name": "backportcore:shared/block/deepslate_bricks/step4",
         "pitch": 1.3
       },
       {
-        "name": "cavesandcliffsbackport:block/deepslate_bricks/step5",
+        "name": "backportcore:shared/block/deepslate_bricks/step5",
         "pitch": 1.3
       }
     ]
@@ -352,19 +352,19 @@
   "block.calcite.break": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/calcite/break1",
+        "name": "backportcore:shared/block/calcite/break1",
         "volume": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:block/calcite/break2",
+        "name": "backportcore:shared/block/calcite/break2",
         "volume": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:block/calcite/break3",
+        "name": "backportcore:shared/block/calcite/break3",
         "volume": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:block/calcite/break4",
+        "name": "backportcore:shared/block/calcite/break4",
         "volume": 0.9
       }
     ],
@@ -372,31 +372,31 @@
   },
   "block.calcite.step": {
     "sounds": [
-      "cavesandcliffsbackport:block/calcite/step1",
-      "cavesandcliffsbackport:block/calcite/step2",
-      "cavesandcliffsbackport:block/calcite/step3",
-      "cavesandcliffsbackport:block/calcite/step4",
-      "cavesandcliffsbackport:block/calcite/step5",
-      "cavesandcliffsbackport:block/calcite/step6"
+      "backportcore:shared/block/calcite/step1",
+      "backportcore:shared/block/calcite/step2",
+      "backportcore:shared/block/calcite/step3",
+      "backportcore:shared/block/calcite/step4",
+      "backportcore:shared/block/calcite/step5",
+      "backportcore:shared/block/calcite/step6"
     ],
     "subtitle": "subtitles.block.generic.footsteps"
   },
   "block.calcite.place": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/calcite/place1",
+        "name": "backportcore:shared/block/calcite/place1",
         "volume": 0.94
       },
       {
-        "name": "cavesandcliffsbackport:block/calcite/place2",
+        "name": "backportcore:shared/block/calcite/place2",
         "volume": 0.94
       },
       {
-        "name": "cavesandcliffsbackport:block/calcite/place3",
+        "name": "backportcore:shared/block/calcite/place3",
         "volume": 0.94
       },
       {
-        "name": "cavesandcliffsbackport:block/calcite/place4",
+        "name": "backportcore:shared/block/calcite/place4",
         "volume": 0.94
       }
     ],
@@ -404,23 +404,23 @@
   },
   "block.calcite.hit": {
     "sounds": [
-      "cavesandcliffsbackport:block/calcite/step1",
-      "cavesandcliffsbackport:block/calcite/step2",
-      "cavesandcliffsbackport:block/calcite/step3",
-      "cavesandcliffsbackport:block/calcite/step4",
-      "cavesandcliffsbackport:block/calcite/step5",
-      "cavesandcliffsbackport:block/calcite/step6"
+      "backportcore:shared/block/calcite/step1",
+      "backportcore:shared/block/calcite/step2",
+      "backportcore:shared/block/calcite/step3",
+      "backportcore:shared/block/calcite/step4",
+      "backportcore:shared/block/calcite/step5",
+      "backportcore:shared/block/calcite/step6"
     ],
     "subtitle": "subtitles.block.generic.hit"
   },
   "block.calcite.fall": {
     "sounds": [
-      "cavesandcliffsbackport:block/calcite/step1",
-      "cavesandcliffsbackport:block/calcite/step2",
-      "cavesandcliffsbackport:block/calcite/step3",
-      "cavesandcliffsbackport:block/calcite/step4",
-      "cavesandcliffsbackport:block/calcite/step5",
-      "cavesandcliffsbackport:block/calcite/step6"
+      "backportcore:shared/block/calcite/step1",
+      "backportcore:shared/block/calcite/step2",
+      "backportcore:shared/block/calcite/step3",
+      "backportcore:shared/block/calcite/step4",
+      "backportcore:shared/block/calcite/step5",
+      "backportcore:shared/block/calcite/step6"
     ]
   },
   "block.tuff.break": {
@@ -475,54 +475,54 @@
   },
   "block.basalt.break": {
     "sounds": [
-      "cavesandcliffsbackport:block/basalt/break1",
-      "cavesandcliffsbackport:block/basalt/break2",
-      "cavesandcliffsbackport:block/basalt/break3",
-      "cavesandcliffsbackport:block/basalt/break4",
-      "cavesandcliffsbackport:block/basalt/break5"
+      "backportcore:shared/block/basalt/break1",
+      "backportcore:shared/block/basalt/break2",
+      "backportcore:shared/block/basalt/break3",
+      "backportcore:shared/block/basalt/break4",
+      "backportcore:shared/block/basalt/break5"
     ],
     "subtitle": "subtitles.block.generic.break"
   },
   "block.basalt.step": {
     "sounds": [
-      "cavesandcliffsbackport:block/basalt/step1",
-      "cavesandcliffsbackport:block/basalt/step2",
-      "cavesandcliffsbackport:block/basalt/step3",
-      "cavesandcliffsbackport:block/basalt/step4",
-      "cavesandcliffsbackport:block/basalt/step5",
-      "cavesandcliffsbackport:block/basalt/step6"
+      "backportcore:shared/block/basalt/step1",
+      "backportcore:shared/block/basalt/step2",
+      "backportcore:shared/block/basalt/step3",
+      "backportcore:shared/block/basalt/step4",
+      "backportcore:shared/block/basalt/step5",
+      "backportcore:shared/block/basalt/step6"
     ],
     "subtitle": "subtitles.block.generic.footsteps"
   },
   "block.basalt.place": {
     "sounds": [
-      "cavesandcliffsbackport:block/basalt/break1",
-      "cavesandcliffsbackport:block/basalt/break2",
-      "cavesandcliffsbackport:block/basalt/break3",
-      "cavesandcliffsbackport:block/basalt/break4",
-      "cavesandcliffsbackport:block/basalt/break5"
+      "backportcore:shared/block/basalt/break1",
+      "backportcore:shared/block/basalt/break2",
+      "backportcore:shared/block/basalt/break3",
+      "backportcore:shared/block/basalt/break4",
+      "backportcore:shared/block/basalt/break5"
     ],
     "subtitle": "subtitles.block.generic.place"
   },
   "block.basalt.hit": {
     "sounds": [
-      "cavesandcliffsbackport:block/basalt/step1",
-      "cavesandcliffsbackport:block/basalt/step2",
-      "cavesandcliffsbackport:block/basalt/step3",
-      "cavesandcliffsbackport:block/basalt/step4",
-      "cavesandcliffsbackport:block/basalt/step5",
-      "cavesandcliffsbackport:block/basalt/step6"
+      "backportcore:shared/block/basalt/step1",
+      "backportcore:shared/block/basalt/step2",
+      "backportcore:shared/block/basalt/step3",
+      "backportcore:shared/block/basalt/step4",
+      "backportcore:shared/block/basalt/step5",
+      "backportcore:shared/block/basalt/step6"
     ],
     "subtitle": "subtitles.block.generic.hit"
   },
   "block.basalt.fall": {
     "sounds": [
-      "cavesandcliffsbackport:block/basalt/step1",
-      "cavesandcliffsbackport:block/basalt/step2",
-      "cavesandcliffsbackport:block/basalt/step3",
-      "cavesandcliffsbackport:block/basalt/step4",
-      "cavesandcliffsbackport:block/basalt/step5",
-      "cavesandcliffsbackport:block/basalt/step6"
+      "backportcore:shared/block/basalt/step1",
+      "backportcore:shared/block/basalt/step2",
+      "backportcore:shared/block/basalt/step3",
+      "backportcore:shared/block/basalt/step4",
+      "backportcore:shared/block/basalt/step5",
+      "backportcore:shared/block/basalt/step6"
     ]
   },
   "block.copper.break": {
@@ -577,31 +577,31 @@
   },
   "item.honeycomb.wax_on": {
     "sounds": [
-      "cavesandcliffsbackport:item/honeycomb/wax_on1",
+      "backportcore:shared/item/honeycomb/wax_on1",
       {
-        "name": "cavesandcliffsbackport:item/honeycomb/wax_on1",
+        "name": "backportcore:shared/item/honeycomb/wax_on1",
         "pitch": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:item/honeycomb/wax_on1",
+        "name": "backportcore:shared/item/honeycomb/wax_on1",
         "pitch": 1.1
       },
-      "cavesandcliffsbackport:item/honeycomb/wax_on2",
+      "backportcore:shared/item/honeycomb/wax_on2",
       {
-        "name": "cavesandcliffsbackport:item/honeycomb/wax_on2",
+        "name": "backportcore:shared/item/honeycomb/wax_on2",
         "pitch": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:item/honeycomb/wax_on2",
+        "name": "backportcore:shared/item/honeycomb/wax_on2",
         "pitch": 1.1
       },
-      "cavesandcliffsbackport:item/honeycomb/wax_on3",
+      "backportcore:shared/item/honeycomb/wax_on3",
       {
-        "name": "cavesandcliffsbackport:item/honeycomb/wax_on3",
+        "name": "backportcore:shared/item/honeycomb/wax_on3",
         "pitch": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:item/honeycomb/wax_on3",
+        "name": "backportcore:shared/item/honeycomb/wax_on3",
         "pitch": 1.1
       }
     ],
@@ -673,94 +673,94 @@
   },
   "block.amethyst_block.break": {
     "sounds": [
-      "cavesandcliffsbackport:block/amethyst/break1",
-      "cavesandcliffsbackport:block/amethyst/break2",
-      "cavesandcliffsbackport:block/amethyst/break3",
-      "cavesandcliffsbackport:block/amethyst/break4"
+      "backportcore:shared/block/amethyst/break1",
+      "backportcore:shared/block/amethyst/break2",
+      "backportcore:shared/block/amethyst/break3",
+      "backportcore:shared/block/amethyst/break4"
     ],
     "subtitle": "subtitles.block.generic.break"
   },
   "block.amethyst_block.step": {
     "sounds": [
-      "cavesandcliffsbackport:block/amethyst/step1",
-      "cavesandcliffsbackport:block/amethyst/step2",
-      "cavesandcliffsbackport:block/amethyst/step3",
-      "cavesandcliffsbackport:block/amethyst/step4",
-      "cavesandcliffsbackport:block/amethyst/step5",
-      "cavesandcliffsbackport:block/amethyst/step6",
-      "cavesandcliffsbackport:block/amethyst/step7",
-      "cavesandcliffsbackport:block/amethyst/step8",
-      "cavesandcliffsbackport:block/amethyst/step9",
-      "cavesandcliffsbackport:block/amethyst/step10",
-      "cavesandcliffsbackport:block/amethyst/step11",
-      "cavesandcliffsbackport:block/amethyst/step12",
-      "cavesandcliffsbackport:block/amethyst/step13",
-      "cavesandcliffsbackport:block/amethyst/step14"
+      "backportcore:shared/block/amethyst/step1",
+      "backportcore:shared/block/amethyst/step2",
+      "backportcore:shared/block/amethyst/step3",
+      "backportcore:shared/block/amethyst/step4",
+      "backportcore:shared/block/amethyst/step5",
+      "backportcore:shared/block/amethyst/step6",
+      "backportcore:shared/block/amethyst/step7",
+      "backportcore:shared/block/amethyst/step8",
+      "backportcore:shared/block/amethyst/step9",
+      "backportcore:shared/block/amethyst/step10",
+      "backportcore:shared/block/amethyst/step11",
+      "backportcore:shared/block/amethyst/step12",
+      "backportcore:shared/block/amethyst/step13",
+      "backportcore:shared/block/amethyst/step14"
     ],
     "subtitle": "subtitles.block.generic.footsteps"
   },
   "block.amethyst_block.place": {
     "sounds": [
-      "cavesandcliffsbackport:block/amethyst/place1",
-      "cavesandcliffsbackport:block/amethyst/place2",
-      "cavesandcliffsbackport:block/amethyst/place3",
-      "cavesandcliffsbackport:block/amethyst/place4"
+      "backportcore:shared/block/amethyst/place1",
+      "backportcore:shared/block/amethyst/place2",
+      "backportcore:shared/block/amethyst/place3",
+      "backportcore:shared/block/amethyst/place4"
     ],
     "subtitle": "subtitles.block.generic.place"
   },
   "block.amethyst_block.hit": {
     "sounds": [
-      "cavesandcliffsbackport:block/amethyst/step1",
-      "cavesandcliffsbackport:block/amethyst/step2",
-      "cavesandcliffsbackport:block/amethyst/step3",
-      "cavesandcliffsbackport:block/amethyst/step4",
-      "cavesandcliffsbackport:block/amethyst/step5",
-      "cavesandcliffsbackport:block/amethyst/step6",
-      "cavesandcliffsbackport:block/amethyst/step7",
-      "cavesandcliffsbackport:block/amethyst/step8",
-      "cavesandcliffsbackport:block/amethyst/step9",
-      "cavesandcliffsbackport:block/amethyst/step10",
-      "cavesandcliffsbackport:block/amethyst/step11",
-      "cavesandcliffsbackport:block/amethyst/step12"
+      "backportcore:shared/block/amethyst/step1",
+      "backportcore:shared/block/amethyst/step2",
+      "backportcore:shared/block/amethyst/step3",
+      "backportcore:shared/block/amethyst/step4",
+      "backportcore:shared/block/amethyst/step5",
+      "backportcore:shared/block/amethyst/step6",
+      "backportcore:shared/block/amethyst/step7",
+      "backportcore:shared/block/amethyst/step8",
+      "backportcore:shared/block/amethyst/step9",
+      "backportcore:shared/block/amethyst/step10",
+      "backportcore:shared/block/amethyst/step11",
+      "backportcore:shared/block/amethyst/step12"
     ],
     "subtitle": "subtitles.block.generic.hit"
   },
   "block.amethyst_block.fall": {
     "sounds": [
-      "cavesandcliffsbackport:block/amethyst/step1",
-      "cavesandcliffsbackport:block/amethyst/step2",
-      "cavesandcliffsbackport:block/amethyst/step3",
-      "cavesandcliffsbackport:block/amethyst/step4",
-      "cavesandcliffsbackport:block/amethyst/step5",
-      "cavesandcliffsbackport:block/amethyst/step6",
-      "cavesandcliffsbackport:block/amethyst/step7",
-      "cavesandcliffsbackport:block/amethyst/step8",
-      "cavesandcliffsbackport:block/amethyst/step9",
-      "cavesandcliffsbackport:block/amethyst/step10",
-      "cavesandcliffsbackport:block/amethyst/step11",
-      "cavesandcliffsbackport:block/amethyst/step12",
-      "cavesandcliffsbackport:block/amethyst/step14"
+      "backportcore:shared/block/amethyst/step1",
+      "backportcore:shared/block/amethyst/step2",
+      "backportcore:shared/block/amethyst/step3",
+      "backportcore:shared/block/amethyst/step4",
+      "backportcore:shared/block/amethyst/step5",
+      "backportcore:shared/block/amethyst/step6",
+      "backportcore:shared/block/amethyst/step7",
+      "backportcore:shared/block/amethyst/step8",
+      "backportcore:shared/block/amethyst/step9",
+      "backportcore:shared/block/amethyst/step10",
+      "backportcore:shared/block/amethyst/step11",
+      "backportcore:shared/block/amethyst/step12",
+      "backportcore:shared/block/amethyst/step14"
     ]
   },
   "block.amethyst_cluster.break": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break1",
+        "name": "backportcore:shared/block/amethyst_cluster/break1",
         "pitch": 0.8,
         "volume": 0.8
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break2",
+        "name": "backportcore:shared/block/amethyst_cluster/break2",
         "pitch": 0.8,
         "volume": 0.8
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break3",
+        "name": "backportcore:shared/block/amethyst_cluster/break3",
         "pitch": 0.8,
         "volume": 0.8
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break4",
+        "name": "backportcore:shared/block/amethyst_cluster/break4",
         "pitch": 0.8,
         "volume": 0.8
       }
@@ -769,39 +769,39 @@
   },
   "block.amethyst_cluster.step": {
     "sounds": [
-      "cavesandcliffsbackport:block/amethyst/step1",
-      "cavesandcliffsbackport:block/amethyst/step2",
-      "cavesandcliffsbackport:block/amethyst/step3",
-      "cavesandcliffsbackport:block/amethyst/step4",
-      "cavesandcliffsbackport:block/amethyst/step5",
-      "cavesandcliffsbackport:block/amethyst/step6",
-      "cavesandcliffsbackport:block/amethyst/step7",
-      "cavesandcliffsbackport:block/amethyst/step8",
-      "cavesandcliffsbackport:block/amethyst/step9",
-      "cavesandcliffsbackport:block/amethyst/step10",
-      "cavesandcliffsbackport:block/amethyst/step11",
-      "cavesandcliffsbackport:block/amethyst/step12",
-      "cavesandcliffsbackport:block/amethyst/step13",
-      "cavesandcliffsbackport:block/amethyst/step14"
+      "backportcore:shared/block/amethyst/step1",
+      "backportcore:shared/block/amethyst/step2",
+      "backportcore:shared/block/amethyst/step3",
+      "backportcore:shared/block/amethyst/step4",
+      "backportcore:shared/block/amethyst/step5",
+      "backportcore:shared/block/amethyst/step6",
+      "backportcore:shared/block/amethyst/step7",
+      "backportcore:shared/block/amethyst/step8",
+      "backportcore:shared/block/amethyst/step9",
+      "backportcore:shared/block/amethyst/step10",
+      "backportcore:shared/block/amethyst/step11",
+      "backportcore:shared/block/amethyst/step12",
+      "backportcore:shared/block/amethyst/step13",
+      "backportcore:shared/block/amethyst/step14"
     ],
     "subtitle": "subtitles.block.generic.footsteps"
   },
   "block.amethyst_cluster.place": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place1",
+        "name": "backportcore:shared/block/amethyst_cluster/place1",
         "volume": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place2",
+        "name": "backportcore:shared/block/amethyst_cluster/place2",
         "volume": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place3",
+        "name": "backportcore:shared/block/amethyst_cluster/place3",
         "volume": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place4",
+        "name": "backportcore:shared/block/amethyst_cluster/place4",
         "volume": 0.9
       }
     ],
@@ -809,42 +809,42 @@
   },
   "block.amethyst_cluster.hit": {
     "sounds": [
-      "cavesandcliffsbackport:block/amethyst/step1",
-      "cavesandcliffsbackport:block/amethyst/step2",
-      "cavesandcliffsbackport:block/amethyst/step3",
-      "cavesandcliffsbackport:block/amethyst/step4",
-      "cavesandcliffsbackport:block/amethyst/step5",
-      "cavesandcliffsbackport:block/amethyst/step6",
-      "cavesandcliffsbackport:block/amethyst/step7",
-      "cavesandcliffsbackport:block/amethyst/step8",
-      "cavesandcliffsbackport:block/amethyst/step9",
-      "cavesandcliffsbackport:block/amethyst/step10",
-      "cavesandcliffsbackport:block/amethyst/step11",
-      "cavesandcliffsbackport:block/amethyst/step12"
+      "backportcore:shared/block/amethyst/step1",
+      "backportcore:shared/block/amethyst/step2",
+      "backportcore:shared/block/amethyst/step3",
+      "backportcore:shared/block/amethyst/step4",
+      "backportcore:shared/block/amethyst/step5",
+      "backportcore:shared/block/amethyst/step6",
+      "backportcore:shared/block/amethyst/step7",
+      "backportcore:shared/block/amethyst/step8",
+      "backportcore:shared/block/amethyst/step9",
+      "backportcore:shared/block/amethyst/step10",
+      "backportcore:shared/block/amethyst/step11",
+      "backportcore:shared/block/amethyst/step12"
     ],
     "subtitle": "subtitles.block.generic.hit"
   },
   "block.amethyst_cluster.fall": {
     "sounds": [
-      "cavesandcliffsbackport:block/amethyst/step1",
-      "cavesandcliffsbackport:block/amethyst/step2",
-      "cavesandcliffsbackport:block/amethyst/step3",
-      "cavesandcliffsbackport:block/amethyst/step4",
-      "cavesandcliffsbackport:block/amethyst/step5",
-      "cavesandcliffsbackport:block/amethyst/step6",
-      "cavesandcliffsbackport:block/amethyst/step7",
-      "cavesandcliffsbackport:block/amethyst/step8",
-      "cavesandcliffsbackport:block/amethyst/step9",
-      "cavesandcliffsbackport:block/amethyst/step10",
-      "cavesandcliffsbackport:block/amethyst/step11",
-      "cavesandcliffsbackport:block/amethyst/step12",
-      "cavesandcliffsbackport:block/amethyst/step14"
+      "backportcore:shared/block/amethyst/step1",
+      "backportcore:shared/block/amethyst/step2",
+      "backportcore:shared/block/amethyst/step3",
+      "backportcore:shared/block/amethyst/step4",
+      "backportcore:shared/block/amethyst/step5",
+      "backportcore:shared/block/amethyst/step6",
+      "backportcore:shared/block/amethyst/step7",
+      "backportcore:shared/block/amethyst/step8",
+      "backportcore:shared/block/amethyst/step9",
+      "backportcore:shared/block/amethyst/step10",
+      "backportcore:shared/block/amethyst/step11",
+      "backportcore:shared/block/amethyst/step12",
+      "backportcore:shared/block/amethyst/step14"
     ]
   },
   "block.amethyst_block.chime": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/amethyst/shimmer",
+        "name": "backportcore:shared/block/amethyst/shimmer",
         "volume": 0.2
       }
     ],
@@ -897,19 +897,19 @@
   "block.small_amethyst_bud.break": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break1",
+        "name": "backportcore:shared/block/amethyst_cluster/break1",
         "volume": 0.4
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break2",
+        "name": "backportcore:shared/block/amethyst_cluster/break2",
         "volume": 0.4
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break3",
+        "name": "backportcore:shared/block/amethyst_cluster/break3",
         "volume": 0.4
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break4",
+        "name": "backportcore:shared/block/amethyst_cluster/break4",
         "volume": 0.4
       }
     ],
@@ -918,22 +918,22 @@
   "block.small_amethyst_bud.place": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place1",
+        "name": "backportcore:shared/block/amethyst_cluster/place1",
         "pitch": 1.2,
         "volume": 0.4
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place2",
+        "name": "backportcore:shared/block/amethyst_cluster/place2",
         "pitch": 1.2,
         "volume": 0.4
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place3",
+        "name": "backportcore:shared/block/amethyst_cluster/place3",
         "pitch": 1.2,
         "volume": 0.4
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place4",
+        "name": "backportcore:shared/block/amethyst_cluster/place4",
         "pitch": 1.2,
         "volume": 0.4
       }
@@ -943,22 +943,22 @@
   "block.medium_amethyst_bud.break": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break1",
+        "name": "backportcore:shared/block/amethyst_cluster/break1",
         "pitch": 0.95,
         "volume": 0.55
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break2",
+        "name": "backportcore:shared/block/amethyst_cluster/break2",
         "pitch": 0.95,
         "volume": 0.55
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break3",
+        "name": "backportcore:shared/block/amethyst_cluster/break3",
         "pitch": 0.95,
         "volume": 0.55
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break4",
+        "name": "backportcore:shared/block/amethyst_cluster/break4",
         "pitch": 0.95,
         "volume": 0.55
       }
@@ -968,22 +968,22 @@
   "block.medium_amethyst_bud.place": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place1",
+        "name": "backportcore:shared/block/amethyst_cluster/place1",
         "pitch": 1.1,
         "volume": 0.5
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place2",
+        "name": "backportcore:shared/block/amethyst_cluster/place2",
         "pitch": 1.1,
         "volume": 0.5
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place3",
+        "name": "backportcore:shared/block/amethyst_cluster/place3",
         "pitch": 1.1,
         "volume": 0.5
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place4",
+        "name": "backportcore:shared/block/amethyst_cluster/place4",
         "pitch": 1.1,
         "volume": 0.5
       }
@@ -993,22 +993,22 @@
   "block.large_amethyst_bud.break": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break1",
+        "name": "backportcore:shared/block/amethyst_cluster/break1",
         "pitch": 0.85,
         "volume": 0.7
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break2",
+        "name": "backportcore:shared/block/amethyst_cluster/break2",
         "pitch": 0.85,
         "volume": 0.7
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break3",
+        "name": "backportcore:shared/block/amethyst_cluster/break3",
         "pitch": 0.85,
         "volume": 0.7
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/break4",
+        "name": "backportcore:shared/block/amethyst_cluster/break4",
         "pitch": 0.85,
         "volume": 0.7
       }
@@ -1018,19 +1018,19 @@
   "block.large_amethyst_bud.place": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place1",
+        "name": "backportcore:shared/block/amethyst_cluster/place1",
         "volume": 0.75
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place2",
+        "name": "backportcore:shared/block/amethyst_cluster/place2",
         "volume": 0.75
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place3",
+        "name": "backportcore:shared/block/amethyst_cluster/place3",
         "volume": 0.75
       },
       {
-        "name": "cavesandcliffsbackport:block/amethyst_cluster/place4",
+        "name": "backportcore:shared/block/amethyst_cluster/place4",
         "volume": 0.75
       }
     ],
@@ -1934,11 +1934,11 @@
   },
   "block.cave_vines.step": {
     "sounds": [
-      "cavesandcliffsbackport:block/vine/climb1",
-      "cavesandcliffsbackport:block/vine/climb2",
-      "cavesandcliffsbackport:block/vine/climb3",
-      "cavesandcliffsbackport:block/vine/climb4",
-      "cavesandcliffsbackport:block/vine/climb5"
+      "backportcore:shared/block/vine/climb1",
+      "backportcore:shared/block/vine/climb2",
+      "backportcore:shared/block/vine/climb3",
+      "backportcore:shared/block/vine/climb4",
+      "backportcore:shared/block/vine/climb5"
     ],
     "subtitle": "subtitles.block.generic.footsteps"
   },
@@ -1954,21 +1954,21 @@
   },
   "block.cave_vines.hit": {
     "sounds": [
-      "cavesandcliffsbackport:block/vine/climb1",
-      "cavesandcliffsbackport:block/vine/climb2",
-      "cavesandcliffsbackport:block/vine/climb3",
-      "cavesandcliffsbackport:block/vine/climb4",
-      "cavesandcliffsbackport:block/vine/climb5"
+      "backportcore:shared/block/vine/climb1",
+      "backportcore:shared/block/vine/climb2",
+      "backportcore:shared/block/vine/climb3",
+      "backportcore:shared/block/vine/climb4",
+      "backportcore:shared/block/vine/climb5"
     ],
     "subtitle": "subtitles.block.generic.hit"
   },
   "block.cave_vines.fall": {
     "sounds": [
-      "cavesandcliffsbackport:block/vine/climb1",
-      "cavesandcliffsbackport:block/vine/climb2",
-      "cavesandcliffsbackport:block/vine/climb3",
-      "cavesandcliffsbackport:block/vine/climb4",
-      "cavesandcliffsbackport:block/vine/climb5"
+      "backportcore:shared/block/vine/climb1",
+      "backportcore:shared/block/vine/climb2",
+      "backportcore:shared/block/vine/climb3",
+      "backportcore:shared/block/vine/climb4",
+      "backportcore:shared/block/vine/climb5"
     ]
   },
   "block.big_dripleaf.break": {
@@ -2229,7 +2229,7 @@
   },
   "block.growing_plant.crop": {
     "sounds": [
-      "cavesandcliffsbackport:mob/sheep/shear"
+      "backportcore:shared/mob/sheep/shear"
     ],
     "subtitle": "subtitles.cavesandcliffsbackport.block.growing_plant.crop"
   },
@@ -2790,31 +2790,31 @@
   },
   "item.glow_ink_sac.use": {
     "sounds": [
-      "cavesandcliffsbackport:item/ink_sac/ink_sac1",
+      "backportcore:shared/item/ink_sac/ink_sac1",
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac1",
+        "name": "backportcore:shared/item/ink_sac/ink_sac1",
         "pitch": 0.95
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac1",
+        "name": "backportcore:shared/item/ink_sac/ink_sac1",
         "pitch": 1.05
       },
-      "cavesandcliffsbackport:item/ink_sac/ink_sac2",
+      "backportcore:shared/item/ink_sac/ink_sac2",
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac2",
+        "name": "backportcore:shared/item/ink_sac/ink_sac2",
         "pitch": 0.95
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac2",
+        "name": "backportcore:shared/item/ink_sac/ink_sac2",
         "pitch": 1.05
       },
-      "cavesandcliffsbackport:item/ink_sac/ink_sac3",
+      "backportcore:shared/item/ink_sac/ink_sac3",
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac3",
+        "name": "backportcore:shared/item/ink_sac/ink_sac3",
         "pitch": 0.95
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac3",
+        "name": "backportcore:shared/item/ink_sac/ink_sac3",
         "pitch": 1.05
       }
     ],
@@ -2823,39 +2823,39 @@
   "item.ink_sac.use": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac1",
+        "name": "backportcore:shared/item/ink_sac/ink_sac1",
         "pitch": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac1",
+        "name": "backportcore:shared/item/ink_sac/ink_sac1",
         "pitch": 0.88
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac1",
+        "name": "backportcore:shared/item/ink_sac/ink_sac1",
         "pitch": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac2",
+        "name": "backportcore:shared/item/ink_sac/ink_sac2",
         "pitch": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac2",
+        "name": "backportcore:shared/item/ink_sac/ink_sac2",
         "pitch": 0.88
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac2",
+        "name": "backportcore:shared/item/ink_sac/ink_sac2",
         "pitch": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac3",
+        "name": "backportcore:shared/item/ink_sac/ink_sac3",
         "pitch": 0.85
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac3",
+        "name": "backportcore:shared/item/ink_sac/ink_sac3",
         "pitch": 0.88
       },
       {
-        "name": "cavesandcliffsbackport:item/ink_sac/ink_sac3",
+        "name": "backportcore:shared/item/ink_sac/ink_sac3",
         "pitch": 0.9
       }
     ],
@@ -2925,17 +2925,17 @@
   "entity.axolotl.splash": {
     "sounds": [
       {
-        "name": "cavesandcliffsbackport:mob/dolphin/splash1",
+        "name": "backportcore:shared/mob/dolphin/splash1",
         "pitch": 1.2,
         "volume": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:mob/dolphin/splash2",
+        "name": "backportcore:shared/mob/dolphin/splash2",
         "pitch": 1.2,
         "volume": 0.9
       },
       {
-        "name": "cavesandcliffsbackport:mob/dolphin/splash3",
+        "name": "backportcore:shared/mob/dolphin/splash3",
         "pitch": 1.2,
         "volume": 0.9
       }
@@ -2944,13 +2944,13 @@
   },
   "entity.axolotl.swim": {
     "sounds": [
-      "cavesandcliffsbackport:entity/fish/swim5",
-      "cavesandcliffsbackport:entity/fish/swim6",
-      "cavesandcliffsbackport:entity/fish/swim7",
-      "cavesandcliffsbackport:mob/dolphin/swim1",
-      "cavesandcliffsbackport:mob/dolphin/swim2",
-      "cavesandcliffsbackport:mob/dolphin/swim3",
-      "cavesandcliffsbackport:mob/dolphin/swim4"
+      "backportcore:shared/entity/fish/swim5",
+      "backportcore:shared/entity/fish/swim6",
+      "backportcore:shared/entity/fish/swim7",
+      "backportcore:shared/mob/dolphin/swim1",
+      "backportcore:shared/mob/dolphin/swim2",
+      "backportcore:shared/mob/dolphin/swim3",
+      "backportcore:shared/mob/dolphin/swim4"
     ],
     "subtitle": "subtitles.cavesandcliffsbackport.entity.axolotl.swim"
   },
@@ -2964,26 +2964,17 @@
   },
   "item.bucket.empty_axolotl": {
     "sounds": [
-      "cavesandcliffsbackport:item/bucket/empty_fish1",
-      "cavesandcliffsbackport:item/bucket/empty_fish2",
-      "cavesandcliffsbackport:item/bucket/empty_fish3"
+      "backportcore:shared/item/bucket/empty_fish1",
+      "backportcore:shared/item/bucket/empty_fish2",
+      "backportcore:shared/item/bucket/empty_fish3"
     ],
     "subtitle": "subtitles.item.bucket.empty"
   },
   "music_disc.otherside": {
-    "sounds": [
-      {
-        "name": "cavesandcliffsbackport:records/otherside",
-        "stream": true
-      }
-    ]
+    "sounds": []
   },
   "music.overworld.lush_caves": {
     "sounds": [
-      {
-        "name": "cavesandcliffsbackport:music/game/an_ordinary_day",
-        "stream": true
-      },
       {
         "name": "minecraft:music/game/calm1",
         "stream": true
@@ -2997,21 +2988,6 @@
         "stream": true
       },
       {
-        "name": "cavesandcliffsbackport:music/game/floating_dream",
-        "stream": true
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/left_to_bloom",
-        "stream": true,
-        "volume": 0.4,
-        "weight": 2
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/one_more_day",
-        "stream": true,
-        "volume": 0.4
-      },
-      {
         "name": "minecraft:music/game/piano3",
         "stream": true
       }
@@ -3019,10 +2995,6 @@
   },
   "music.overworld.dripstone_caves": {
     "sounds": [
-      {
-        "name": "cavesandcliffsbackport:music/game/an_ordinary_day",
-        "stream": true
-      },
       {
         "name": "minecraft:music/game/hal1",
         "stream": true
@@ -3032,23 +3004,12 @@
         "stream": true
       },
       {
-        "name": "cavesandcliffsbackport:music/game/infinite_amethyst",
-        "stream": true,
-        "volume": 0.4
-      },
-      {
         "name": "minecraft:music/game/nuance1",
         "stream": true
       },
       {
         "name": "minecraft:music/game/nuance2",
         "stream": true
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/wending",
-        "stream": true,
-        "volume": 0.4,
-        "weight": 2
       }
     ]
   },
@@ -3069,17 +3030,6 @@
       {
         "name": "minecraft:music/game/hal4",
         "stream": true
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/left_to_bloom",
-        "stream": true,
-        "volume": 0.4
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/one_more_day",
-        "stream": true,
-        "volume": 0.4,
-        "weight": 2
       }
     ]
   },
@@ -3098,16 +3048,6 @@
         "stream": true
       },
       {
-        "name": "cavesandcliffsbackport:music/game/comforting_memories",
-        "stream": true,
-        "volume": 0.4
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/infinite_amethyst",
-        "stream": true,
-        "volume": 0.4
-      },
-      {
         "name": "minecraft:music/game/nuance1",
         "stream": true
       },
@@ -3118,21 +3058,11 @@
       {
         "name": "minecraft:music/game/piano3",
         "stream": true
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/wending",
-        "stream": true,
-        "volume": 0.4
       }
     ]
   },
   "music.overworld.snowy_slopes": {
     "sounds": [
-      {
-        "name": "cavesandcliffsbackport:music/game/an_ordinary_day",
-        "stream": true,
-        "volume": 0.4
-      },
       {
         "name": "minecraft:music/game/hal1",
         "stream": true
@@ -3144,26 +3074,11 @@
       {
         "name": "minecraft:music/game/hal3",
         "stream": true
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/one_more_day",
-        "stream": true,
-        "volume": 0.4
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/stand_tall",
-        "stream": true,
-        "volume": 0.4
       }
     ]
   },
   "music.overworld.jagged_peaks": {
     "sounds": [
-      {
-        "name": "cavesandcliffsbackport:music/game/floating_dream",
-        "stream": true,
-        "volume": 0.4
-      },
       {
         "name": "minecraft:music/game/hal1",
         "stream": true
@@ -3191,16 +3106,6 @@
       {
         "name": "minecraft:music/game/piano3",
         "stream": true
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/stand_tall",
-        "stream": true,
-        "volume": 0.4
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/wending",
-        "stream": true,
-        "volume": 0.4
       }
     ]
   },
@@ -3233,12 +3138,6 @@
       {
         "name": "minecraft:music/game/piano3",
         "stream": true
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/stand_tall",
-        "stream": true,
-        "volume": 0.4,
-        "weight": 2
       }
     ]
   },
@@ -3271,17 +3170,6 @@
       {
         "name": "minecraft:music/game/piano3",
         "stream": true
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/stand_tall",
-        "stream": true,
-        "volume": 0.4,
-        "weight": 2
-      },
-      {
-        "name": "cavesandcliffsbackport:music/game/wending",
-        "stream": true,
-        "volume": 0.4
       }
     ]
   }
