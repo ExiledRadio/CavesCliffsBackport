@@ -17,3 +17,19 @@ Thumbs.db
 
 __pycache__/
 /deps/
+
+# Plans and internal docs stay local (2026-12-02)
+/ARCHITECTURE.md
+/docs/CAVE_OVERRIDE.md
+/docs/CAVE_WEIGHTS.md
+/docs/CORE_REQUESTS.md
+/docs/CREATIVE_TABS.md
+/docs/EXTENDED_HEIGHT.md
+/docs/FFD_WORLDS.md
+/docs/MODDED_ORE_VEINS.md
+/docs/MODDED_RAW_ORES.md
+/docs/PLAN.md
+/docs/SESSION_BRIEFS.md
+/docs/TERRAIN_CORE.md
+/docs/streams/
+/logs/
