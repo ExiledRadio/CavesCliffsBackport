@@ -231,21 +231,47 @@ public final class CaveOverride {
         return null;
     }
 
-    /** The neighbor chunks' columns beside this chunk's sides, as block codes (LegacyCaves.carve's outside). */
+    /**
+     * The neighbor chunks' columns beside this chunk's sides, as block codes (LegacyCaves.carve's outside). Water or lava
+     * the neighbor's own carve made (its ring record) reads as air: only original water and lava (lakes, rivers, the
+     * sea) stop this chunk's carve at the side. Counting the neighbor's cave water and lava too walled every cave pool
+     * and lava lake that crossed a chunk side with a line of stone along the chunk grid.
+     */
     private static void readSides(Work w, World world, int cx, int cz) {
         int[][] off = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        Map<Long, Ring> rings;
+        synchronized (RINGS) {
+            rings = RINGS.get(world);
+        }
+        char air = code(w, net.minecraft.init.Blocks.AIR.getDefaultState());
+        java.util.BitSet carved = new java.util.BitSet(1 << 16);
         for (int s = 0; s < 4; s++) {
-            Chunk n = loaded(world, cx + off[s][0], cz + off[s][1]);
+            int nx = cx + off[s][0];
+            int nz = cz + off[s][1];
+            Chunk n = loaded(world, nx, nz);
             if (n == null) {
                 w.sides[s] = null;
                 continue;
+            }
+            Ring ring = null;
+            if (rings != null) {
+                synchronized (RINGS) {
+                    ring = rings.get(key(nx, nz));
+                }
+            }
+            carved.clear();
+            if (ring != null) {
+                for (int i = 0; i < ring.n; i++) {
+                    carved.set(ring.at[i]);
+                }
             }
             char[] plane = w.outside[s];
             for (int along = 0; along < 16; along++) {
                 int x = s == 0 ? 15 : s == 1 ? 0 : along;
                 int z = s == 2 ? 15 : s == 3 ? 0 : along;
                 for (int y = 0; y < 256; y++) {
-                    plane[along * 256 + y] = code(w, n.getBlockState(x, y, z));
+                    IBlockState state = n.getBlockState(x, y, z);
+                    plane[along * 256 + y] = liquid(state) && carved.get((x << 12) | (z << 8) | y) ? air : code(w, state);
                 }
             }
             w.sides[s] = plane;
