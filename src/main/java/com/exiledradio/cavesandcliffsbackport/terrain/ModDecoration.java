@@ -114,7 +114,7 @@ final class ModDecoration {
         // Plenty's trees and plants stand on the block at the height map (a snow layer there, so its fertile ground
         // check failed and the snowy coniferous forest was bare): the population area's snow comes off for the
         // biome's decoration and is laid again after it, as 1.12 and 1.18 both snow last.
-        boolean thawed = thaw(world, pos);
+        java.util.List<BlockPos> thawed = thaw(world, pos);
         decorating++;
         try {
             biome.decorate(world, rand, pos);
@@ -127,7 +127,15 @@ final class ModDecoration {
             }
         } finally {
             decorating--;
-            if (thawed) {
+            if (!thawed.isEmpty()) {
+                // The snow goes back exactly where it came off (deciding again by canSnowAt left square gaps), unless
+                // the decoration put something there; then freeze_top_layer snows what the decoration added.
+                net.minecraft.block.state.IBlockState snow = Blocks.SNOW_LAYER.getDefaultState();
+                for (BlockPos at : thawed) {
+                    if (world.isAirBlock(at) && Blocks.SNOW_LAYER.canPlaceBlockAt(world, at)) {
+                        world.setBlockState(at, snow, 2);
+                    }
+                }
                 com.exiledradio.backportcore.structure.FreezeTopLayer.area(world, pos.getX() >> 4, pos.getZ() >> 4);
             }
         }
@@ -137,10 +145,10 @@ final class ModDecoration {
      * Takes the single snow layers off the top of the chunk's population area (16 by 16 from 8 blocks in, where
      * 1.12's decoration places), for {@link #decorateModded}.
      *
-     * @return true if any came off (the area is frozen again after the decoration)
+     * @return where they came off (laid again after the decoration)
      */
-    private static boolean thaw(World world, BlockPos pos) {
-        boolean any = false;
+    private static java.util.List<BlockPos> thaw(World world, BlockPos pos) {
+        java.util.List<BlockPos> cleared = new java.util.ArrayList<BlockPos>();
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int x = pos.getX() + 8; x < pos.getX() + 24; x++) {
             for (int z = pos.getZ() + 8; z < pos.getZ() + 24; z++) {
@@ -148,11 +156,11 @@ final class ModDecoration {
                 net.minecraft.block.state.IBlockState state = world.getBlockState(at);
                 if (state.getBlock() == Blocks.SNOW_LAYER && state.getValue(net.minecraft.block.BlockSnow.LAYERS) == 1) {
                     world.setBlockState(at, Blocks.AIR.getDefaultState(), 2);
-                    any = true;
+                    cleared.add(at.toImmutable());
                 }
             }
         }
-        return any;
+        return cleared;
     }
 
     /**
