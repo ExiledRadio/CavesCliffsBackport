@@ -1,3 +1,7 @@
+# 1.4.2
+
+*   Other mods' deepslate ores show a higher-resolution resource pack's deepslate (32x and up) at its own resolution behind the ore. Before, the pack's deepslate was shrunk to the ore texture's 16x. The ore's specks are enlarged by whole pixels, without blur. This also covers packs made for 1.13 to 26.x, which Backport Core 1.8.0 reads.
+
 # 1.4.1
 
 *   Fixed: with Phosphor, a Caves & Cliffs world could crash in the world tick (`Chunk.recheckGapsGetLowestHeight`) near the edge of the chunks a client had loaded.
