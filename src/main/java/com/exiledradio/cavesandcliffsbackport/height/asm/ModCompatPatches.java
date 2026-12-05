@@ -542,4 +542,30 @@ final class ModCompatPatches {
                     new org.objectweb.asm.tree.InsnNode(Opcodes.IRETURN))));
         }
     }
+
+    /**
+     * OTG's {@code ServerTickHandler.tryTeleportPlayer}: a preset's {@code DimensionBelowHeight} and
+     * {@code DimensionAboveHeight} (RLCraft Dregora: below y 0 into the Underneath) count from the world's own bottom
+     * and top, so in a world from y -64 to 319 the player falls through below y -64, not below 0. Unchanged in a world
+     * of 0-255.
+     */
+    static final class OtgTeleportPatch extends ModPatch {
+        OtgTeleportPatch() {
+            super("com.pg85.otg.forge.events.server.ServerTickHandler", "OtgTeleport");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            String player = "Lnet/minecraft/entity/player/EntityPlayer;";
+            MethodNode m = method(node, "tryTeleportPlayer", "tryTeleportPlayer", "(" + player + ")V");
+            for (String which : new String[] {"Below", "Above"}) {
+                for (AbstractInsnNode n : expect("tryTeleportPlayer." + which, m, 1,
+                        own(Opcodes.GETFIELD, "Dimension" + which + "Height"))) {
+                    m.instructions.insert(n, list(new VarInsnNode(Opcodes.ALOAD, 1),
+                            new MethodInsnNode(Opcodes.INVOKESTATIC, OtgMaterialPatch.OTG_HOOKS,
+                                    "teleport" + which, "(I" + player + ")I", false)));
+                }
+            }
+        }
+    }
 }
