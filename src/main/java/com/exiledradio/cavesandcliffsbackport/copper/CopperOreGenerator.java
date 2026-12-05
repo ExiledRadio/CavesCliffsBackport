@@ -47,7 +47,8 @@ public final class CopperOreGenerator implements IWorldGenerator {
     public static int vein(World world, Random random, BlockPos at, int size) {
         Block ore = Owners.ourBlock("copper_ore");
         Block deepOre = Owners.ourBlock("deepslate_copper_ore");
-        Block deepslate = Owners.ourBlock("deepslate");
+        // Ours, or (deepslate off) another mod's: copper there is deepslate copper ore all the same.
+        Block deepslate = com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateContent.host();
         if (ore == null || size <= 0) {
             return 0;
         }

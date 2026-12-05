@@ -123,6 +123,7 @@ public final class SelfTestRunner {
             new LocateBiomesSelfTest(),
             new GoatCarrySelfTest(),
             new WaterSpillSelfTest(),
+            new GroupsOffSelfTest(),
     };
 
     private final List<String> wanted;

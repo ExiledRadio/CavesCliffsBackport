@@ -86,7 +86,12 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
     // ---------------------------------------------------------------------------------------------
     // Faces
 
-    /** @return the state with exactly these faces, or air for none */
+    /** @return whether the four blocks are registered (the lush stream is on) */
+    public static boolean registered() {
+        return BLOCKS[0] != null;
+    }
+
+    /** @return the state with exactly these faces, or air for none; only while {@link #registered()} */
     public static IBlockState of(int mask) {
         mask &= 63;
         if (mask == 0) {

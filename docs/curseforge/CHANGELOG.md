@@ -6,6 +6,10 @@
 *   Sound effects and title panoramas shared with other backports now come from Backport Core, so the jar is smaller. Nothing sounds or looks different.
 *   Needs Backport Core 1.7.0 or later.
 *   Fixed: deepslate placed with `/fill` or `/setblock` without a data value, or by other mods, lay on its side. It now stands upright, as vanilla's. Generated deepslate and deepslate placed by hand were already right.
+*   **Deepslate ores on their own switch** (`deepslate.ores`, on by default): with `deepslate.enabled` off they still generate, in another mod's deepslate, so a pack can take deepslate from another mod and keep these ores and other mods' deepslate ores. Off, stone ores stay stone ores in deepslate.
+*   Fixed: with this mod's deepslate off, Caves & Cliffs worlds left empty ore-shaped holes in the deepslate below y 0 (another mod's deepslate, or none). Deepslate ores, infested deepslate and the veins' raw ore blocks had no block to become and turned to air. They now follow the deepslate that is there: this mod's ores, or stone ores, or stone where no deepslate is installed. Dripstone, moss and rooted dirt of streams switched off become stone and dirt instead of holes too. New chunks only.
+*   Fixed: a Caves & Cliffs world with lush caves switched off crashed as it was created (`BlockGlowLichen`, in 1.2.1 too). Every block stream can now be off in a Caves & Cliffs world: what its blocks were turns to the nearest 1.12 block (an amethyst geode's inside to stone, azalea leaves to oak leaves) or to nothing for a plant (lichen, vines, dripleaf, spore blossoms, buds), and a waterlogged one to the water it stood in.
+*   Fixed: kelp floating in the ocean in Caves & Cliffs worlds with a kelp mod that has one block for the whole stalk (Oceanic Expanse) and no Update Aquatic Backport. Only the tips generated; the stalks under them now do too.
 
 # 1.3.0
 

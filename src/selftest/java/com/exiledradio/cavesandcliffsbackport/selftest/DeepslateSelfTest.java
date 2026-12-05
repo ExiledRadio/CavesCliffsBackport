@@ -57,7 +57,43 @@ public final class DeepslateSelfTest implements SelfTest {
         walls(c);
         slabs(c);
         layer(c);
+        oresAlone(c);
         generated(c);
+    }
+
+    /**
+     * deepslate.ores without the rest (DeepslateLayer.oresOnly, run here with our deepslate as the host): a vein that
+     * touches the deepslate becomes deepslate ore, all of it, and nothing else changes.
+     */
+    private void oresAlone(Check c) {
+        BlockPos o = c.area();
+        Chunk chunk = c.world.getChunk(o);
+        int bx = chunk.x << 4, bz = chunk.z << 4;
+        IBlockState deep = DeepslateContent.hostState();
+        c.ok(deep != null && deep.getBlock() == DeepslateContent.deepslate, "the host deepslate is ours while ours is on");
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = 120; y < 130; y++) {
+                    boolean blob = x >= 2 && x <= 6 && z >= 2 && z <= 6 && y >= 122 && y <= 126;
+                    c.world.setBlockState(new BlockPos(bx + x, y, bz + z), blob ? deep : Blocks.STONE.getDefaultState(), 2 | 16);
+                }
+            }
+        }
+        // A vein from inside the blob out into the stone, and a lone ore away from it.
+        int[][] vein = {{4, 124, 4}, {4, 124, 5}, {4, 124, 6}, {4, 124, 7}, {4, 124, 8}, {5, 124, 8}};
+        for (int[] v : vein) {
+            c.world.setBlockState(new BlockPos(bx + v[0], v[1], bz + v[2]), Blocks.IRON_ORE.getDefaultState(), 2 | 16);
+        }
+        c.world.setBlockState(new BlockPos(bx + 12, 124, bz + 12), Blocks.GOLD_ORE.getDefaultState(), 2 | 16);
+        int mask = DeepslateLayer.oresOnly(chunk);
+        c.ok(mask != 0, "the pass changed a section");
+        for (int[] v : vein) {
+            c.eq(b("deepslate_iron_ore"), c.world.getBlockState(new BlockPos(bx + v[0], v[1], bz + v[2])).getBlock(),
+                    "vein touching deepslate is deepslate ore at " + v[0] + "," + v[2]);
+        }
+        c.eq(Blocks.GOLD_ORE, c.world.getBlockState(new BlockPos(bx + 12, 124, bz + 12)).getBlock(), "a lone ore in stone stays");
+        c.eq(DeepslateContent.deepslate, c.world.getBlockState(new BlockPos(bx + 2, 122, bz + 2)).getBlock(), "the deepslate stays");
+        c.eq(Blocks.STONE, c.world.getBlockState(new BlockPos(bx + 10, 124, bz + 10)).getBlock(), "stone stays stone");
     }
 
     private void registration(Check c) {
@@ -65,8 +101,9 @@ public final class DeepslateSelfTest implements SelfTest {
         c.eq(EnumFacing.Axis.Y, DeepslateContent.deepslate.getDefaultState().getValue(BlockRotatedPillar.AXIS), "deepslate's default state is axis=y");
         c.eq(EnumFacing.Axis.Y, DeepslateContent.infestedDeepslate.getDefaultState().getValue(BlockRotatedPillar.AXIS), "infested deepslate's default state is axis=y");
         c.eq(37, DeepslateContent.all().size(), "block count");
-        c.eq(new java.util.TreeSet<String>(DeepslateContent.BLOCKS.keySet()),
-                new java.util.TreeSet<String>(java.util.Arrays.asList(DeepslateContent.blockNames())), "pre-init name list matches registration");
+        java.util.Set<String> declared = new java.util.TreeSet<String>(java.util.Arrays.asList(DeepslateContent.blockNames()));
+        declared.addAll(java.util.Arrays.asList(DeepslateContent.oreNames()));
+        c.eq(new java.util.TreeSet<String>(DeepslateContent.BLOCKS.keySet()), declared, "pre-init name lists match registration");
         for (Block block : DeepslateContent.all()) {
             for (IBlockState s : block.getBlockState().getValidStates()) {
                 int meta = block.getMetaFromState(s);

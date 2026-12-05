@@ -210,8 +210,11 @@ public final class ModdedRawOres {
 
     private static List<String> names() {
         List<String> out = new ArrayList<String>();
-        out.add("Iron");
-        out.add("Gold");
+        if (DeepslateContent.enabled()) {
+            // Raw iron and gold are the deepslate stream's (deepslate.enabled); with only its ores on there are none.
+            out.add("Iron");
+            out.add("Gold");
+        }
         for (String k : KNOWN) {
             out.add(k);
         }
