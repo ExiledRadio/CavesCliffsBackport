@@ -168,7 +168,17 @@ public class BlockSmallDripleaf extends BlockLushPlant implements IGrowable, ISh
 
     @Override
     public boolean canGrow(World world, BlockPos pos, IBlockState state, boolean isClient) {
-        return true;
+        return hasOtherHalf(world, pos, state);
+    }
+
+    /**
+     * 26.4 Release Candidate 1's {@code hasOtherHalf} (MC-313609): bone meal works only on a whole small dripleaf. A lone
+     * upper half would otherwise turn the block under it into a big dripleaf.
+     */
+    private boolean hasOtherHalf(IBlockAccess world, BlockPos pos, IBlockState state) {
+        boolean upper = state.getValue(UPPER);
+        IBlockState other = world.getBlockState(upper ? pos.down() : pos.up());
+        return other.getBlock() == this && other.getValue(UPPER) != upper;
     }
 
     @Override
@@ -178,6 +188,9 @@ public class BlockSmallDripleaf extends BlockLushPlant implements IGrowable, ISh
 
     @Override
     public void grow(World world, Random rand, BlockPos pos, IBlockState state) {
+        if (!hasOtherHalf(world, pos, state)) {
+            return;
+        }
         // 1.18.2: a big dripleaf grows in its place (it may replace small dripleaf), keeping any water there.
         BlockPos lower = state.getValue(UPPER) ? pos.down() : pos;
         EnumFacing facing = state.getValue(FACING);

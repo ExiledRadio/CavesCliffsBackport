@@ -1,5 +1,6 @@
 # 1.4.1
 
+*   Fixed: bone meal on a lone top half of a small dripleaf turned the block under it into a big dripleaf. Bone meal now needs a whole small dripleaf, as in 26.4.
 *   Fixed: with Phosphor, a Caves & Cliffs world could crash in the world tick (`Chunk.recheckGapsGetLowestHeight`) near the edge of the chunks a client had loaded.
 
 # 1.4.0
