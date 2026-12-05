@@ -1,3 +1,7 @@
+# 1.4.1
+
+*   Fixed: with Phosphor, a Caves & Cliffs world could crash in the world tick (`Chunk.recheckGapsGetLowestHeight`) near the edge of the chunks a client had loaded.
+
 # 1.4.0
 
 *   **Deepslate ores on their own switch** (`deepslate.ores`, on by default): with `deepslate.enabled` off they still generate, in another mod's deepslate, so a pack can take deepslate from another mod and keep these ores and other mods' deepslate ores. Off, stone ores stay stone ores in deepslate.

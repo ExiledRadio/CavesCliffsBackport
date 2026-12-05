@@ -286,6 +286,24 @@ final class PhosphorPatches {
             for (AbstractInsnNode n : expect("relightBlock.bottom", m, 1, iload(5), op(Opcodes.IFLE))) {
                 compareWith(m, next(n), worldInt(list(new VarInsnNode(Opcodes.ALOAD, 0), copy(world)), "minY"));
             }
+
+            // recheckGaps' guard, World.isAreaLoaded(center, 16), is always true on a client (WorldClient counts a
+            // missing chunk as loaded), so its WorldChunkSlice handed recheckGapsGetLowestHeight a null neighbor.
+            // Not a height site: a build without it is left as it is.
+            int guards = 0;
+            for (MethodNode gaps : node.methods) {
+                if (!is(gaps.name, "recheckGaps", "func_150803_c") || !"(Z)V".equals(gaps.desc)) {
+                    continue;
+                }
+                for (AbstractInsnNode n : gaps.instructions.toArray()) {
+                    if (n.getOpcode() == Opcodes.INVOKEVIRTUAL && is(((MethodInsnNode) n).name, "isAreaLoaded", "func_175697_a")
+                            && ("(" + POS + "I)Z").equals(((MethodInsnNode) n).desc)) {
+                        gaps.instructions.set(n, ph("gapsLoaded", "(" + WORLD_DESC + POS + "I)Z"));
+                        guards++;
+                    }
+                }
+            }
+            HeightCorePlugin.LOG.info("Extended height: Phosphor recheckGaps loaded-neighbor guard: {} site(s).", guards);
         }
     }
 }

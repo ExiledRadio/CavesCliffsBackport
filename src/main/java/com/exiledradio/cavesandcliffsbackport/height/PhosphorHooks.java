@@ -3,6 +3,7 @@ package com.exiledradio.cavesandcliffsbackport.height;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.IChunkProvider;
 
 import javax.annotation.Nullable;
 
@@ -67,6 +68,26 @@ public final class PhosphorHooks {
     @Nullable
     public static Chunk inWorld(@Nullable Chunk chunk, World world, BlockPos pos) {
         return chunk != null && Heights.inside(world, pos.getY()) ? chunk : null;
+    }
+
+    /**
+     * {@code MixinChunk.recheckGaps}: its {@code World.isAreaLoaded(center, radius)} guard, and every chunk in that box
+     * held. A client's {@code isAreaLoaded} answers true for chunks it has not received, and Phosphor's
+     * {@code WorldChunkSlice} then reads null for them.
+     */
+    public static boolean gapsLoaded(World world, BlockPos center, int radius) {
+        if (!world.isAreaLoaded(center, radius)) {
+            return false;
+        }
+        IChunkProvider provider = world.getChunkProvider();
+        for (int cx = (center.getX() - radius) >> 4; cx <= (center.getX() + radius) >> 4; cx++) {
+            for (int cz = (center.getZ() - radius) >> 4; cz <= (center.getZ() + radius) >> 4; cz++) {
+                if (provider.getLoadedChunk(cx, cz) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** {@code LightingHooks}: {@code 1 << sectionY}, a section's boundary flag bit. */
