@@ -61,6 +61,9 @@ public final class DeepslateSelfTest implements SelfTest {
     }
 
     private void registration(Check c) {
+        // /fill and /setblock with no data value, and other mods' code, use the default state: upright, as vanilla.
+        c.eq(EnumFacing.Axis.Y, DeepslateContent.deepslate.getDefaultState().getValue(BlockRotatedPillar.AXIS), "deepslate's default state is axis=y");
+        c.eq(EnumFacing.Axis.Y, DeepslateContent.infestedDeepslate.getDefaultState().getValue(BlockRotatedPillar.AXIS), "infested deepslate's default state is axis=y");
         c.eq(37, DeepslateContent.all().size(), "block count");
         c.eq(new java.util.TreeSet<String>(DeepslateContent.BLOCKS.keySet()),
                 new java.util.TreeSet<String>(java.util.Arrays.asList(DeepslateContent.blockNames())), "pre-init name list matches registration");
@@ -356,7 +359,7 @@ public final class DeepslateSelfTest implements SelfTest {
             }
         }
         DeepslateLayer.sweep(w);
-        int done = 0, pending = 0, deep = 0, stoneLow = 0, deepOres = 0, tuff = 0, stoneOresLow = 0;
+        int done = 0, pending = 0, deep = 0, stoneLow = 0, deepOres = 0, tuff = 0, stoneOresLow = 0, sideways = 0;
         for (int x = 0; x <= 3; x++) {
             for (int z = 0; z <= 3; z++) {
                 Chunk chunk = w.getChunk(base + x, base + z);
@@ -372,9 +375,11 @@ public final class DeepslateSelfTest implements SelfTest {
                 for (int bx = 0; bx < 16; bx++) {
                     for (int bz = 0; bz < 16; bz++) {
                         for (int y = 1; y < 16; y++) {
-                            Block got = chunk.getBlockState(bx, y, bz).getBlock();
-                            if (got == DeepslateContent.deepslate) {
+                            IBlockState gotState = chunk.getBlockState(bx, y, bz);
+                            Block got = gotState.getBlock();
+                            if (got == DeepslateContent.deepslate || got == DeepslateContent.infestedDeepslate) {
                                 deep++;
+                                sideways += gotState.getValue(BlockRotatedPillar.AXIS) != EnumFacing.Axis.Y ? 1 : 0;
                             } else if (got == Blocks.STONE && y < 8) {
                                 stoneLow++;
                                 if (where.length() < 200) {
@@ -402,6 +407,7 @@ public final class DeepslateSelfTest implements SelfTest {
         c.ok(done >= 9, "the inner chunks of a generated area are converted: " + done);
         c.ok(deep > done * 1000, "lots of deepslate: " + deep);
         c.eq(0, stoneLow, "no stone below y 8 in converted chunks");
+        c.eq(0, sideways, "every generated deepslate block is axis=y, as vanilla's");
         c.eq(0, stoneOresLow, "no stone ores below y 8 in converted chunks");
         c.ok(deepOres > done * 2, "deepslate ores generated: " + deepOres);
         c.ok(tuff > 0, "tuff blobs: " + tuff);
