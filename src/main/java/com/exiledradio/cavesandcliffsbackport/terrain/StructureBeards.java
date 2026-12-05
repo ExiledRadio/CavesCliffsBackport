@@ -108,8 +108,8 @@ final class StructureBeards implements Pipeline.BeardSource {
         }
     }
 
-    /** 1.18.2's noise effects: beard_thin is its BEARD, bury its BURY; 1.19's beard_box (ancient cities) is added; 1.21's
-     * encapsulate it has not. */
+    /** 1.18.2's noise effects: beard_thin is its BEARD, bury its BURY; 1.19's beard_box (ancient cities) and 1.21's
+     * encapsulate (trial chambers) are added. */
     private int effect(TerrainAdaptation.Entry e) {
         switch (e.adaptation) {
             case BEARD_THIN:
@@ -118,6 +118,8 @@ final class StructureBeards implements Pipeline.BeardSource {
                 return Beardifier.BURY;
             case BEARD_BOX:
                 return Beardifier.BEARD_BOX;
+            case ENCAPSULATE:
+                return Beardifier.ENCAPSULATE;
             case NONE:
                 return Beardifier.NONE;
             default:
