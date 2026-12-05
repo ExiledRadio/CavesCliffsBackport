@@ -8375,14 +8375,14 @@ I farmers_future_delight:white_candle * cavesandcliffsbackport:white_candle *
 I farmers_future_delight:white_dye * minecraft:dye 15
 I farmers_future_delight:wither_rose * villagerbackport:wither_rose *
 I farmers_future_delight:yellow_candle * cavesandcliffsbackport:yellow_candle *
-R ENCHANTMENTS farmers_future_delight:soul_speed netherupdatebackport:soul_speed
-R ENCHANTMENTS farmers_future_delight:loyalty updateaquaticbackport:loyalty
-R ENCHANTMENTS farmers_future_delight:impaling updateaquaticbackport:impaling
-R ENCHANTMENTS farmers_future_delight:riptide updateaquaticbackport:riptide
-R ENCHANTMENTS farmers_future_delight:channeling updateaquaticbackport:channeling
-R ENCHANTMENTS farmers_future_delight:multishot villagerbackport:multishot
-R ENCHANTMENTS farmers_future_delight:piercing villagerbackport:piercing
-R ENCHANTMENTS farmers_future_delight:quick_charge villagerbackport:quick_charge
+R ENCHANTMENTS farmers_future_delight:soul_speed minecraft:soul_speed
+R ENCHANTMENTS farmers_future_delight:loyalty minecraft:loyalty
+R ENCHANTMENTS farmers_future_delight:impaling minecraft:impaling
+R ENCHANTMENTS farmers_future_delight:riptide minecraft:riptide
+R ENCHANTMENTS farmers_future_delight:channeling minecraft:channeling
+R ENCHANTMENTS farmers_future_delight:multishot minecraft:multishot
+R ENCHANTMENTS farmers_future_delight:piercing minecraft:piercing
+R ENCHANTMENTS farmers_future_delight:quick_charge minecraft:quick_charge
 R POTIONS farmers_future_delight:bad_omen villagerbackport:bad_omen
 R POTIONS farmers_future_delight:raid_omen villagerbackport:raid_omen
 R POTIONS farmers_future_delight:hero_of_the_village villagerbackport:hero_of_the_village

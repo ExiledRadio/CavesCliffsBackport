@@ -138,7 +138,7 @@ public final class Lightning {
     /** @return whether this is Update Aquatic Backport's trident with Channeling */
     static boolean channeling(Entity projectile) {
         net.minecraft.enchantment.Enchantment channeling = net.minecraftforge.fml.common.registry.ForgeRegistries.ENCHANTMENTS.getValue(
-                new net.minecraft.util.ResourceLocation("updateaquaticbackport", "channeling"));
+                new net.minecraft.util.ResourceLocation("minecraft", "channeling"));
         if (channeling == null || !"updateaquaticbackport".equals(net.minecraft.entity.EntityList.getKey(projectile) == null ? null
                 : net.minecraft.entity.EntityList.getKey(projectile).getNamespace())) {
             return false;
