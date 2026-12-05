@@ -51,4 +51,17 @@ public final class OtgHooks {
             return null;
         }
     }
+
+    /**
+     * OTG's {@code DimensionBelowHeight} in {@code ServerTickHandler.tryTeleportPlayer} (patch {@code OtgTeleportPatch}):
+     * counted from the world's bottom, so a preset's "below y 0" is "below y -64" in a world from y -64.
+     */
+    public static int teleportBelow(int configured, net.minecraft.entity.player.EntityPlayer player) {
+        return player == null ? configured : configured + Heights.minY(player.world);
+    }
+
+    /** OTG's {@code DimensionAboveHeight}: counted from the world's top (256 in a world of 0-255). */
+    public static int teleportAbove(int configured, net.minecraft.entity.player.EntityPlayer player) {
+        return player == null ? configured : configured + Heights.maxY(player.world) - 256;
+    }
 }
