@@ -93,6 +93,7 @@ public final class CavesAndCliffsBackport {
     public void init(FMLInitializationEvent event) {
         com.exiledradio.cavesandcliffsbackport.height.DefaultWorldType.serverInit();
         com.exiledradio.cavesandcliffsbackport.common.Compat.init();
+        com.exiledradio.cavesandcliffsbackport.common.YungsLawCompat.init();
         com.exiledradio.cavesandcliffsbackport.changes.Mineshafts.init();
         com.exiledradio.cavesandcliffsbackport.caves.CaveWeights.init();
         com.exiledradio.cavesandcliffsbackport.changes.SmallChanges.init();
@@ -126,6 +127,7 @@ public final class CavesAndCliffsBackport {
 
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
+        com.exiledradio.cavesandcliffsbackport.common.YungsLawCompat.serverStarting();
         event.registerServerCommand(new com.exiledradio.cavesandcliffsbackport.upgrade.UpgradeCommand());
     }
 

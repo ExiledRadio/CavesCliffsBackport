@@ -285,6 +285,11 @@ public final class DeepslateLayer implements IWorldGenerator {
         return swaps;
     }
 
+    /** Stone ore state to its deepslate form, every ore the layer swaps (read only). */
+    public static Map<IBlockState, IBlockState> oreTwins() {
+        return java.util.Collections.unmodifiableMap(oreSwaps());
+    }
+
     /** {@link #swaps()} less the rock: the ores alone. */
     private static Map<IBlockState, IBlockState> oreSwaps() {
         swaps();
