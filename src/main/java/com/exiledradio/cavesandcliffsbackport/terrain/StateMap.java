@@ -586,7 +586,9 @@ public final class StateMap {
      * A block registered under this 1.18 name: this mod's, then vanilla's, then any other mod's (Village &amp; Pillage's
      * bamboo, sweet berry bush, cornflower and lily of the valley; Buzzy Bees' bee nest; Update Aquatic's kelp and
      * coral). Of two mods' copies, the one Backport Core's duplicate hiding keeps (Village &amp; Pillage's or Future
-     * MC's sweet berry bush, as its settings say), else the first by id.
+     * MC's sweet berry bush, as its settings say), else a backport family member's, else the first by id. A mod
+     * outside the family can use a 1.18 name for something else: Lost Infinity's {@code lostinfinity:kelp} is a dry
+     * plant for its own dimension, and sorted before Update Aquatic's by id it once filled 1.18 oceans with air pockets.
      */
     private static Block byModernName(String name) {
         Block b = block(new ResourceLocation(CavesAndCliffsBackport.MOD_ID, name));
@@ -600,16 +602,21 @@ public final class StateMap {
         Block best = null;
         String bestId = null;
         boolean bestHidden = true;
+        boolean bestFamily = false;
         for (Map.Entry<ResourceLocation, Block> e : ForgeRegistries.BLOCKS.getEntries()) {
             // A removed mod's name the world still lists is a dummy air block (Forge keeps its id): never that.
             if (e.getKey().getPath().equals(name) && !(e.getValue() instanceof net.minecraft.block.BlockAir)
                     && !testHidden.contains(e.getValue())) {
                 String id = e.getKey().toString();
                 boolean hidden = com.exiledradio.backportcore.duplicate.DuplicateBlocks.isHidden(e.getValue());
-                if (bestId == null || bestHidden && !hidden || bestHidden == hidden && id.compareTo(bestId) < 0) {
+                boolean family = com.exiledradio.backportcore.settings.Family.get(e.getKey().getNamespace()) != null;
+                if (bestId == null || bestHidden && !hidden
+                        || bestHidden == hidden && (family && !bestFamily
+                            || family == bestFamily && id.compareTo(bestId) < 0)) {
                     best = e.getValue();
                     bestId = id;
                     bestHidden = hidden;
+                    bestFamily = family;
                 }
             }
         }
