@@ -97,7 +97,14 @@ final class StructureBeards implements Pipeline.BeardSource {
     private static void add(StructureStart start, int effect, List<Beardifier.Piece> pieces) {
         for (StructureComponent c : start.getComponents()) {
             StructureBoundingBox b = c.getBoundingBox();
-            if (c instanceof TerrainAdaptation.AdaptingPiece) {
+            if (effect == Beardifier.PLATEAU) {
+                if (c instanceof TerrainAdaptation.PlateauPiece) {
+                    TerrainAdaptation.PlateauPiece pp = (TerrainAdaptation.PlateauPiece) c;
+                    pieces.add(Beardifier.Piece.plateau(b.minX, b.minZ, b.maxX, b.maxZ, pp.groundY(), pp.margin(), pp.depth()));
+                } else {
+                    pieces.add(Beardifier.Piece.plateau(b.minX, b.minZ, b.maxX, b.maxZ, b.minY, 24, 0));
+                }
+            } else if (c instanceof TerrainAdaptation.AdaptingPiece) {
                 TerrainAdaptation.AdaptingPiece a = (TerrainAdaptation.AdaptingPiece) c;
                 int[] j = a.junctions();
                 pieces.add(new Beardifier.Piece(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, effect, true,
@@ -120,6 +127,8 @@ final class StructureBeards implements Pipeline.BeardSource {
                 return Beardifier.BEARD_BOX;
             case ENCAPSULATE:
                 return Beardifier.ENCAPSULATE;
+            case PLATEAU:
+                return Beardifier.PLATEAU;
             case NONE:
                 return Beardifier.NONE;
             default:
