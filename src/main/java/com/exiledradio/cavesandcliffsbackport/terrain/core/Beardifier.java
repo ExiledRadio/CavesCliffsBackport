@@ -31,6 +31,12 @@ public final class Beardifier {
     public static final int BEARD_BOX = 3;
     /** 1.21's encapsulate (trial chambers): ground all around the piece's box, sides, top and bottom alike. */
     public static final int ENCAPSULATE = 4;
+    /**
+     * Backport Core's plateau (in no version of Minecraft; RLCraft Dregora's OTG-built sites): the ground levels to the
+     * piece's ground over its footprint and ramps back to its own height over a wide margin. Not a sum like the
+     * others: {@link #level} moves the density toward the levelled ground, before the other pieces are added.
+     */
+    public static final int PLATEAU = 5;
 
     private static final float[] KERNEL = new float[24 * 24 * 24];
     /** 1.19.2's BEARD_KERNEL: exp(-lengthSquared(x, y + 0.5, z) / 16). */
@@ -66,6 +72,35 @@ public final class Beardifier {
         public final boolean rigid;
         /** Junctions: source x, source ground y, source z, three ints each. */
         public final int[] junctions;
+        /** A plateau's ramp width and fill depth under its ground ({@link #plateau}). */
+        public final int margin;
+        public final int depth;
+
+        /**
+         * A plateau over x minX..maxX, z minZ..maxZ: ground up to groundY - 1 and air above, the land ramping back to
+         * its own height over margin blocks past the footprint, caves filled to depth under the ground.
+         */
+        public static Piece plateau(int minX, int minZ, int maxX, int maxZ, int groundY, int margin, int depth) {
+            return new Piece(minX, groundY - depth, minZ, maxX, groundY, maxZ, PLATEAU, false, 0, true, new int[0],
+                    Math.max(1, margin), Math.max(0, depth));
+        }
+
+        private Piece(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, int effect, boolean jigsaw,
+                      int groundLevelDelta, boolean rigid, int[] junctions, int margin, int depth) {
+            this.minX = minX;
+            this.minY = minY;
+            this.minZ = minZ;
+            this.maxX = maxX;
+            this.maxY = maxY;
+            this.maxZ = maxZ;
+            this.effect = effect;
+            this.jigsaw = jigsaw;
+            this.groundLevelDelta = groundLevelDelta;
+            this.rigid = rigid;
+            this.junctions = junctions;
+            this.margin = margin;
+            this.depth = depth;
+        }
 
         public Piece(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, int effect) {
             this(minX, minY, minZ, maxX, maxY, maxZ, effect, false, 0, true, new int[0]);
@@ -84,6 +119,8 @@ public final class Beardifier {
             this.groundLevelDelta = groundLevelDelta;
             this.rigid = rigid;
             this.junctions = junctions;
+            this.margin = 0;
+            this.depth = 0;
         }
 
         /** StructurePiece.isCloseToChunk. */
@@ -116,6 +153,12 @@ public final class Beardifier {
         int j = cz << 4;
         List<int[]> junctionList = new ArrayList<>();
         for (Piece p : pieces) {
+            if (p.effect == PLATEAU) {
+                if (p.isCloseToChunk(cx, cz, p.margin)) {
+                    b.addPlateau(p);
+                }
+                continue;
+            }
             if (!p.isCloseToChunk(cx, cz, 12)) {
                 continue;
             }
@@ -139,7 +182,115 @@ public final class Beardifier {
         for (int[] jn : junctionList) {
             b.addJunction(jn[0], jn[1], jn[2], jn[3]);
         }
-        return b.rigidCount + b.junctionCount == 0 ? null : b;
+        return b.rigidCount + b.junctionCount + b.plateauCount == 0 ? null : b;
+    }
+
+    // Plateaus: minX minZ maxX maxZ groundY margin depth.
+    private static final int PLATEAU_SIZE = 7;
+    private int plateauCount;
+    private int[] plateaus = new int[0];
+
+    private void addPlateau(Piece p) {
+        if (plateauCount * PLATEAU_SIZE == plateaus.length) {
+            plateaus = java.util.Arrays.copyOf(plateaus, Math.max(PLATEAU_SIZE * 4, plateaus.length * 2));
+        }
+        int at = plateauCount * PLATEAU_SIZE;
+        int ground = p.maxY;
+        plateaus[at] = p.minX;
+        plateaus[at + 1] = p.minZ;
+        plateaus[at + 2] = p.maxX;
+        plateaus[at + 3] = p.maxZ;
+        plateaus[at + 4] = ground;
+        plateaus[at + 5] = p.margin;
+        plateaus[at + 6] = p.depth;
+        plateauCount++;
+        // Everything above the ground in the footprint and its margin can change; under it, the fill and its fade.
+        addReach(p.minX - p.margin, ground - p.depth - PLATEAU_FADE, p.minZ - p.margin, p.maxX + p.margin, Integer.MAX_VALUE / 2,
+                p.maxZ + p.margin);
+    }
+
+    /** Blocks under a plateau's fill depth over which its levelling fades out. */
+    private static final int PLATEAU_FADE = 6;
+
+    /** Whether any plateau reaches this chunk ({@link #level} is not the density itself somewhere). */
+    public boolean hasPlateau() {
+        return plateauCount > 0;
+    }
+
+    /** The preliminary surface level at block x, z (NoiseChunk.preliminarySurfaceLevel, at its 4-block resolution). */
+    public interface Surface {
+        int preliminarySurfaceLevel(int x, int z);
+    }
+
+    /**
+     * The final density d at a block moved toward the plateaus' levelled ground: the nearest plateau (by its weight)
+     * decides. In its footprint the ground's top is the plateau's ground; across its margin the ground's height eases
+     * (smoothstep) from there to the land's own (the preliminary surface level, bilinear between its 4-block corners)
+     * and the density itself takes over by the margin's end. Under the fill depth the levelling fades out over 6
+     * blocks; caves further down are left alone.
+     */
+    public double level(int x, int y, int z, double d, Surface surface) {
+        double best = 0.0D;
+        int bi = -1;
+        double bestF = 1.0D;
+        int[] p = plateaus;
+        for (int n = 0, at = 0; n < plateauCount; n++, at += PLATEAU_SIZE) {
+            int g = p[at + 4];
+            if (y < g - p[at + 6] - PLATEAU_FADE) {
+                continue;
+            }
+            int m = p[at + 5];
+            int dx = Math.max(0, Math.max(p[at] - x, x - p[at + 2]));
+            int dz = Math.max(0, Math.max(p[at + 1] - z, z - p[at + 3]));
+            if (dx >= m || dz >= m) {
+                continue;
+            }
+            double r = Math.sqrt((double) dx * dx + (double) dz * dz);
+            if (r >= m) {
+                continue;
+            }
+            double u = r / m;
+            double f = u * u * (3.0D - 2.0D * u);
+            double w = 1.0D - f;
+            if (w > best) {
+                best = w;
+                bi = at;
+                bestF = f;
+            }
+        }
+        if (bi < 0) {
+            lastWeight = 0.0D;
+            return d;
+        }
+        int g = p[bi + 4];
+        int bottom = g - p[bi + 6];
+        double w = best;
+        if (y < bottom) {
+            w *= (double) (y - (bottom - PLATEAU_FADE)) / PLATEAU_FADE;
+        }
+        double s = g - 0.5D;
+        if (bestF > 0.0D) {
+            int x0 = x & ~3;
+            int z0 = z & ~3;
+            double fx = (x - x0) / 4.0D;
+            double fz = (z - z0) / 4.0D;
+            double a = surface.preliminarySurfaceLevel(x0, z0);
+            double b = surface.preliminarySurfaceLevel(x0 + 4, z0);
+            double c = surface.preliminarySurfaceLevel(x0, z0 + 4);
+            double e = surface.preliminarySurfaceLevel(x0 + 4, z0 + 4);
+            double own = (a + fx * (b - a)) + fz * ((c + fx * (e - c)) - (a + fx * (b - a)));
+            s += (own - g) * bestF;
+        }
+        double t = Math.max(-1.0D, Math.min(1.0D, (s - y) / 4.0D));
+        lastWeight = w;
+        return d + w * (t - d);
+    }
+
+    private double lastWeight;
+
+    /** How much the last {@link #level} moved the density toward the levelled ground: 0 none, 1 all the way. */
+    public double lastWeight() {
+        return lastWeight;
     }
 
     private void addRigid(Piece p) {

@@ -38,6 +38,8 @@ public final class ChunkFiller {
 
     private final OverworldNoise noise;
     private final ColumnCache columns;
+    /** The preliminary surface levels, for plateaus. */
+    private final Beardifier.Surface surface;
     private final Aquifer aquifer;
     private final double[][] corners = new double[FUNCTIONS][CORNERS];
     private final double[] column = new double[OverworldNoise.COL_SIZE];
@@ -76,6 +78,7 @@ public final class ChunkFiller {
     public ChunkFiller(OverworldNoise noise, ColumnCache columns) {
         this.noise = noise;
         this.columns = columns;
+        this.surface = columns::preliminarySurfaceLevel;
         this.aquifer = new Aquifer(noise, columns);
     }
 
@@ -525,6 +528,7 @@ public final class ChunkFiller {
         double c6 = c[6];
         double c7 = c[7];
         Beardifier beard = this.beard;
+        boolean plateau = beard.hasPlateau();
         for (int dx = 0; dx < 4; dx++) {
             int x = cellX + dx;
             double tx = (double) dx / 4.0D;
@@ -540,8 +544,22 @@ public final class ChunkFiller {
                 for (int dz = 0; dz < 4; dz++) {
                     int z = cellZ + dz;
                     double tz = (double) dz / 4.0D;
-                    double d = density(b0 + tz * (b1 - b0), noodles, tx, ty, tz) + beard.compute(x, y, z);
-                    int code = aquifer.computeSubstance(x, y, z, d);
+                    double d = density(b0 + tz * (b1 - b0), noodles, tx, ty, tz);
+                    int code;
+                    if (plateau) {
+                        double levelled = beard.level(x, y, z, d, surface);
+                        double own = d;
+                        d = levelled + beard.compute(x, y, z);
+                        code = aquifer.computeSubstance(x, y, z, d);
+                        // What the levelling cut away, and the open ground well inside it, is dry: no aquifer water
+                        // or lava pouring onto the site or left hanging over it.
+                        if ((code == WATER || code == LAVA) && levelled < own && (own > 0.0D || beard.lastWeight() >= 0.5D)) {
+                            code = AIR;
+                        }
+                    } else {
+                        d += beard.compute(x, y, z);
+                        code = aquifer.computeSubstance(x, y, z, d);
+                    }
                     if (code < 0) {
                         code = veins ? vein(x, y, z, tx, ty, tz) : STONE;
                     }
