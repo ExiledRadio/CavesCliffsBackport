@@ -345,7 +345,7 @@ public final class Decorator {
         boolean allows(int cx, int cz, int kind);
 
         /**
-         * Asked for each {@link #TREES} or {@link #CACTUS} feature where it is placed, once {@link #allows} let the
+         * Asked for each {@link #TREES}, {@link #CACTUS} or {@link #PLANTS} feature where it is placed, once {@link #allows} let the
          * chunk have them, with the 1.18 biome its biome filter read there: false leaves that one out (Dynamic Trees,
          * by that biome, as its own trees pick theirs). The feature's later draws in the chunk are then not the same
          * as without it.
@@ -504,7 +504,8 @@ public final class Decorator {
                         }
                     }
                     random.setFeatureSeed(decorationSeed, i, k);
-                    positionKind = treeGate != null && (p.kind == TreeGate.TREES || p.kind == TreeGate.CACTUS) ? p.kind : 0;
+                    positionKind = treeGate != null && (p.kind == TreeGate.TREES || p.kind == TreeGate.CACTUS
+                            || p.kind == TreeGate.PLANTS) ? p.kind : 0;
                     run(p, 0, ox, MIN_Y, oz);
                     positionKind = 0;
                 }
