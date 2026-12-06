@@ -39,8 +39,12 @@ public final class RLTweakerHooks {
         return Heights.topY(world);
     }
 
-    /** What its section index ({@code y >> 4}) is lowered by to give the slot in the chunk's section array. */
-    public static int minSection(World world) {
-        return Heights.minSection(world);
+    /**
+     * The slot in the chunk's section array of section y {@code sectionY}: sections 0-19 at their own index, those
+     * below y 0 at the end ({@code HeightLayout}); the section y itself in a world of 0-255.
+     */
+    public static int slot(int sectionY, World world) {
+        return Heights.isExtended(world) ? com.exiledradio.cavesandcliffsbackport.height.HeightLayout.sectionSlot(sectionY)
+                : sectionY;
     }
 }
