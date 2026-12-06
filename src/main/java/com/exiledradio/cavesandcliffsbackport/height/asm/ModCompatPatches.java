@@ -572,10 +572,10 @@ final class ModCompatPatches {
     /**
      * RLTweaker 0.7.x {@code com.charles445.rltweaker.hook.HookWorld.getCollisionBoxes} ({@code
      * patchFasterBlockCollision}, in place of {@code World.getCollisionBoxes}): it reads blocks between y 0 and 255 only
-     * and takes a block's section from the chunk's array at {@code y >> 4}. In a world from y -64 that array starts at
-     * section -4, so every block was read from 64 blocks below it and nothing below y 0 collided: players and mobs
-     * walked through blocks and fell through floors in the lower part of the world. Its height bounds become the world's
-     * and its index is lowered by the world's lowest section; unchanged in a world of 0-255.
+     * and takes a block's section from the chunk's array at {@code y >> 4}. In a world from y -64 to 319 nothing below
+     * y 0 or above 255 collided: players and mobs walked through blocks and fell through floors there. Its height
+     * bounds become the world's and each section y goes to its slot (the sections below 0 sit at the end of the array);
+     * unchanged in a world of 0-255.
      */
     static final class RLTweakerCollisionPatch extends ModPatch {
         RLTweakerCollisionPatch() {
@@ -606,8 +606,7 @@ final class ModCompatPatches {
             for (AbstractInsnNode n : expect("getCollisionBoxes.section", m, 1,
                     invoke(Opcodes.INVOKEVIRTUAL, "getBlockStorageArray", "func_76587_i", null), iload(-1), op(Opcodes.AALOAD))) {
                 m.instructions.insert(at(n, 1), list(new VarInsnNode(Opcodes.ALOAD, 0),
-                        new MethodInsnNode(Opcodes.INVOKESTATIC, RLTWEAKER_HOOKS, "minSection", "(" + WORLD_DESC + ")I", false),
-                        new org.objectweb.asm.tree.InsnNode(Opcodes.ISUB)));
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, RLTWEAKER_HOOKS, "slot", "(I" + WORLD_DESC + ")I", false)));
             }
         }
     }
