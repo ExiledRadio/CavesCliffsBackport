@@ -70,11 +70,11 @@ public final class OldChunks {
         /** State ids, (x * 16 + z) * 256 + y. */
         final char[] ids = new char[65536];
         /** 1.12 biome ids, z << 4 | x. */
-        final byte[] biomes;
+        final int[] biomes;
         /** 1.12 populated it (TerrainPopulated). */
         public final boolean populated;
 
-        OldChunk(int cx, int cz, byte[] biomes, boolean populated) {
+        OldChunk(int cx, int cz, int[] biomes, boolean populated) {
             this.cx = cx;
             this.cz = cz;
             this.biomes = biomes;
@@ -92,7 +92,8 @@ public final class OldChunks {
 
         @Nullable
         public Biome biome(int x, int z) {
-            return Biome.getBiome(biomes[(z & 15) << 4 | (x & 15)] & 255);
+            int id = biomes[(z & 15) << 4 | (x & 15)];
+            return id < 0 ? null : Biome.getBiome(id);
         }
 
         /** BelowZeroRetrogen's missing bedrock: the columns (x * 16 + z) with air at y 0. */
@@ -184,7 +185,7 @@ public final class OldChunks {
     }
 
     private static OldChunk read(Chunk chunk) {
-        OldChunk c = new OldChunk(chunk.x, chunk.z, com.exiledradio.cavesandcliffsbackport.height.IdsCompat.biomeBytes(chunk).clone(),
+        OldChunk c = new OldChunk(chunk.x, chunk.z, com.exiledradio.cavesandcliffsbackport.height.IdsCompat.intBiomes(chunk).clone(),
                 chunk.isTerrainPopulated());
         net.minecraft.world.chunk.storage.ExtendedBlockStorage[] sections = chunk.getBlockStorageArray();
         for (int s = 0; s < 16 && s < sections.length; s++) {
@@ -240,10 +241,10 @@ public final class OldChunks {
         }
         NBTTagCompound level = nbt.getCompoundTag("Level");
         // Bytes as vanilla saves them, or Roughly Enough IDs / Just Enough IDs' int array.
-        byte[] biomes = com.exiledradio.cavesandcliffsbackport.height.IdsCompat.biomeBytes(level);
+        int[] biomes = com.exiledradio.cavesandcliffsbackport.height.IdsCompat.intBiomes(level);
         if (biomes == null || biomes.length != 256) {
-            biomes = new byte[256];
-            Arrays.fill(biomes, (byte) Biome.getIdForBiome(net.minecraft.init.Biomes.PLAINS));
+            biomes = new int[256];
+            Arrays.fill(biomes, Biome.getIdForBiome(net.minecraft.init.Biomes.PLAINS));
         }
         OldChunk c = new OldChunk(cx, cz, biomes, level.getBoolean("TerrainPopulated"));
         NBTTagList sections = level.getTagList("Sections", 10);

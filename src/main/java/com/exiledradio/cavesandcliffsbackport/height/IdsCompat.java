@@ -55,7 +55,7 @@ public final class IdsCompat {
     /** Sections kept aside per world directory this session (logged once each). */
     private static final Map<File, int[]> LOST = Collections.synchronizedMap(new WeakHashMap<File, int[]>());
     /** Biomes our generator made, for chunks not yet in the world (server thread). */
-    private static final Map<Chunk, byte[]> GENERATED = new WeakHashMap<Chunk, byte[]>();
+    private static final Map<Chunk, int[]> GENERATED = new WeakHashMap<Chunk, int[]>();
 
     /** REID/JEID's palette handled in our save code (resolved, and the round trip passed). */
     private static boolean present;
@@ -311,7 +311,7 @@ public final class IdsCompat {
 
     /**
      * A chunk's biomes as vanilla's byte array ({@code z << 4 | x}; 255 = not set): the chunk's own array, or with
-     * REID/JEID a copy of its int array (ids above 255 wrap, as everything here that reads bytes did before).
+     * REID/JEID a copy of its int array (ids above 255 wrap: for self-tests only; game code reads {@link #intBiomes}).
      */
     public static byte[] biomeBytes(Chunk chunk) {
         if (!biomes) {
@@ -325,17 +325,21 @@ public final class IdsCompat {
         return out;
     }
 
-    /** A saved chunk's {@code Level.Biomes}: bytes as vanilla writes them, or REID/JEID's int array; null if absent. */
+    /**
+     * A saved chunk's {@code Level.Biomes} as ids ({@code z << 4 | x}; -1 = not set): vanilla's bytes, or REID/JEID's
+     * int array as it is (ids above 255 kept); null if absent.
+     */
     @Nullable
-    public static byte[] biomeBytes(NBTTagCompound level) {
-        if (level.hasKey("Biomes", 7)) {
-            return level.getByteArray("Biomes");
-        }
+    public static int[] intBiomes(NBTTagCompound level) {
         if (level.hasKey("Biomes", 11)) {
-            int[] ids = level.getIntArray("Biomes");
-            byte[] out = new byte[ids.length];
-            for (int i = 0; i < ids.length; i++) {
-                out[i] = (byte) (ids[i] < 0 ? 255 : ids[i]);
+            return level.getIntArray("Biomes");
+        }
+        if (level.hasKey("Biomes", 7)) {
+            byte[] bytes = level.getByteArray("Biomes");
+            int[] out = new int[bytes.length];
+            for (int i = 0; i < bytes.length; i++) {
+                int id = bytes[i] & 255;
+                out[i] = id == 255 ? -1 : id;
             }
             return out;
         }
@@ -360,29 +364,25 @@ public final class IdsCompat {
     }
 
     /**
-     * Our generator's biomes for a chunk it just made ({@code generateChunk}). Vanilla keeps the bytes it wrote; with
-     * REID/JEID they go into the int array now and again once the chunk is in the world, after their own
-     * post-generation fill from the biome provider has run ({@link #onChunkLoad}).
+     * Our generator's biomes for a chunk it just made ({@code generateChunk}), full ids ({@code z << 4 | x}). Vanilla
+     * keeps the bytes the generator wrote (ids never pass 255 there); with REID/JEID they go into the int array as
+     * they are, ids above 255 included (never through a byte, which wrapped them onto other biomes), now and again
+     * once the chunk is in the world, after any post-generation fill of theirs has run ({@link #onChunkLoad}).
      */
-    public static void generated(Chunk chunk, byte[] ids) {
+    public static void generated(Chunk chunk, int[] ids) {
         if (!biomes) {
             return;
         }
-        byte[] copy = ids.clone();
+        int[] copy = ids.clone();
         setIntBiomes(chunk, copy);
         synchronized (GENERATED) {
             GENERATED.put(chunk, copy);
         }
     }
 
-    private static void setIntBiomes(Chunk chunk, byte[] biomes) {
-        int[] ids = new int[biomes.length];
-        for (int i = 0; i < biomes.length; i++) {
-            int id = biomes[i] & 255;
-            ids[i] = id == 255 ? -1 : id;
-        }
+    private static void setIntBiomes(Chunk chunk, int[] ids) {
         try {
-            setBiomes.invoke(chunk, (Object) ids);
+            setBiomes.invoke(chunk, (Object) ids.clone());
         } catch (Throwable t) {
             throw new IllegalStateException("Roughly Enough IDs biomes", t);
         }
@@ -394,7 +394,7 @@ public final class IdsCompat {
         if (event.getWorld().isRemote) {
             return;
         }
-        byte[] ids;
+        int[] ids;
         synchronized (GENERATED) {
             if (GENERATED.isEmpty()) {
                 return;

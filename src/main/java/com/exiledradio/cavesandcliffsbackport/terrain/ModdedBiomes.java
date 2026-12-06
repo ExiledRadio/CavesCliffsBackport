@@ -156,7 +156,7 @@ public final class ModdedBiomes {
         final Biome biome;
         final ResourceLocation id;
         final int weight;
-        final byte numericId;
+        final int numericId;
         final IBlockState top;
         final IBlockState filler;
         /** Its floor under water when it names one other than dirt (Biomes O' Plenty's seaFloorBlock), or null. */
@@ -169,7 +169,7 @@ public final class ModdedBiomes {
             // A climate's weights are relative to that climate's biomes (Biomes O' Plenty's wasteland is 50, alone in
             // its own): no more than a vanilla biome's 10 here.
             this.weight = Math.min(weight, 10);
-            this.numericId = (byte) Biome.getIdForBiome(biome);
+            this.numericId = Biome.getIdForBiome(biome);
             this.top = biome.topBlock;
             this.filler = biome.fillerBlock;
             this.seaFloor = seaFloor(biome);

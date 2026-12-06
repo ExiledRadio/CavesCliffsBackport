@@ -263,7 +263,7 @@ public final class FfdConversion {
             }
             int modern = Biomes.byName(new ResourceLocation(name).getPath());
             Biome b = modern >= 0 ? map.biome(modern) : net.minecraft.init.Biomes.PLAINS;
-            biomes[id] = Biome.getIdForBiome(b) & 255;
+            biomes[id] = Biome.getIdForBiome(b);
         }
     }
 
@@ -875,13 +875,25 @@ public final class FfdConversion {
     private void biomes(NBTTagCompound level) {
         if (level.hasKey("Biomes", 7)) {
             byte[] b = level.getByteArray("Biomes");
+            int[] ids = new int[b.length];
+            boolean wide = false;
             for (int i = 0; i < b.length; i++) {
-                int to = biomes[b[i] & 255];
-                if (to >= 0) {
-                    b[i] = (byte) to;
-                }
+                int id = b[i] & 255;
+                int to = biomes[id];
+                ids[i] = to >= 0 ? to : id;
+                wide |= ids[i] > 255;
             }
-            level.setByteArray("Biomes", b);
+            if (wide) {
+                // Only with Roughly Enough IDs / Just Enough IDs (no id passes 255 without them): their int array,
+                // which they read in place of the bytes, so the ids do not wrap.
+                level.removeTag("Biomes");
+                level.setIntArray("Biomes", ids);
+            } else {
+                for (int i = 0; i < b.length; i++) {
+                    b[i] = (byte) ids[i];
+                }
+                level.setByteArray("Biomes", b);
+            }
         } else if (level.hasKey("Biomes", 11)) {
             int[] b = level.getIntArray("Biomes");
             for (int i = 0; i < b.length; i++) {

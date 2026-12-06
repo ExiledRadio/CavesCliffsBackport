@@ -24,12 +24,12 @@ final class DappledForest {
 
     private final Method vegetation;
     private final Biome biome;
-    private final byte id;
+    private final int id;
 
     private DappledForest(Method vegetation, Biome biome) {
         this.vegetation = vegetation;
         this.biome = biome;
-        this.id = (byte) Biome.getIdForBiome(biome);
+        this.id = Biome.getIdForBiome(biome);
     }
 
     /** Game Drops' vegetation, or null for a world without its edition (or a Game Drops without the method). */
@@ -71,7 +71,7 @@ final class DappledForest {
         if (c == null) {
             return false;
         }
-        for (byte b : com.exiledradio.cavesandcliffsbackport.height.IdsCompat.biomeBytes(c)) {
+        for (int b : com.exiledradio.cavesandcliffsbackport.height.IdsCompat.intBiomes(c)) {
             if (b == id) {
                 return true;
             }

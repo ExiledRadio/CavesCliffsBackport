@@ -2,6 +2,7 @@
 
 *   Fixed bare forests and bare strips along the borders of Biomes O' Plenty's biomes (and other mods' biomes) in Caves & Cliffs worlds, and trees of both kinds growing together on the other side. New chunks only.
 *   The borders of Biomes O' Plenty's biomes in Caves & Cliffs worlds wind like the 1.18 biomes' instead of following a 4-block staircase. In an existing world, new chunks can show a 1-2 block seam where they meet old ones.
+*   With Roughly Enough IDs, biomes with ids above 255 (Update Aquatic's oceans, modded biomes) no longer save as other biomes in Caves & Cliffs worlds (fire dragon roosts on oceans, wetlands as open water). New chunks only.
 
 # 1.4.3
 

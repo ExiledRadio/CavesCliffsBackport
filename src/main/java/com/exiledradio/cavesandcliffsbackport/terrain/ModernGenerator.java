@@ -435,13 +435,17 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         // 1.18's fluid ticks and post-processing, run once the chunk's neighbors are in the world.
         FluidUpdates.put(chunk, this.modern == null ? p.updates : ModernFeatures.withVegetation(p.updates));
         byte[] biomes = chunk.getBiomeArray();
+        int[] ids = new int[256];
         BiomeMap map = terrain.map;
         for (int c = 0; c < 256; c++) {
             // Pipeline columns are x * 16 + z; 1.12's biome array is z << 4 | x.
-            biomes[(c & 15) << 4 | c >> 4] = map.id(p.surfaceBiomes[c], (x << 4) + (c >> 4), (z << 4) + (c & 15));
+            int i = (c & 15) << 4 | c >> 4;
+            ids[i] = map.id(p.surfaceBiomes[c], (x << 4) + (c >> 4), (z << 4) + (c & 15));
+            biomes[i] = (byte) ids[i];
         }
-        // Roughly Enough IDs / Just Enough IDs: getBiomeArray() was a throwaway copy; the ids go to their int array.
-        com.exiledradio.cavesandcliffsbackport.height.IdsCompat.generated(chunk, biomes);
+        // Roughly Enough IDs / Just Enough IDs: getBiomeArray() was a throwaway copy; the full ids (above 255 too) go
+        // to their int array.
+        com.exiledradio.cavesandcliffsbackport.height.IdsCompat.generated(chunk, ids);
         if (this.features) {
             this.mineshaft.generate(this.world, x, z, null);
             this.villages.generate(this.world, x, z, null);

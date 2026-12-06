@@ -96,7 +96,7 @@ public final class BiomeMap {
     }
 
     private final Biome[] biomes = new Biome[Biomes.COUNT];
-    private final byte[] ids = new byte[Biomes.COUNT];
+    private final int[] ids = new int[Biomes.COUNT];
     /** Whether a mod registers a 1.12 biome under the 1.18 name (so it is that biome, spawns and all). */
     private final boolean[] registered = new boolean[Biomes.COUNT];
 
@@ -111,7 +111,7 @@ public final class BiomeMap {
                 b = net.minecraft.init.Biomes.PLAINS;
             }
             biomes[i] = b;
-            ids[i] = (byte) Biome.getIdForBiome(b);
+            ids[i] = Biome.getIdForBiome(b);
         }
     }
 
@@ -244,8 +244,8 @@ public final class BiomeMap {
         return registered[modern];
     }
 
-    /** Its numeric 1.12 id, as a chunk's biome array holds it. */
-    public byte id(int modern) {
+    /** Its numeric 1.12 id, as a chunk's biome array holds it (above 255 with REID/JEID). */
+    public int id(int modern) {
         return ids[modern];
     }
 
@@ -269,8 +269,8 @@ public final class BiomeMap {
         return e != null ? e.biome : biomes[modern];
     }
 
-    /** {@link #biome(int, int, int)}'s numeric id. */
-    public byte id(int modern, int x, int z) {
+    /** {@link #biome(int, int, int)}'s numeric id (above 255 with REID/JEID). */
+    public int id(int modern, int x, int z) {
         ModdedBiomes m = modded;
         ModdedBiomes.Entry e = m == null ? null : m.at(x, z, modern);
         return e != null ? e.numericId : ids[modern];
