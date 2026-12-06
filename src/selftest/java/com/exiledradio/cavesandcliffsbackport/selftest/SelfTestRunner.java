@@ -125,6 +125,7 @@ public final class SelfTestRunner {
             new GoatCarrySelfTest(),
             new WaterSpillSelfTest(),
             new GroupsOffSelfTest(),
+            new KelpClashSelfTest(),
     };
 
     private final List<String> wanted;
