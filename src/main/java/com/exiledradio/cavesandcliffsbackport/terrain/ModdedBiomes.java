@@ -752,7 +752,8 @@ public final class ModdedBiomes {
         if (host < 0 || host >= Biomes.COUNT || !HOST[host]) {
             return null;
         }
-        Entry overlaid = overlay(x, z);
+        // Overlays (a pack's set pieces) lie on land: an ocean stays an ocean.
+        Entry overlaid = CATEGORY[host] == OCEAN || CATEGORY[host] == DEEP_OCEAN ? null : overlay(x, z);
         if (overlaid != null) {
             return overlaid;
         }
