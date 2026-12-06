@@ -88,7 +88,7 @@ public final class HeightContent {
             return;
         }
         allowed = true;
-        if (Loader.isModLoaded("alfheim") && !AlfheimHooks.wide()) {
+        if (lightsWorld("alfheim") && !AlfheimHooks.wide()) {
             // Alfheim's engine fixed its key layout before this decision (it reads allowed() once); a narrow key
             // cannot hold y below 0.
             allowed = false;
@@ -96,24 +96,42 @@ public final class HeightContent {
             CavesAndCliffsBackport.LOGGER.warn("Extended height (y -64 to 319) is OFF: {}.", refusal);
             return;
         }
-        if (Loader.isModLoaded(PHOSPHOR) && !PhosphorHooks.wide()) {
+        if (lightsWorld(PHOSPHOR) && !PhosphorHooks.wide()) {
             // The same for Phosphor's engine.
             allowed = false;
             refusal = "Phosphor's lighting engine started before pre-init, with its own position key";
             CavesAndCliffsBackport.LOGGER.warn("Extended height (y -64 to 319) is OFF: {}.", refusal);
             return;
         }
-        if (Loader.isModLoaded(PHOSPHOR)) {
+        if (lightsWorld(PHOSPHOR)) {
             CavesAndCliffsBackport.LOGGER.info("Extended height with Phosphor {}: its lighting covers x and z within "
                     + "16,777,216 of 0 (Phosphor alone: 33,554,432).", HeightCorePlugin.phosphorVersion());
         }
-        if (Loader.isModLoaded("alfheim")) {
+        if (lightsWorld("alfheim")) {
             CavesAndCliffsBackport.LOGGER.info("Extended height with Alfheim {}: its lighting covers x and z within "
                     + "16,777,216 of 0 (Alfheim alone: 33,554,432).", HeightCorePlugin.ALFHEIM_VERSION);
         }
         worldType = new WorldTypeCavesAndCliffs();
         CavesAndCliffsBackport.LOGGER.info("Extended height is on: {} patch sites found; world type '{}' registered.",
                 PatchReport.size(), worldType.getName());
+    }
+
+    /**
+     * Whether that lighting mod's engine runs. Backport Core 1.8.0's light engine switches Alfheim's and Phosphor's
+     * mixins off (its {@code LightTakeover}); their code then never touches the world, so nothing of theirs needs
+     * patching or limits the height.
+     */
+    private static boolean lightsWorld(String modId) {
+        if (!Loader.isModLoaded(modId)) {
+            return false;
+        }
+        String config = "alfheim".equals(modId) ? "mixins.alfheim.json" : "mixins.phosphor.json";
+        try {
+            Object off = Class.forName("com.exiledradio.backportcore.asm.LightTakeover").getField("OFF").get(null);
+            return !(off instanceof java.util.Collection && ((java.util.Collection<?>) off).contains(config));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return true;
+        }
     }
 
     @Nullable
@@ -130,7 +148,7 @@ public final class HeightContent {
                 return mod[1] + " is installed (it changes the same height and lighting code)";
             }
         }
-        boolean alfheim = Loader.isModLoaded("alfheim");
+        boolean alfheim = lightsWorld("alfheim");
         if (alfheim) {
             String version = Loader.instance().getIndexedModList().get("alfheim").getVersion();
             if (!HeightCorePlugin.ALFHEIM_VERSION.equals(version)) {
@@ -138,7 +156,7 @@ public final class HeightContent {
                         + HeightCorePlugin.ALFHEIM_VERSION + " exactly)";
             }
         }
-        boolean phosphor = Loader.isModLoaded(PHOSPHOR);
+        boolean phosphor = lightsWorld(PHOSPHOR);
         if (phosphor) {
             String version = HeightCorePlugin.phosphorVersion();
             if (!HeightCorePlugin.PHOSPHOR_VERSIONS.contains(version)) {
