@@ -1,6 +1,9 @@
 # 1.4.3
 
 *   Fixed a server crash (ConcurrentModificationException in PlayerAdvancements) when a world loaded or after `/reload` in large packs. Adding axolotls and goats to Two by Two and glow berries to A Balanced Diet no longer reloads every player's advancements.
+# 1.4.2
+
+*   Other mods' deepslate ores show a higher-resolution resource pack's deepslate (32x and up) at its own resolution behind the ore. Before, the pack's deepslate was shrunk to the ore texture's 16x. The ore's specks are enlarged by whole pixels, without blur. This also covers packs made for 1.13 to 26.x, which Backport Core 1.8.0 reads.
 
 # 1.4.1
 

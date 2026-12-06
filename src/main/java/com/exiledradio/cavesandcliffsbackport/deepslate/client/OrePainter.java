@@ -147,6 +147,10 @@ final class OrePainter {
     static BufferedImage paint(BufferedImage ore, List<int[]> bases, BufferedImage deepslate, boolean[] oreMask) {
         int w = ore.getWidth(), h = ore.getHeight(), f = frame(ore);
         int[] ds = scaled(deepslate, w, f);
+        // Deepslate at a higher resolution (a 32x resource pack's under a 16x ore) shows at its own: the ore is
+        // enlarged by whole pixels, nearest, and deepslate's own pixels fill in around the specks.
+        int k = scale(w, deepslate.getWidth());
+        int[] fine = k == 1 ? ds : scaled(deepslate, w * k, f * k);
         // How much darker deepslate is than the stone the ore was drawn on: what its grey pixels move by.
         double stoneLuma = bases.isEmpty() ? 0 : meanLuma(bases.get(0));
         int shift = stoneLuma == 0 ? 0 : (int) Math.round(meanLuma(ds) - stoneLuma);
@@ -159,15 +163,16 @@ final class OrePainter {
                 }
             }
         }
-        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                int local = (y % f) * w + x;
-                int p = ore.getRGB(x, y);
+        BufferedImage out = new BufferedImage(w * k, h * k, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h * k; y++) {
+            for (int x = 0; x < w * k; x++) {
+                int local = (y / k % f) * w + x / k;
+                int fineAt = (y % (f * k)) * w * k + x;
+                int p = ore.getRGB(x / k, y / k);
                 boolean stone = (p >>> 24) < 128;
                 if (oreMask != null) {
                     stone |= local >= oreMask.length || !oreMask[local];
-                    out.setRGB(x, y, stone ? ds[local] | 0xFF000000 : onDeepslate(p, shift));
+                    out.setRGB(x, y, stone ? fine[fineAt] | 0xFF000000 : onDeepslate(p, shift));
                     continue;
                 }
                 for (int[] b : bases) {
@@ -181,10 +186,18 @@ final class OrePainter {
                         }
                     }
                 }
-                out.setRGB(x, y, stone ? ds[local] | 0xFF000000 : onDeepslate(p, shift));
+                out.setRGB(x, y, stone ? fine[fineAt] | 0xFF000000 : onDeepslate(p, shift));
             }
         }
         return out;
+    }
+
+    /** @return how many times a texture w wide is enlarged to show a base this wide at its own resolution (at most 512 wide) */
+    static int scale(int w, int baseWidth) {
+        if (baseWidth <= w || baseWidth % w != 0) {
+            return 1;
+        }
+        return Math.min(baseWidth / w, Math.max(1, 512 / w));
     }
 
     /** A pixel of this chroma (largest channel minus smallest) or less is grey and moves the whole shift. */
