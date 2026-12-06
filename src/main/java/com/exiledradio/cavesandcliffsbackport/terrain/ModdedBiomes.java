@@ -752,6 +752,10 @@ public final class ModdedBiomes {
         if (host < 0 || host >= Biomes.COUNT || !HOST[host]) {
             return null;
         }
+        Entry overlaid = overlay(x, z);
+        if (overlaid != null) {
+            return overlaid;
+        }
         int i = kits.get().answer(x >> 2, z >> 2);
         return i < 0 ? null : entries[i];
     }
@@ -786,7 +790,50 @@ public final class ModdedBiomes {
     /** The entry of a modded biome placed here, or null for any other biome. */
     @Nullable
     Entry entry(@Nullable Biome biome) {
-        return biome == null ? null : byBiome.get(biome);
+        if (biome == null) {
+            return null;
+        }
+        Entry e = byBiome.get(biome);
+        return e != null ? e : OVERLAID.get(biome);
+    }
+
+    // ---- Backport Core's biome overlay (worldgen.BiomeOverlay): a pack's set-piece biomes laid over the terrain
+
+    private static final java.util.concurrent.ConcurrentHashMap<Biome, Entry> OVERLAID = new java.util.concurrent.ConcurrentHashMap<>();
+    @Nullable
+    private static java.lang.invoke.MethodHandle overlayAny;
+    @Nullable
+    private static java.lang.invoke.MethodHandle overlayAt;
+
+    static {
+        try {
+            Class<?> c = Class.forName("com.exiledradio.backportcore.worldgen.BiomeOverlay");
+            java.lang.invoke.MethodHandles.Lookup l = java.lang.invoke.MethodHandles.publicLookup();
+            overlayAny = l.findStatic(c, "any", java.lang.invoke.MethodType.methodType(boolean.class));
+            overlayAt = l.findStatic(c, "at", java.lang.invoke.MethodType.methodType(Biome.class, long.class, int.class, int.class));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            // An older Backport Core: no overlays.
+            overlayAny = null;
+            overlayAt = null;
+        }
+    }
+
+    /** The overlaid biome's entry at block x, z, or null. */
+    @Nullable
+    private Entry overlay(int x, int z) {
+        if (overlayAt == null) {
+            return null;
+        }
+        try {
+            if (!(boolean) overlayAny.invokeExact()) {
+                return null;
+            }
+            Biome b = (Biome) overlayAt.invokeExact(this.seed, x, z);
+            return b == null ? null : OVERLAID.computeIfAbsent(b, k -> new Entry(k, k.getRegistryName(), 10));
+        } catch (Throwable t) {
+            overlayAt = null;
+            return null;
+        }
     }
 
 }
