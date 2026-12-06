@@ -1,3 +1,8 @@
+# 1.4.4
+
+*   Fixed bare forests and bare strips along the borders of Biomes O' Plenty's biomes (and other mods' biomes) in Caves & Cliffs worlds, and trees of both kinds growing together on the other side. New chunks only.
+*   The borders of Biomes O' Plenty's biomes in Caves & Cliffs worlds wind like the 1.18 biomes' instead of following a 4-block staircase. In an existing world, new chunks can show a 1-2 block seam where they meet old ones.
+
 # 1.4.3
 
 *   Fixed a server crash (ConcurrentModificationException in PlayerAdvancements) when a world loaded or after `/reload` in large packs. Adding axolotls and goats to Two by Two and glow berries to A Balanced Diet no longer reloads every player's advancements.

@@ -240,7 +240,26 @@ public final class ModdedBiomes {
             values[slot] = v;
             return v;
         }
+
+        /**
+         * {@link #answer} at block x, z through the 1.18 biome zoom (BiomeZoom.biome, at a fixed y): the edges of
+         * other mods' biomes wind as the 1.18 biomes' do instead of following the 4x4 quart grid.
+         */
+        int zoomed(int x, int z) {
+            int l = (x - 2) >> 2;
+            int n = (z - 2) >> 2;
+            int a = answer(l, n);
+            if (answer(l + 1, n) == a && answer(l, n + 1) == a && answer(l + 1, n + 1) == a) {
+                return a;
+            }
+            int c = com.exiledradio.cavesandcliffsbackport.terrain.core.BiomeZoom.corner(zoomSeed, x, ZOOM_Y, z);
+            return answer((c & 4) == 0 ? l : l + 1, (c & 1) == 0 ? n : n + 1);
+        }
     }
+
+    /** The y the zoom of {@link #at} is read at (it is 2D: any y gives the same edges, one y the same everywhere). */
+    private static final int ZOOM_Y = 64;
+    private final long zoomSeed;
 
     private ModdedBiomes(long seed, OverworldNoise noise, Climate climate, List<Entry> list, RegionTree[] trees,
                          int[] regionIds, int[] regionWeights, int regionSize, String plan) {
@@ -253,6 +272,7 @@ public final class ModdedBiomes {
         this.regionWeights = regionWeights;
         this.regionSize = regionSize;
         this.plan = plan;
+        this.zoomSeed = com.exiledradio.cavesandcliffsbackport.terrain.core.BiomeZoom.zoomSeed(noise.seed);
         for (Entry e : entries) {
             byBiome.put(e.biome, e);
         }
@@ -752,7 +772,7 @@ public final class ModdedBiomes {
         if (host < 0 || host >= Biomes.COUNT || !HOST[host]) {
             return null;
         }
-        int i = kits.get().answer(x >> 2, z >> 2);
+        int i = kits.get().zoomed(x, z);
         return i < 0 ? null : entries[i];
     }
 
@@ -762,19 +782,27 @@ public final class ModdedBiomes {
     }
 
     /**
-     * The 1.18 trees, cacti and surface plants step aside in a chunk whose center a modded biome holds: that biome's
-     * own decoration grows there ({@code ModDecoration}). Asked on the server thread.
+     * The 1.18 trees, cacti and surface plants step aside, per position, where the population that covers it decorates
+     * a modded biome: that biome's own decoration grows there ({@code ModDecoration.populate}, which reads the biome at
+     * its chunk's corner + 16, 16 and decorates the square 8 to 24 blocks from that chunk's corner). Asked on the
+     * decoration threads.
      */
     com.exiledradio.cavesandcliffsbackport.terrain.core.Decorator.TreeGate gate(final ModernBiomeProvider provider) {
-        return (cx, cz, kind) -> {
-            if (kind != com.exiledradio.cavesandcliffsbackport.terrain.core.Decorator.TreeGate.TREES
-                    && kind != com.exiledradio.cavesandcliffsbackport.terrain.core.Decorator.TreeGate.CACTUS
-                    && kind != com.exiledradio.cavesandcliffsbackport.terrain.core.Decorator.TreeGate.PLANTS) {
+        return new com.exiledradio.cavesandcliffsbackport.terrain.core.Decorator.TreeGate() {
+            @Override
+            public boolean allows(int cx, int cz, int kind) {
                 return true;
             }
-            int x = (cx << 4) + 8;
-            int z = (cz << 4) + 8;
-            return at(x, z, provider.modernBiome(x, z)) == null;
+
+            @Override
+            public boolean allowsAt(int x, int z, int biome, int kind) {
+                if (kind != TREES && kind != CACTUS && kind != PLANTS) {
+                    return true;
+                }
+                int sx = (((x - 8) >> 4) << 4) + 16;
+                int sz = (((z - 8) >> 4) << 4) + 16;
+                return at(sx, sz, provider.modernBiome(sx, sz)) == null;
+            }
         };
     }
 
