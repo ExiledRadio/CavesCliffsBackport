@@ -159,6 +159,12 @@ public final class ModConfig {
         public String[] moddedOresInclude = {};
 
         @Config.RequiresMcRestart
+        @Config.Comment({"When another mod or the pack already has a deepslate ore for a metal (such as deepslate_lead_ore), deepslate gets that one",
+                "in place of the Caves & Cliffs form, so the pack's recipes and quests for it keep working."})
+        @Config.LangKey("config.cavesandcliffsbackport.deepslate.moddedOresUseExisting")
+        public boolean moddedOresUseExisting = true;
+
+        @Config.RequiresMcRestart
         @Config.Comment({"Other mods' metal ores get raw ores, as 1.17 gave iron, gold and copper: raw tin, raw lead and so on, with raw ore blocks.",
                 "A raw ore smelts into one ingot. Needs moddedOres. The list is in config/cavesandcliffsbackport-modded-ores.txt."})
         @Config.LangKey("config.cavesandcliffsbackport.deepslate.moddedRawOres")

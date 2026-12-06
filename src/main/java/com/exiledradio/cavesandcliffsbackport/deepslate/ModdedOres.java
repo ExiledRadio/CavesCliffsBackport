@@ -119,6 +119,12 @@ public final class ModdedOres {
         boolean smelting;
         /** Listed in deepslate.moddedOresInclude: confirmed without an ore dictionary name. */
         boolean included;
+        /**
+         * A deepslate ore of the same metal that another mod or the pack already has (RLCraft Dregora's
+         * contenttweaker:deepslate_lead_ore): placed in our form's stead, so the pack's own recipes and quests find it.
+         */
+        @Nullable
+        volatile IBlockState existing;
 
         Form(ResourceLocation originalName, int meta, IBlockState original, float originalHardness) {
             this.originalName = originalName;
@@ -133,6 +139,12 @@ public final class ModdedOres {
 
         public ItemModdedDeepslateOre item() {
             return this.item;
+        }
+
+        /** What deepslate gets: the existing deepslate ore of this metal if there is one, else our form. */
+        public IBlockState placed() {
+            IBlockState e = this.existing;
+            return e != null ? e : this.block.getDefaultState();
         }
 
         public boolean confirmed() {
@@ -238,14 +250,14 @@ public final class ModdedOres {
     @Nullable
     public static IBlockState deepslateForm(IBlockState stoneOre) {
         Form f = BY_STATE.get(stoneOre);
-        return f != null && f.confirmed ? f.block.getDefaultState() : null;
+        return f != null && f.confirmed ? f.placed() : null;
     }
 
     /** Adds every confirmed ore's states to {@link DeepslateLayer}'s swaps. */
     static void addSwaps(Map<IBlockState, IBlockState> swaps) {
         for (Map.Entry<IBlockState, Form> e : BY_STATE.entrySet()) {
             if (e.getValue().confirmed && !swaps.containsKey(e.getKey())) {
-                swaps.put(e.getKey(), e.getValue().block.getDefaultState());
+                swaps.put(e.getKey(), e.getValue().placed());
             }
         }
     }
@@ -661,6 +673,7 @@ public final class ModdedOres {
             return;
         }
         sweepOreDictionary();
+        findExisting();
         // A harvest tool set in init or later.
         for (Form f : FORMS) {
             if (f.confirmed && !stoneHost(f)) {
@@ -691,6 +704,53 @@ public final class ModdedOres {
         }
         ModdedRawOres.activate();
         RawOreMachines.run();
+    }
+
+    /**
+     * A confirmed form whose metal already has a deepslate ore in another mod or the pack (left out above as "already a
+     * deepslate ore") places that one instead: deepslate_lead_ore, lead_deepslate_ore or deepslate_ore_lead, by the
+     * metal of the form's ore* name. The first block in registry order wins.
+     */
+    private static void findExisting() {
+        if (!ModConfig.deepslate.moddedOresUseExisting) {
+            return;
+        }
+        Map<String, Block> byPath = new HashMap<String, Block>();
+        for (Block b : net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValuesCollection()) {
+            ResourceLocation n = b.getRegistryName();
+            if (n == null || familyNamespace(n.getNamespace()) || b instanceof BlockModdedDeepslateOre) {
+                continue;
+            }
+            String path = n.getPath().toLowerCase(Locale.ROOT);
+            if (path.contains("deepslate") && !byPath.containsKey(path)) {
+                byPath.put(path, b);
+            }
+        }
+        if (byPath.isEmpty()) {
+            return;
+        }
+        for (Form f : FORMS) {
+            if (!f.confirmed || f.existing != null) {
+                continue;
+            }
+            for (String ore : f.oreNames) {
+                if (ore.length() <= 3) {
+                    continue;
+                }
+                String metal = ore.substring(3).replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
+                Block b = null;
+                for (String path : new String[] {"deepslate_" + metal + "_ore", metal + "_deepslate_ore", "deepslate_ore_" + metal}) {
+                    b = byPath.get(path);
+                    if (b != null) {
+                        break;
+                    }
+                }
+                if (b != null) {
+                    f.existing = b.getDefaultState();
+                    break;
+                }
+            }
+        }
     }
 
     /** From load-complete: the last ore dictionary names and smelting, then the list for the log and the report. */
@@ -727,7 +787,8 @@ public final class ModdedOres {
             out.println("# Deepslate forms (generated in deepslate):");
             for (Form f : FORMS) {
                 if (f.confirmed) {
-                    out.println(f + "\t-> " + f.block.getRegistryName() + "\thardness " + f.block.getBlockHardness(f.block.getDefaultState(), null, null)
+                    out.println(f + "\t-> " + (f.existing != null ? f.existing.getBlock().getRegistryName() + " (its own, placed in deepslate)"
+                            : f.block.getRegistryName()) + "\thardness " + f.block.getBlockHardness(f.block.getDefaultState(), null, null)
                             + "\t" + String.join(" ", f.oreNames) + (f.smelting ? "\tsmelts" : "") + (f.included ? "\tincluded by config" : ""));
                 }
             }
