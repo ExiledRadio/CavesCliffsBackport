@@ -108,6 +108,7 @@ public final class SelfTestRunner {
             new ForestTreesSelfTest(),
             new BopTreesSelfTest(),
             new BopBordersSelfTest(),
+            new FloatingPlantsSelfTest(),
             new FlatSelfTest(),
             new ModCompatSelfTest(),
             new CubicSelfTest("cubic"),

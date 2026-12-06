@@ -1,15 +1,17 @@
 package com.exiledradio.cavesandcliffsbackport.caves;
 
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
-import com.exiledradio.cavesandcliffsbackport.height.HeightLayout;
+import com.exiledradio.cavesandcliffsbackport.terrain.StateMap;
+import com.exiledradio.cavesandcliffsbackport.terrain.core.BlockCodes;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.CaveSettings;
+import com.exiledradio.cavesandcliffsbackport.terrain.core.Pipeline;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
-import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraft.world.gen.MapGenBase;
 import net.minecraft.world.gen.MapGenCaves;
 import net.minecraft.world.gen.MapGenRavine;
@@ -23,7 +25,7 @@ import net.minecraftforge.fml.common.Loader;
  * generator asks no mod for its carvers or mineshafts, so both did nothing there. With them installed:
  * <ul>
  * <li>Better Caves carves y 0 to 255 of each new chunk (its caves, caverns, water regions and ravines), on the
- * blocks our terrain laid; 1.18's noise caves and carvers stay below y 0 ({@link #clip});</li>
+ * blocks our terrain laid, after 1.18's carvers and before the features; 1.18's noise caves and carvers stay below y 0 ({@link #clip});</li>
  * <li>Better Mineshafts' generator replaces 1.18's mineshafts.</li>
  * </ul>
  * Better Caves' flattened bedrock layer is left out: the bottom is at y -64. Its dimension whitelist decides where
@@ -33,6 +35,8 @@ public final class YungCaves {
 
     public static final String BETTER_CAVES = "bettercaves";
     public static final String BETTER_MINESHAFTS = "bettermineshafts";
+    private static final int MIN_Y = Pipeline.MIN_Y;
+    private static final int HEIGHT = Pipeline.HEIGHT;
     /** Noise caves close over 8 blocks past their range: closed from y 0 up. */
     private static final int NOISE_TOP = -8;
 
@@ -122,28 +126,34 @@ public final class YungCaves {
             this.ravines = ravines;
         }
 
-        /** Runs the carvers on a finished chunk's y 0 to 255; changed blocks go back into its sections. */
-        public void carve(World world, Chunk chunk, boolean sky) {
-            ExtendedBlockStorage[] sections = chunk.getBlockStorageArray();
+        /**
+         * Runs the carvers on y 0 to 255 of a chunk's 1.18 blocks (Pipeline's layout, codes), right after the 1.18
+         * carvers and before any feature, as a 1.12 generator runs them: plants and trees then grow around the caves
+         * instead of hanging over openings cut after them (they popped off on random ticks). On the server thread
+         * (Pipeline.LateCarver). Changed blocks go back as codes; a state with no code keeps the block it replaced.
+         *
+         * @return whether any block changed
+         */
+        public boolean carve(World world, int cx, int cz, char[] blocks, StateMap states) {
             Primer primer = new Primer();
-            for (int s = 0; s < 16; s++) {
-                ExtendedBlockStorage es = sections[HeightLayout.slot(s << 4)];
-                if (es == null || es.isEmpty()) {
-                    continue;
-                }
-                for (int x = 0; x < 16; x++) {
-                    for (int z = 0; z < 16; z++) {
-                        for (int y = 0; y < 16; y++) {
-                            primer.load(x, (s << 4) | y, z, es.get(x, y, z));
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    int base = (x * 16 + z) * HEIGHT - MIN_Y;
+                    for (int y = 0; y < 256; y++) {
+                        int code = blocks[base + y];
+                        IBlockState state = code != BlockCodes.AIR ? states.state(code) : null;
+                        if (state != null) {
+                            primer.load(x, y, z, state);
                         }
                     }
                 }
             }
             char[] before = primer.copy();
             primer.loading = false;
-            this.caves.generate(world, chunk.x, chunk.z, primer);
-            this.ravines.generate(world, chunk.x, chunk.z, primer);
+            this.caves.generate(world, cx, cz, primer);
+            this.ravines.generate(world, cx, cz, primer);
             char[] after = primer.data();
+            boolean changed = false;
             for (int i = 0; i < after.length; i++) {
                 if (after[i] == before[i]) {
                     continue;
@@ -151,14 +161,50 @@ public final class YungCaves {
                 int x = i >> 12 & 15;
                 int z = i >> 8 & 15;
                 int y = i & 255;
-                int slot = HeightLayout.slot(y);
-                ExtendedBlockStorage es = sections[slot];
-                if (es == null) {
-                    es = new ExtendedBlockStorage(y & ~15, sky);
-                    sections[slot] = es;
+                int code = code(primer.getBlockState(x, y, z), states);
+                if (code >= 0) {
+                    blocks[(x * 16 + z) * HEIGHT + y - MIN_Y] = (char) code;
+                    changed = true;
                 }
-                es.set(x, y & 15, z, primer.getBlockState(x, y, z));
             }
+            return changed;
+        }
+
+        private java.util.Map<IBlockState, Integer> codes;
+        private final java.util.Set<IBlockState> unknown = new java.util.HashSet<>();
+
+        /** The code for a state Better Caves wrote (air, water, lava, a biome's top block), or -1 for none. */
+        private int code(IBlockState state, StateMap states) {
+            if (codes == null) {
+                codes = new java.util.HashMap<>();
+                for (int c = 0; c < BlockCodes.count(); c++) {
+                    if (states.flags(c) == 0) {
+                        codes.putIfAbsent(states.state(c), c);
+                    }
+                }
+            }
+            Integer c = codes.get(state);
+            if (c != null) {
+                return c;
+            }
+            Block block = state.getBlock();
+            if (state.getMaterial() == Material.AIR) {
+                return BlockCodes.AIR;
+            }
+            if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) {
+                return BlockCodes.WATER;
+            }
+            if (block == Blocks.LAVA || block == Blocks.FLOWING_LAVA) {
+                return BlockCodes.LAVA;
+            }
+            c = codes.get(block.getDefaultState());
+            if (c != null) {
+                return c;
+            }
+            if (unknown.add(state)) {
+                CavesAndCliffsBackport.LOGGER.warn("Better Caves placed {}, which the 1.18 terrain has no code for: kept the block there", state);
+            }
+            return -1;
         }
     }
 
