@@ -196,6 +196,12 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         this.mineshaft = hybrid ? structures.new Mineshaft()
                 : com.exiledradio.cavesandcliffsbackport.caves.YungCaves.mineshafts(structures.new Mineshaft());
         this.yungCaves = hybrid ? null : com.exiledradio.cavesandcliffsbackport.caves.YungCaves.carvers(world);
+        if (this.yungCaves != null) {
+            // Before any feature, so nothing grows over a hole cut later (and before the store replays held chunks).
+            final com.exiledradio.cavesandcliffsbackport.caves.YungCaves.Carvers yung = this.yungCaves;
+            final StateMap codes = this.states;
+            this.pipeline.setLateCarver((cx, cz, blocks) -> yung.carve(world, cx, cz, blocks, codes));
+        }
         this.stronghold = structures.new Stronghold();
         this.mansion = structures.new Mansion(this);
         this.biomes3d = new ChunkBiomes(world, terrain);
@@ -350,9 +356,6 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         writeSections(chunk, p);
         if (this.oreVeins != null) {
             this.oreVeins.apply(chunk, p.blocks, Integer.MAX_VALUE);
-        }
-        if (this.yungCaves != null) {
-            this.yungCaves.carve(this.world, chunk, this.sky);
         }
         final long[][] wet = {null};
         final int[] wetCount = {0};

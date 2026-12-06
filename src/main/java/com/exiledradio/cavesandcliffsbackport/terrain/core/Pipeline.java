@@ -84,6 +84,11 @@ public final class Pipeline {
         public int[] updates = new int[0];
         boolean decorated;
         boolean finished;
+        /**
+         * The {@link LateCarver} has had its turn (or this chunk is one it never gets: restored from the store, which
+         * only ever holds chunks that went through {@link #filled}, or an old chunk of an upgraded world).
+         */
+        boolean lateCarved;
         /** Bumped by every decoration that writes into this chunk; {@code saved} is its value at the last store write. */
         int changes;
         int saved;
@@ -342,6 +347,14 @@ public final class Pipeline {
             } finally {
                 surface.marks = null;
             }
+            heights(p);
+            biomes.fillChunk(p.cx, p.cz, p.quarts);
+            fillNanos.addAndGet(System.nanoTime() - t);
+            filled.incrementAndGet();
+        }
+
+        /** The heightmaps and surface biomes from the chunk's blocks as they are now (after carving, before features). */
+        void heights(Proto p) {
             Region.worldgenHeights(p.blocks, p.worldgen);
             Region.primeHeightmaps(p.blocks, p.heights);
             int bx = p.cx << 4;
@@ -350,9 +363,6 @@ public final class Pipeline {
                 int top = p.worldgen[256 + c] - 1;
                 p.surfaceBiomes[c] = (byte) zoom.biome(bx + (c >> 4), Math.max(top, MIN_Y), bz + (c & 15));
             }
-            biomes.fillChunk(p.cx, p.cz, p.quarts);
-            fillNanos.addAndGet(System.nanoTime() - t);
-            filled.incrementAndGet();
         }
 
         /**
@@ -363,6 +373,10 @@ public final class Pipeline {
          */
         void produceUpgrade(Proto p, Upgrade up) {
             long t = System.nanoTime();
+            if (up.upgrading || up.old != null) {
+                // An old chunk: the world has its blocks from y 0 up already; no late carver cuts into them.
+                p.lateCarved = true;
+            }
             columns.setBlender(up.blender);
             try {
                 biomes.fillChunk(p.cx, p.cz, p.quarts);
@@ -573,6 +587,24 @@ public final class Pipeline {
         this.beards = beards;
     }
 
+    /**
+     * A carver from outside the core (another mod's, with Minecraft classes) that cuts a chunk after the core's own
+     * carvers and before any feature: 1.18's (and 1.12's) order, so no plant, tree or ore is placed over a hole it
+     * makes later. Runs on the asking thread, once per chunk, the first time the chunk is needed after its fill.
+     */
+    public interface LateCarver {
+        /** Carves the chunk's blocks ({@link Proto#get}'s layout) in place; true if any block changed. */
+        boolean carve(int cx, int cz, char[] blocks);
+    }
+
+    private LateCarver lateCarver;
+    public long lateCarveNanos;
+
+    /** Sets the {@link LateCarver}; before the first chunk is asked for (and before {@link #setStore}). */
+    public synchronized void setLateCarver(LateCarver carver) {
+        this.lateCarver = carver;
+    }
+
     /** Where dropped and saved chunks go (see the class comment). */
     public synchronized void setStore(Store store) {
         this.store = store;
@@ -683,7 +715,19 @@ public final class Pipeline {
             forget(key(p.cx, p.cz));
             throw new IllegalStateException("terrain for chunk " + p.cx + "," + p.cz + " failed", t.failure);
         }
-        return use(p);
+        use(p);
+        if (!p.lateCarved) {
+            p.lateCarved = true;
+            LateCarver carver = lateCarver;
+            if (carver != null) {
+                long w = System.nanoTime();
+                if (carver.carve(p.cx, p.cz, p.blocks)) {
+                    own.heights(p);
+                }
+                lateCarveNanos += System.nanoTime() - w;
+            }
+        }
+        return p;
     }
 
     /** A filled chunk about to have its blocks read or written: unpacked, and marked used now. */
@@ -1227,6 +1271,7 @@ public final class Pipeline {
             }
         }
         p.task.state.set(Task.DONE);
+        p.lateCarved = true;
         return p;
     }
 
