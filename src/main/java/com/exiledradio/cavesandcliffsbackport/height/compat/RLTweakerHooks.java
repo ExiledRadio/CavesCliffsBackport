@@ -28,4 +28,19 @@ public final class RLTweakerHooks {
     public static double minY(Chunk chunk) {
         return minSection(chunk) << 4;
     }
+
+    /** {@code HookWorld.getCollisionBoxes} ({@code patchFasterBlockCollision}): the lowest y it reads, not 0. */
+    public static int minY(World world) {
+        return Heights.minY(world);
+    }
+
+    /** The highest y it reads, not 255. */
+    public static int topY(World world) {
+        return Heights.topY(world);
+    }
+
+    /** What its section index ({@code y >> 4}) is lowered by to give the slot in the chunk's section array. */
+    public static int minSection(World world) {
+        return Heights.minSection(world);
+    }
 }
