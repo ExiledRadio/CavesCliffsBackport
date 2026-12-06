@@ -151,6 +151,22 @@ final class DynamicTreesGate implements Decorator.TreeGate {
             return true;
         }
         Biome legacy = this.map.biome(biome, x, z);
-        return kind == TREES ? !DynamicTrees.replacesTrees(this.world, legacy) : !DynamicTrees.replacesCactus(this.world, legacy);
+        if (kind == TREES) {
+            return !DynamicTrees.replacesTrees(this.world, legacy) && !this.growsOwn(legacy);
+        }
+        return !DynamicTrees.replacesCactus(this.world, legacy);
+    }
+
+    /**
+     * Biomes where Dynamic Trees' world generator grows trees of its own though its biome database keeps the 1.12
+     * trees there ({@code "cancelvanilla": false}, as a pack's {@code worldgen.json} sets for {@code minecraft:.*} to
+     * keep another terrain mod's trees). That rule is about 1.12's TREE decoration; the 1.18 trees are not it, and
+     * placed beside Dynamic Trees' they doubled every forest (a static spruce next to each dynamic one). Asked once
+     * per biome: the database does not change while the world runs.
+     */
+    private final java.util.Map<Biome, Boolean> grows = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private boolean growsOwn(@Nullable Biome legacy) {
+        return legacy != null && this.grows.computeIfAbsent(legacy, b -> DynamicTreesWorldgen.growsTrees(this.world, b));
     }
 }

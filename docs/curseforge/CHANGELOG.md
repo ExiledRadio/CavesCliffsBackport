@@ -1,3 +1,7 @@
+# 1.4.4
+
+*   Dynamic Trees: 1.18 trees no longer grow beside dynamic ones where a pack keeps vanilla trees (cancelvanilla false)
+
 # 1.4.3
 
 *   Fixed a server crash (ConcurrentModificationException in PlayerAdvancements) when a world loaded or after `/reload` in large packs. Adding axolotls and goats to Two by Two and glow berries to A Balanced Diet no longer reloads every player's advancements.
