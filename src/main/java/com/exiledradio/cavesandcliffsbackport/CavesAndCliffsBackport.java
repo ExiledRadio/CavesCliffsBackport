@@ -33,7 +33,7 @@ import org.apache.logging.log4j.Logger;
         // Loads before the later updates of the family, so this mod's ownership declarations come first.
         // Newer releases, read by Forge's update check and Backport Core's settings screen.
         updateJSON = "https://raw.githubusercontent.com/ExiledRadio/BackportCore/main/updates/cavesandcliffsbackport.json",
-        dependencies = "required-after:backportcore@[1.7.0,);before:wildupdatebackport;before:trailsandtalesbackport;before:trickytrialsbackport"
+        dependencies = "required-after:backportcore@[1.7.1,);before:wildupdatebackport;before:trailsandtalesbackport;before:trickytrialsbackport"
 )
 public final class CavesAndCliffsBackport {
 
@@ -68,6 +68,11 @@ public final class CavesAndCliffsBackport {
         // placement).
         com.exiledradio.backportcore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         NetworkHandler.init();
+        // CraftTweaker's mods.backport.CopperWax and RawOreMachines (Core's docs/CRAFTTWEAKER.md).
+        com.exiledradio.backportcore.tweak.RecipeTweaks.register(com.exiledradio.backportcore.tweak.RecipeTweaks.COPPER_WAX,
+                MOD_ID, null);
+        com.exiledradio.backportcore.tweak.RecipeTweaks.register(com.exiledradio.backportcore.tweak.RecipeTweaks.RAW_ORE_MACHINES,
+                MOD_ID, args -> com.exiledradio.cavesandcliffsbackport.deepslate.RawOreMachines.probe());
         // Goats are Backport Core's since 1.6.0: ask for them with our settings.
         com.exiledradio.cavesandcliffsbackport.goat.GoatContent.preInit();
         com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateContent.preInit();

@@ -45,6 +45,13 @@ public final class CopperDispense implements IBehaviorDispenseItem {
                 wax.add(item);
             }
         }
+        // Script-added wax (mods.backport.CopperWax); a removed one keeps its behavior, which then hands on.
+        for (com.exiledradio.backportcore.tweak.TweakRecipe added
+                : com.exiledradio.backportcore.tweak.RecipeTweaks.COPPER_WAX_ITEMS.added()) {
+            for (ItemStack s : added.input.getMatchingStacks()) {
+                wax.add(s.getItem());
+            }
+        }
         for (Item item : wax) {
             IBehaviorDispenseItem before = BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.getObject(item);
             if (!(before instanceof CopperDispense)) {

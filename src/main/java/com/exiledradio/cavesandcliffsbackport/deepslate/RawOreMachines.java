@@ -143,9 +143,45 @@ public final class RawOreMachines {
         return out;
     }
 
-    /** The first time each machine/metal pair is seen: true. */
+    /**
+     * The first time each machine/metal pair is seen: true. False, every time, for a pair a script took out
+     * ({@code mods.backport.RawOreMachines}, applied as scripts load, so before this runs in post-init).
+     */
     private static boolean first(String machine, ModdedRawOres.Metal m) {
+        if (!com.exiledradio.backportcore.tweak.RecipeTweaks.RAW_ORE_MACHINE_RECIPES.isEmpty()
+                && !com.exiledradio.backportcore.tweak.RecipeTweaks.RAW_ORE_MACHINE_RECIPES.keeps(
+                        new com.exiledradio.backportcore.tweak.TweakRawOreRecipe(modOf(machine), raw(m, 1)))) {
+            if (DONE.add(machine + "/" + m.name + "/removed")) {
+                String before = REPORT.get("Removed by scripts");
+                REPORT.put("Removed by scripts", (before == null ? "" : before + ", ") + machine + " " + m.name);
+            }
+            return false;
+        }
         return DONE.add(machine + "/" + m.name);
+    }
+
+    /** The mod a machine key belongs to: {@code mek.enrichment} is mekanism's. */
+    static String modOf(String machine) {
+        String prefix = machine.substring(0, machine.indexOf('.') < 0 ? machine.length() : machine.indexOf('.'));
+        switch (prefix) {
+            case "te": return "thermalexpansion";
+            case "tf": return "thermalfoundation";
+            case "mek": return "mekanism";
+            case "ie": return "immersiveengineering";
+            case "nc": return "nuclearcraft";
+            case "tr": return "techreborn";
+            case "eio": return "enderio";
+            default: return prefix;
+        }
+    }
+
+    /** For {@code /backporttweaks raworemachines}: what each machine got, and what scripts took out. */
+    public static List<String> probe() {
+        List<String> out = new ArrayList<String>();
+        for (Map.Entry<String, String> e : REPORT.entrySet()) {
+            out.add(e.getKey() + ": " + e.getValue());
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------------------------------------

@@ -105,11 +105,33 @@ public final class Weathering {
     // ---------------------------------------------------------------------------------------------
     // Wax
 
-    /** @return whether this stack waxes copper: an item in {@code copper.waxItems}, or one with the ore name honeycomb */
+    /**
+     * @return whether this stack waxes copper: an item in {@code copper.waxItems}, or one with the ore name honeycomb,
+     *         unless a script took it out; or one a script added ({@code mods.backport.CopperWax})
+     */
     public static boolean isWax(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
+        com.exiledradio.backportcore.tweak.TweakList<com.exiledradio.backportcore.tweak.TweakRecipe> tweaks =
+                com.exiledradio.backportcore.tweak.RecipeTweaks.COPPER_WAX_ITEMS;
+        if (tweaks.isEmpty()) {
+            return ownWax(stack);
+        }
+        for (com.exiledradio.backportcore.tweak.TweakRecipe added : tweaks.added()) {
+            if (added.takes(stack)) {
+                return true;
+            }
+        }
+        if (!ownWax(stack)) {
+            return false;
+        }
+        ItemStack one = stack.copy();
+        one.setCount(1);
+        return tweaks.keeps(com.exiledradio.backportcore.tweak.TweakRecipe.ofValue(one, 0.0F));
+    }
+
+    private static boolean ownWax(ItemStack stack) {
         ResourceLocation id = stack.getItem().getRegistryName();
         if (id != null && Arrays.asList(ModConfig.copper.waxItems).contains(id.toString())) {
             return true;
