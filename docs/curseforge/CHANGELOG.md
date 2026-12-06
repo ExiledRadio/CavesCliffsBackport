@@ -1,3 +1,7 @@
+# 1.4.3
+
+*   Fixed a server crash (ConcurrentModificationException in PlayerAdvancements) when a world loaded or after `/reload` in large packs. Adding axolotls and goats to Two by Two and glow berries to A Balanced Diet no longer reloads every player's advancements.
+
 # 1.4.1
 
 *   Fixed: bone meal on a lone top half of a small dripleaf turned the block under it into a big dripleaf. Bone meal now needs a whole small dripleaf, as in 26.4.
