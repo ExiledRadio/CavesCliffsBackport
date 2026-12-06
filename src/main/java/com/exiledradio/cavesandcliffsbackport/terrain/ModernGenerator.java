@@ -86,7 +86,9 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
     private final MapGenStructure villages;
     private final ModernStructures.Temple temple;
     private final ModernStructures.Monument monument;
-    private final ModernStructures.Mineshaft mineshaft;
+    private final net.minecraft.world.gen.structure.MapGenMineshaft mineshaft;
+    /** Better Caves' carvers from y 0 up, or null (caves.YungCaves). */
+    private final com.exiledradio.cavesandcliffsbackport.caves.YungCaves.Carvers yungCaves;
     private final ModernStructures.Stronghold stronghold;
     private final ModernStructures.Mansion mansion;
     /** Heights before any chunk exists (structures, villages, the spawn), on the server thread. */
@@ -191,7 +193,9 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         this.village = this.villages == own && !hybrid ? own : null;
         this.temple = structures.new Temple(this);
         this.monument = structures.new Monument();
-        this.mineshaft = structures.new Mineshaft();
+        this.mineshaft = hybrid ? structures.new Mineshaft()
+                : com.exiledradio.cavesandcliffsbackport.caves.YungCaves.mineshafts(structures.new Mineshaft());
+        this.yungCaves = hybrid ? null : com.exiledradio.cavesandcliffsbackport.caves.YungCaves.carvers(world);
         this.stronghold = structures.new Stronghold();
         this.mansion = structures.new Mansion(this);
         this.biomes3d = new ChunkBiomes(world, terrain);
@@ -346,6 +350,9 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         writeSections(chunk, p);
         if (this.oreVeins != null) {
             this.oreVeins.apply(chunk, p.blocks, Integer.MAX_VALUE);
+        }
+        if (this.yungCaves != null) {
+            this.yungCaves.carve(this.world, chunk, this.sky);
         }
         final long[][] wet = {null};
         final int[] wetCount = {0};

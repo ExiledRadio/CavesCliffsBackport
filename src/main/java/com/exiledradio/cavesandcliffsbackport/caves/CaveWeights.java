@@ -34,8 +34,24 @@ public final class CaveWeights implements CaveSettings.Source {
         com.exiledradio.cavesandcliffsbackport.upgrade.LoadChanges.register(CaveOverride::loadChange);
     }
 
+    private volatile CaveSettings clipped;
+    private volatile CaveSettings clippedFrom;
+
     @Override
     public CaveSettings get() {
+        CaveSettings raw = configured();
+        if (!YungCaves.caves()) {
+            return raw;
+        }
+        // Better Caves carves from y 0 up (YungCaves): ours below y 0 only.
+        if (clippedFrom != raw) {
+            clipped = YungCaves.clip(raw);
+            clippedFrom = raw;
+        }
+        return clipped;
+    }
+
+    private CaveSettings configured() {
         CaveSettings s = last;
         ModConfig.Caves c = ModConfig.caves;
         if (s.chance(CaveSettings.CAVE) == c.caveChance && s.minY(CaveSettings.CAVE) == lo(c.caveMinY, c.caveMaxY)
