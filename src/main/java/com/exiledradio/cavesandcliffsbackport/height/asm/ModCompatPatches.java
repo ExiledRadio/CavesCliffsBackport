@@ -569,6 +569,49 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * RLTweaker 0.7.x {@code com.charles445.rltweaker.hook.HookWorld.getCollisionBoxes} ({@code
+     * patchFasterBlockCollision}, in place of {@code World.getCollisionBoxes}): it reads blocks between y 0 and 255 only
+     * and takes a block's section from the chunk's array at {@code y >> 4}. In a world from y -64 that array starts at
+     * section -4, so every block was read from 64 blocks below it and nothing below y 0 collided: players and mobs
+     * walked through blocks and fell through floors in the lower part of the world. Its height bounds become the world's
+     * and its index is lowered by the world's lowest section; unchanged in a world of 0-255.
+     */
+    static final class RLTweakerCollisionPatch extends ModPatch {
+        RLTweakerCollisionPatch() {
+            super("com.charles445.rltweaker.hook.HookWorld", "RLTweakerCollision");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            String desc = "(" + WORLD_DESC + "Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/AxisAlignedBB;ZLjava/util/List;)Z";
+            MethodNode m = method(node, "getCollisionBoxes", "getCollisionBoxes", desc);
+            if (!site("getCollisionBoxes", m != null && (m.access & Opcodes.ACC_STATIC) != 0)) {
+                return;
+            }
+            for (AbstractInsnNode n : expect("getCollisionBoxes.bottom", m, 1, icst(1), op(Opcodes.ISUB), icst(0),
+                    invoke(Opcodes.INVOKESTATIC, "max", "max", "(II)I"))) {
+                AbstractInsnNode zero = at(n, 2);
+                m.instructions.insertBefore(zero, list(new VarInsnNode(Opcodes.ALOAD, 0),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, RLTWEAKER_HOOKS, "minY", "(" + WORLD_DESC + ")I", false)));
+                m.instructions.remove(zero);
+            }
+            for (AbstractInsnNode n : expect("getCollisionBoxes.top", m, 1, icst(1), op(Opcodes.IADD), icst(255),
+                    invoke(Opcodes.INVOKESTATIC, "min", "min", "(II)I"))) {
+                AbstractInsnNode top = at(n, 2);
+                m.instructions.insertBefore(top, list(new VarInsnNode(Opcodes.ALOAD, 0),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, RLTWEAKER_HOOKS, "topY", "(" + WORLD_DESC + ")I", false)));
+                m.instructions.remove(top);
+            }
+            for (AbstractInsnNode n : expect("getCollisionBoxes.section", m, 1,
+                    invoke(Opcodes.INVOKEVIRTUAL, "getBlockStorageArray", "func_76587_i", null), iload(-1), op(Opcodes.AALOAD))) {
+                m.instructions.insert(at(n, 1), list(new VarInsnNode(Opcodes.ALOAD, 0),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, RLTWEAKER_HOOKS, "minSection", "(" + WORLD_DESC + ")I", false),
+                        new org.objectweb.asm.tree.InsnNode(Opcodes.ISUB)));
+            }
+        }
+    }
+
     static final class MowzieGenHeightPatch extends ModPatch {
         MowzieGenHeightPatch() {
             super("com.bobmowzie.mowziesmobs.server.world.MowzieWorldGenerator", "MowzieGenHeight");

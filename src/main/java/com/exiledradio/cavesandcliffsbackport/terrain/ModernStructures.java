@@ -71,7 +71,10 @@ public final class ModernStructures {
         }
     }
 
-    /** Per set, candidates' start checks, the most recently used 1024 kept (a pure function of seed and chunk). */
+    /**
+     * Per set, candidates' start checks, the most recently used 8192 kept (a pure function of seed and chunk): enough
+     * for a whole 1024-chunk search of the densest set (villages, every 34 chunks: about 3,600 candidates).
+     */
     @SuppressWarnings("unchecked")
     private final Map<Long, Integer>[] chosen = new Map[Structures.SETS];
 
@@ -80,10 +83,43 @@ public final class ModernStructures {
             chosen[i] = new java.util.LinkedHashMap<Long, Integer>(256, 0.75F, true) {
                 @Override
                 protected boolean removeEldestEntry(Map.Entry<Long, Integer> eldest) {
-                    return size() > 1024;
+                    return size() > 8192;
                 }
             };
         }
+    }
+
+    /**
+     * Structures.starts through the start checks kept above: a search (/locate, explorer maps, and mods that ask for
+     * the nearest structure every chunk, like Roguelike Dungeons) asks again for the same candidates each time, and a
+     * rare structure's search runs to its whole radius, each candidate reading the terrain's heights. Same starts, same
+     * order. Strongholds (their rings, whatever the area) as before.
+     */
+    private List<int[]> starts(int set, int minCx, int minCz, int maxCx, int maxCz) {
+        if (set == Structures.STRONGHOLDS) {
+            synchronized (structures) {
+                return structures.starts(set, minCx, minCz, maxCx, maxCz);
+            }
+        }
+        List<int[]> out = new java.util.ArrayList<>();
+        int s = Structures.spacing(set);
+        for (int gx = Math.floorDiv(minCx, s); gx <= Math.floorDiv(maxCx - 1, s); gx++) {
+            for (int gz = Math.floorDiv(minCz, s); gz <= Math.floorDiv(maxCz - 1, s); gz++) {
+                long p;
+                synchronized (structures) {
+                    p = structures.potentialChunk(set, gx * s, gz * s);
+                }
+                int x = (int) (p >> 32);
+                int z = (int) p;
+                if (x >= minCx && x < maxCx && z >= minCz && z < maxCz) {
+                    int chosen = startAt(set, x, z);
+                    if (chosen >= 0) {
+                        out.add(new int[]{x, z, chosen});
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     /**
@@ -97,10 +133,7 @@ public final class ModernStructures {
             int[] best = null;
             long bestD = Long.MAX_VALUE;
             for (int set : sets) {
-                List<int[]> starts;
-                synchronized (structures) {
-                    starts = structures.starts(set, cx - r, cz - r, cx + r + 1, cz + r + 1);
-                }
+                List<int[]> starts = starts(set, cx - r, cz - r, cx + r + 1, cz + r + 1);
                 for (int[] s : starts) {
                     if (unexplored && world.isChunkGeneratedAt(s[0], s[1])) {
                         continue;
