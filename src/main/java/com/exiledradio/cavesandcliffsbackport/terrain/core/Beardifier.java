@@ -29,6 +29,8 @@ public final class Beardifier {
     public static final int BEARD = 2;
     /** 1.19's beard_box. */
     public static final int BEARD_BOX = 3;
+    /** 1.21's encapsulate (trial chambers): ground all around the piece's box, sides, top and bottom alike. */
+    public static final int ENCAPSULATE = 4;
 
     private static final float[] KERNEL = new float[24 * 24 * 24];
     /** 1.19.2's BEARD_KERNEL: exp(-lengthSquared(x, y + 0.5, z) / 16). */
@@ -126,7 +128,7 @@ public final class Beardifier {
                     int l = p.junctions[n + 2];
                     if (k > i - 12 && l > j - 12 && k < i + 15 + 12 && l < j + 15 + 12) {
                         junctionList.add(new int[]{p.junctions[n], p.junctions[n + 1], p.junctions[n + 2],
-                            p.effect == BEARD_BOX ? 1 : 0});
+                            p.effect == BEARD_BOX || p.effect == ENCAPSULATE ? 1 : 0});
                     }
                 }
             } else {
@@ -144,7 +146,8 @@ public final class Beardifier {
         if (rigidCount * RIGID == rigids.length) {
             rigids = java.util.Arrays.copyOf(rigids, rigids.length * 2);
         }
-        int baseY = p.minY + (p.jigsaw ? p.groundLevelDelta : 0);
+        // 1.21's encapsulate measures from the box itself, not from its ground.
+        int baseY = p.minY + (p.jigsaw && p.effect != ENCAPSULATE ? p.groundLevelDelta : 0);
         int at = rigidCount * RIGID;
         rigids[at] = p.minX;
         rigids[at + 1] = baseY;
@@ -164,6 +167,9 @@ public final class Beardifier {
             // The kernel's y is the distance below the ground or above the top, 0..11; its x and z likewise.
             addReach(p.minX - 11, Math.min(baseY, p.maxY) - 11, p.minZ - 11, p.maxX + 11, Math.max(baseY, p.maxY) + 11,
                     p.maxZ + 11);
+        } else if (p.effect == ENCAPSULATE) {
+            // length(dx / 2, dy / 2, dz / 2) >= 6 gives 0.0: each distance under 12.
+            addReach(p.minX - 11, p.minY - 11, p.minZ - 11, p.maxX + 11, p.maxY + 11, p.maxZ + 11);
         }
     }
 
@@ -221,6 +227,9 @@ public final class Beardifier {
             } else if (effect == BEARD_BOX) {
                 int p = Math.max(0, Math.max(r[at + 1] - j, j - r[at + 6]));
                 d0 += getBeardContribution119(l, p, j1, i1) * 0.8D;
+            } else if (effect == ENCAPSULATE) {
+                int p = Math.max(0, Math.max(r[at + 1] - j, j - r[at + 6]));
+                d0 += getBuryContribution121((double) l / 2.0D, (double) p / 2.0D, (double) j1 / 2.0D) * 0.8D;
             }
         }
         int[] jn = junctions;
@@ -236,6 +245,11 @@ public final class Beardifier {
     private static double getBuryContribution(int x, int y, int z) {
         double d0 = Math.sqrt((double) x * (double) x + (double) y / 2.0D * ((double) y / 2.0D) + (double) z * (double) z);
         return McMath.clampedMap(d0, 0.0D, 6.0D, 1.0D, 0.0D);
+    }
+
+    /** 1.21's getBuryContribution, for encapsulate: the distance as given, all three axes. */
+    private static double getBuryContribution121(double x, double y, double z) {
+        return McMath.clampedMap(Math.sqrt(x * x + y * y + z * z), 0.0D, 6.0D, 1.0D, 0.0D);
     }
 
     private static double getBeardContribution(int x, int y, int z) {

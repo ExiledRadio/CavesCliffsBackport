@@ -138,7 +138,8 @@ public final class DripstoneCaveGenerator implements IWorldGenerator {
 
         void set(BlockPos p, IBlockState state) {
             if (inside(p)) {
-                this.world.setBlockState(p, state, 2);
+                // 16: no observer checks, which would load the chunk past the window's edge (cascading worldgen).
+                this.world.setBlockState(p, state, 2 | 16);
             }
         }
 

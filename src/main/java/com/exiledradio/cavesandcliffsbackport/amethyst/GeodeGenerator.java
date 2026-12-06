@@ -228,7 +228,7 @@ public final class GeodeGenerator implements IWorldGenerator {
 
     private static void safeSet(World world, BlockPos pos, IBlockState state) {
         if (!cannotReplace(world.getBlockState(pos))) {
-            world.setBlockState(pos, state, 2);
+            world.setBlockState(pos, state, 2 | 16); // 16: no observer checks past the area (cascading worldgen)
         }
     }
 
