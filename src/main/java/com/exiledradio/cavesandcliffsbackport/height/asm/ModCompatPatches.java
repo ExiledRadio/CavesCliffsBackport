@@ -521,6 +521,54 @@ final class ModCompatPatches {
      * (same arguments), which is Mowzie's own search outside a world with 1.18's terrain. The old body stays behind a
      * frame as unreachable code.
      */
+    static final String RLTWEAKER_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/RLTweakerHooks";
+
+    /**
+     * RLTweaker 0.7.x {@code com.charles445.rltweaker.util.WorldRadiusUtil} ({@code reducedSearchSize},
+     * {@code lessCollisions}): its two chunk walks pick an entity list by {@code y >> 4} and skip a search below y 0 or
+     * above the lists' count times 16. Each index is lowered by the world's lowest section and both bounds by its bottom
+     * ({@code height.compat.RLTweakerHooks}), so items and players are found again in a world from y -64.
+     */
+    static final class RLTweakerRadiusPatch extends ModPatch {
+        RLTweakerRadiusPatch() {
+            super("com.charles445.rltweaker.util.WorldRadiusUtil", "RLTweakerRadius");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            String rest = "Lnet/minecraft/util/math/AxisAlignedBB;Ljava/util/List;Lcom/google/common/base/Predicate;D)V";
+            String chunk = "(Lnet/minecraft/world/chunk/Chunk;";
+            String[][] targets = {{"getEntitiesOfTypeWithinAABB", chunk + "Ljava/lang/Class;" + rest},
+                    {"getEntitiesWithinAABBForEntity", chunk + "Lnet/minecraft/entity/Entity;" + rest}};
+            for (String[] t : targets) {
+                MethodNode m = method(node, t[0], t[0], t[1]);
+                if (!site(t[0], m != null && (m.access & Opcodes.ACC_STATIC) != 0)) {
+                    continue;
+                }
+                for (AbstractInsnNode n : expect(t[0] + ".index", m, 2,
+                        invoke(Opcodes.INVOKESTATIC, "floor", "func_76128_c", "(D)I"), icst(4), op(Opcodes.ISHR))) {
+                    m.instructions.insert(at(n, 2), list(new VarInsnNode(Opcodes.ALOAD, 0),
+                            new MethodInsnNode(Opcodes.INVOKESTATIC, RLTWEAKER_HOOKS, "minSection",
+                                    "(Lnet/minecraft/world/chunk/Chunk;)I", false),
+                            new org.objectweb.asm.tree.InsnNode(Opcodes.ISUB)));
+                }
+                for (AbstractInsnNode n : expect(t[0] + ".bottom", m, 1, op(Opcodes.DCONST_0), op(Opcodes.DCMPG))) {
+                    m.instructions.insertBefore(n, list(new VarInsnNode(Opcodes.ALOAD, 0),
+                            new MethodInsnNode(Opcodes.INVOKESTATIC, RLTWEAKER_HOOKS, "minY",
+                                    "(Lnet/minecraft/world/chunk/Chunk;)D", false)));
+                    m.instructions.remove(n);
+                }
+                for (AbstractInsnNode n : expect(t[0] + ".top", m, 1, op(Opcodes.ARRAYLENGTH), icst(4), op(Opcodes.ISHL),
+                        op(Opcodes.I2D))) {
+                    m.instructions.insert(at(n, 3), list(new VarInsnNode(Opcodes.ALOAD, 0),
+                            new MethodInsnNode(Opcodes.INVOKESTATIC, RLTWEAKER_HOOKS, "minY",
+                                    "(Lnet/minecraft/world/chunk/Chunk;)D", false),
+                            new org.objectweb.asm.tree.InsnNode(Opcodes.DADD)));
+                }
+            }
+        }
+    }
+
     static final class MowzieGenHeightPatch extends ModPatch {
         MowzieGenHeightPatch() {
             super("com.bobmowzie.mowziesmobs.server.world.MowzieWorldGenerator", "MowzieGenHeight");
