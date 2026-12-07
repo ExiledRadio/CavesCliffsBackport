@@ -4,13 +4,22 @@
 *   The borders of Biomes O' Plenty's biomes in Caves & Cliffs worlds wind like the 1.18 biomes' instead of following a 4-block staircase. In an existing world, new chunks can show a 1-2 block seam where they meet old ones.
 *   With Roughly Enough IDs, biomes with ids above 255 (Update Aquatic's oceans, modded biomes) no longer save as other biomes in Caves & Cliffs worlds (fire dragon roosts on oceans, wetlands as open water). New chunks only.
 *   Dynamic Trees: 1.18 trees no longer grow beside dynamic ones where a pack keeps vanilla trees (cancelvanilla false)
-
-# 1.4.3
-
 *   Fixed a server crash (ConcurrentModificationException in PlayerAdvancements) when a world loaded or after `/reload` in large packs. Adding axolotls and goats to Two by Two and glow berries to A Balanced Diet no longer reloads every player's advancements.
-# 1.4.2
-
 *   Other mods' deepslate ores show a higher-resolution resource pack's deepslate (32x and up) at its own resolution behind the ore. Before, the pack's deepslate was shrunk to the ore texture's 16x. The ore's specks are enlarged by whole pixels, without blur. This also covers packs made for 1.13 to 26.x, which Backport Core 1.8.0 reads.
+*   **YUNG's mods**: in Caves & Cliffs worlds, Better Caves carves from y 0 up (1.18's caves stay below y 0) and Better Mineshafts builds the mineshafts. YUNG's Law's rules reach below y 0, and its Ore Deletion Mode removes the deepslate forms of the ores in its whitelist.
+*   Lycanites Mobs and Bloodmoon spawn below y 0 in Caves & Cliffs worlds.
+*   RLTweaker: its faster block collision and its item and player searches work below y 0 (no walking through blocks, sneak pickup works).
+*   Fixed: mobs placed by world generation were checked for room at the wrong spot (near 0, 0), which could load chunks there.
+*   Faster world generation: fewer block writes, cached biome answers for other mods' structure checks, and nearest-structure searches (Roguelike Dungeons asks in every chunk) reuse their checks.
+*   Better Caves carves before the 1.18 features, so no plants float over its caves.
+*   Geodes and dripstone caves no longer cause cascading world generation. Trial chambers clear the terrain around them as in 1.21.
+*   In RLCraft Dregora: the OTG Underneath teleport works from the world's real floor and top, a metal's existing deepslate ore (such as Dregora's deepslate lead ore) is placed in place of this mod's, and the towers and cities level the 1.18 terrain to their ground.
+*   With Lost Infinity installed, the 1.18 terrain puts Update Aquatic Backport's kelp in oceans, not Lost Infinity's.
+*   Works with Backport Core's light engine (Alfheim and Phosphor switched off by it no longer count as installed).
+*   Farmer's Future Delight's effects and potions map to the family's `minecraft:` ids.
+*   CraftTweaker: `mods.backport.CopperWax` and `mods.backport.RawOreMachines` change copper waxing and the raw ore machine recipes.
+*   The mod list shows the mod's icon.
+*   Needs Backport Core 1.8.0 or later.
 
 # 1.4.1
 
