@@ -1,5 +1,6 @@
 package com.exiledradio.cavesandcliffsbackport.caves;
 
+import com.exiledradio.cavesandcliffsbackport.ExperimentalSwitches;
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.terrain.StateMap;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.BlockCodes;
@@ -160,7 +161,7 @@ public final class YungCaves {
                 }
             });
         }
-        boolean verify = Boolean.getBoolean("cavesandcliffs.verifyWorkerCarvers");
+        boolean verify = ExperimentalSwitches.on("cavesandcliffs.verifyWorkerCarvers");
         CavesAndCliffsBackport.LOGGER.info("Worker carving (experimental) is on: Better Caves carves on {} terrain workers{}.",
                 workers, verify ? ", every chunk checked against the server thread's carve" : "");
         return sets::poll;

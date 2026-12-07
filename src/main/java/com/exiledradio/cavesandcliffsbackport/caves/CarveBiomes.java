@@ -1,5 +1,6 @@
 package com.exiledradio.cavesandcliffsbackport.caves;
 
+import com.exiledradio.cavesandcliffsbackport.ExperimentalSwitches;
 import net.minecraft.init.Biomes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -21,7 +22,7 @@ import javax.annotation.Nullable;
  */
 public final class CarveBiomes {
 
-    public static final boolean ENABLED = Boolean.getBoolean("cavesandcliffs.workerCarvers");
+    public static final boolean ENABLED = ExperimentalSwitches.on("cavesandcliffs.workerCarvers");
 
     /** Workers carving right now; the server thread reads only this while it is 0. */
     private static volatile int active;

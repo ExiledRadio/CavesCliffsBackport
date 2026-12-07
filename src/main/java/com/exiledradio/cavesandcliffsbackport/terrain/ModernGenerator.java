@@ -1,5 +1,6 @@
 package com.exiledradio.cavesandcliffsbackport.terrain;
 
+import com.exiledradio.cavesandcliffsbackport.ExperimentalSwitches;
 import com.exiledradio.backportcore.structure.FreezeTopLayer;
 import com.exiledradio.backportcore.structure.ScatteredPlacement;
 import com.exiledradio.backportcore.structure.StartRule;
@@ -205,7 +206,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
                     this.pipeline.workerThreads(), codes);
             if (workers != null) {
                 Pipeline.carveReport = CavesAndCliffsBackport.LOGGER::info;
-                this.pipeline.setWorkerCarvers(workers, Boolean.getBoolean("cavesandcliffs.verifyWorkerCarvers"));
+                this.pipeline.setWorkerCarvers(workers, ExperimentalSwitches.on("cavesandcliffs.verifyWorkerCarvers"));
             }
         }
         this.stronghold = structures.new Stronghold();

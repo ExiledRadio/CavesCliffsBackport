@@ -1,5 +1,6 @@
 package com.exiledradio.cavesandcliffsbackport.height.asm;
 
+import com.exiledradio.cavesandcliffsbackport.ExperimentalSwitches;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -114,7 +115,7 @@ final class WorldPatch extends ClassPatch {
         // Multi-Core P4, experimental, only with -Dcavesandcliffs.workerCarvers=true: another mod's carver on a terrain
         // worker gets its biomes from the biome provider (caves.CarveBiomes), never from the chunk provider's map.
         // biome(this, pos), and its answer returned when not null; one F_SAME1 frame after the jump.
-        if (Boolean.getBoolean("cavesandcliffs.workerCarvers")) {
+        if (ExperimentalSwitches.on("cavesandcliffs.workerCarvers")) {
             m = method(node, "getBiome", "func_180494_b", POS + "Lnet/minecraft/world/biome/Biome;");
             if (site("getBiome.workerCarvers", m != null)) {
                 org.objectweb.asm.tree.LabelNode go = new org.objectweb.asm.tree.LabelNode();
