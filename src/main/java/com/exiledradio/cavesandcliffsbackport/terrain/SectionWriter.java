@@ -44,6 +44,8 @@ final class SectionWriter {
     /** Per code: the stamp of the section it was last seen in, and its palette index there. */
     private int[] seen = new int[256];
     private int[] index = new int[256];
+    /** Per code, in the section being written: 1 if its state is not air, plus 2 if it ticks randomly. */
+    private int[] kind = new int[256];
     private int stamp;
     private final int[] distinct = new int[4096];
     /** Where each distinct code first appears (palette resizes keep only the states some cell holds). */
@@ -73,6 +75,7 @@ final class SectionWriter {
                         if (code >= seen.length) {
                             seen = java.util.Arrays.copyOf(seen, Math.max(code + 1, seen.length * 2));
                             index = java.util.Arrays.copyOf(index, seen.length);
+                            kind = java.util.Arrays.copyOf(kind, seen.length);
                         }
                         if (seen[code] != s) {
                             seen[code] = s;
@@ -119,21 +122,27 @@ final class SectionWriter {
             int ticking = 0;
             for (int k = 0; k < n; k++) {
                 IBlockState state = states.state(distinct[k]);
-                index[distinct[k]] = state.getBlock() == Blocks.AIR ? air : palette.idFor(state);
+                boolean isAir = state.getBlock() == Blocks.AIR;
+                index[distinct[k]] = isAir ? air : palette.idFor(state);
+                kind[distinct[k]] = isAir ? 0 : state.getBlock().getTickRandomly() ? 3 : 1;
             }
+            // A new section's bit array is all air's index (0): cells that stay air's need no write. Cells set above
+            // for the palette already hold their own state's index.
+            boolean zeroIsAir = air == 0;
             for (int i = 0; i < 4096; i++) {
                 int code = codes[i] & 0xFFFF;
                 if (code == 0) {
-                    storage.setAt(i, air);
-                } else {
-                    IBlockState state = states.state(code);
-                    storage.setAt(i, index[code]);
-                    if (state.getBlock() != Blocks.AIR) {
-                        nonAir++;
-                        if (state.getBlock().getTickRandomly()) {
-                            ticking++;
-                        }
+                    if (!zeroIsAir) {
+                        storage.setAt(i, air);
                     }
+                } else {
+                    int id = index[code];
+                    if (id != 0 || !zeroIsAir) {
+                        storage.setAt(i, id);
+                    }
+                    int k = kind[code];
+                    nonAir += k & 1;
+                    ticking += k >> 1;
                 }
             }
             BLOCKS.setInt(section, nonAir);

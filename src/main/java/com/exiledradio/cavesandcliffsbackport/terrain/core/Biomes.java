@@ -104,6 +104,10 @@ public final class Biomes {
         "cherry_grove", "pale_garden", "sulfur_caves", "dappled_forest", "ice_caves"};
 
     /** The biome's path, as in "minecraft:" + name(id). */
+    public static int count() {
+        return NAMES.length;
+    }
+
     public static String name(int id) {
         return NAMES[id];
     }

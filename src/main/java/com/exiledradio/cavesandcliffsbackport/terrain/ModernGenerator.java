@@ -1,5 +1,6 @@
 package com.exiledradio.cavesandcliffsbackport.terrain;
 
+import com.exiledradio.cavesandcliffsbackport.ExperimentalSwitches;
 import com.exiledradio.backportcore.structure.FreezeTopLayer;
 import com.exiledradio.backportcore.structure.ScatteredPlacement;
 import com.exiledradio.backportcore.structure.StartRule;
@@ -201,6 +202,12 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
             final com.exiledradio.cavesandcliffsbackport.caves.YungCaves.Carvers yung = this.yungCaves;
             final StateMap codes = this.states;
             this.pipeline.setLateCarver((cx, cz, blocks) -> yung.carve(world, cx, cz, blocks, codes));
+            Pipeline.WorkerCarvers workers = com.exiledradio.cavesandcliffsbackport.caves.YungCaves.workerCarvers(world,
+                    this.pipeline.workerThreads(), codes);
+            if (workers != null) {
+                Pipeline.carveReport = CavesAndCliffsBackport.LOGGER::info;
+                this.pipeline.setWorkerCarvers(workers, ExperimentalSwitches.on("cavesandcliffs.verifyWorkerCarvers"));
+            }
         }
         this.stronghold = structures.new Stronghold();
         this.mansion = structures.new Mansion(this);
@@ -1023,7 +1030,18 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
 
     @Override
     public String biomeId(int x, int y, int z) {
-        return "minecraft:" + com.exiledradio.cavesandcliffsbackport.terrain.core.Biomes.name(biome3d(x, y, z));
+        return BIOME_IDS[biome3d(x, y, z)];
+    }
+
+    /** "minecraft:" + each biome's name, built once (callers ask per block; one string each, its hash kept). */
+    private static final String[] BIOME_IDS = biomeIds();
+
+    private static String[] biomeIds() {
+        String[] ids = new String[com.exiledradio.cavesandcliffsbackport.terrain.core.Biomes.count()];
+        for (int i = 0; i < ids.length; i++) {
+            ids[i] = "minecraft:" + com.exiledradio.cavesandcliffsbackport.terrain.core.Biomes.name(i);
+        }
+        return ids;
     }
 
     // ---------------------------------------------------------------------------------------------

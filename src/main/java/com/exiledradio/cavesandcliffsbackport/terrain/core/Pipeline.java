@@ -89,6 +89,11 @@ public final class Pipeline {
          * only ever holds chunks that went through {@link #filled}, or an old chunk of an upgraded world).
          */
         boolean lateCarved;
+        /**
+         * With {@link #setWorkerCarvers}' check on: the blocks before a worker's late carve, for the server thread to
+         * carve again and compare ({@link #filled}); null otherwise.
+         */
+        char[] preCarve;
         /** Bumped by every decoration that writes into this chunk; {@code saved} is its value at the last store write. */
         int changes;
         int saved;
@@ -349,8 +354,51 @@ public final class Pipeline {
             }
             heights(p);
             biomes.fillChunk(p.cx, p.cz, p.quarts);
+            if (this != own && workerCarvers != null && !p.lateCarved) {
+                workerCarve(p);
+            }
             fillNanos.addAndGet(System.nanoTime() - t);
             filled.incrementAndGet();
+        }
+
+        /** This worker's {@link LateCarver} (from {@link #setWorkerCarvers}), or null once there was none to take. */
+        private LateCarver workerCarver;
+        private boolean noWorkerCarver;
+
+        /**
+         * The {@link LateCarver}'s turn on a worker, right after the fill, as {@link #filled} would give it on the
+         * server thread: the same blocks, the same carver (this worker's own copy). A carver that throws leaves the
+         * blocks as they were and the chunk to the server thread.
+         */
+        private void workerCarve(Proto p) {
+            if (workerCarver == null) {
+                if (noWorkerCarver) {
+                    return;
+                }
+                workerCarver = workerCarvers.forWorker();
+                if (workerCarver == null) {
+                    noWorkerCarver = true;
+                    return;
+                }
+            }
+            long w = System.nanoTime();
+            char[] before = p.blocks.clone();
+            try {
+                if (workerCarver.carve(p.cx, p.cz, p.blocks)) {
+                    heights(p);
+                }
+            } catch (RuntimeException e) {
+                System.arraycopy(before, 0, p.blocks, 0, before.length);
+                heights(p);
+                workerCarveFailures.incrementAndGet();
+                return;
+            }
+            if (verifyWorkerCarvers) {
+                p.preCarve = before;
+            }
+            p.lateCarved = true;
+            workerCarved.incrementAndGet();
+            workerCarveNanos.addAndGet(System.nanoTime() - w);
         }
 
         /** The heightmaps and surface biomes from the chunk's blocks as they are now (after carving, before features). */
@@ -600,6 +648,37 @@ public final class Pipeline {
     private LateCarver lateCarver;
     public long lateCarveNanos;
 
+    /**
+     * Copies of the {@link LateCarver} for the workers (Multi-Core's P4, experimental): each worker takes one, once,
+     * and carves its chunks right after their fill instead of the server thread carving them when first needed.
+     */
+    public interface WorkerCarvers {
+        /** A carver for the calling worker alone, or null if there is none left (that worker leaves carving alone). */
+        LateCarver forWorker();
+    }
+
+    private volatile WorkerCarvers workerCarvers;
+    private volatile boolean verifyWorkerCarvers;
+    public final AtomicLong workerCarved = new AtomicLong();
+    public final AtomicLong workerCarveNanos = new AtomicLong();
+    public final AtomicLong workerCarveFailures = new AtomicLong();
+    public long verifiedCarves;
+    public long carveMismatches;
+
+    /** Sets the workers' carvers; with {@code verify} the server thread carves each such chunk again and compares. */
+    public synchronized void setWorkerCarvers(WorkerCarvers carvers, boolean verify) {
+        this.verifyWorkerCarvers = verify;
+        this.workerCarvers = carvers;
+    }
+
+    /** Where the carve check's lines go (the mod's log, set with {@link #setWorkerCarvers}' caller). */
+    public static volatile java.util.function.Consumer<String> carveReport = System.out::println;
+
+    /** The number of worker threads (0: everything on the asking thread). */
+    public int workerThreads() {
+        return pool == null ? 0 : pool.getMaximumPoolSize();
+    }
+
     /** Sets the {@link LateCarver}; before the first chunk is asked for (and before {@link #setStore}). */
     public synchronized void setLateCarver(LateCarver carver) {
         this.lateCarver = carver;
@@ -716,6 +795,9 @@ public final class Pipeline {
             throw new IllegalStateException("terrain for chunk " + p.cx + "," + p.cz + " failed", t.failure);
         }
         use(p);
+        if (p.preCarve != null) {
+            verifyCarve(p);
+        }
         if (!p.lateCarved) {
             p.lateCarved = true;
             LateCarver carver = lateCarver;
@@ -728,6 +810,37 @@ public final class Pipeline {
             }
         }
         return p;
+    }
+
+    /** A worker's late carve checked: the server thread's own carve of the same blocks must give the same blocks. */
+    private void verifyCarve(Proto p) {
+        char[] mine = p.preCarve;
+        p.preCarve = null;
+        LateCarver carver = lateCarver;
+        if (carver == null) {
+            return;
+        }
+        carver.carve(p.cx, p.cz, mine);
+        verifiedCarves++;
+        if (!java.util.Arrays.equals(mine, p.blocks)) {
+            carveMismatches++;
+            int first = 0;
+            int n = 0;
+            for (int i = 0; i < mine.length; i++) {
+                if (mine[i] != p.blocks[i]) {
+                    if (n++ == 0) {
+                        first = i;
+                    }
+                }
+            }
+            carveReport.accept("Worker carve MISMATCH in chunk " + p.cx + ", " + p.cz + ": " + n + " blocks differ (first at index "
+                    + first + "); the server thread's carve is kept");
+            System.arraycopy(mine, 0, p.blocks, 0, mine.length);
+            own.heights(p);
+        }
+        if (Long.bitCount(verifiedCarves) == 1 || verifiedCarves % 256 == 0) {
+            carveReport.accept("Worker carves checked: " + verifiedCarves + ", mismatches " + carveMismatches);
+        }
     }
 
     /** A filled chunk about to have its blocks read or written: unpacked, and marked used now. */
