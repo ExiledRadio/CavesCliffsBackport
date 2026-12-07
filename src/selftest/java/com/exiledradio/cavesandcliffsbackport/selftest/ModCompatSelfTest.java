@@ -71,6 +71,10 @@ public final class ModCompatSelfTest implements SelfTest {
         boolean bc = Loader.isModLoaded("buildcraftbuilders");
         boolean kagic = Loader.isModLoaded("kagic");
         boolean srp = Loader.isModLoaded("srparasites");
+        boolean lyc = Loader.isModLoaded("lycanitesmobs");
+        boolean blood = Loader.isModLoaded("bloodmoon");
+        CavesAndCliffsBackport.LOGGER.info("SELFTEST modcompat: Lycanites {}, Bloodmoon {}.",
+                lyc ? "present" : "absent", blood ? "present" : "absent");
         CavesAndCliffsBackport.LOGGER.info("SELFTEST modcompat: BuildCraft {}, KAGIC {}, SRParasites {}, overworld {}.",
                 bc ? "present" : "absent", kagic ? "present" : "absent", srp ? "present" : "absent",
                 extended ? "extended" : "0-255");
@@ -82,6 +86,18 @@ public final class ModCompatSelfTest implements SelfTest {
         }
         if (srp) {
             parasites(check, over, nether, extended);
+        }
+        if (lyc) {
+            if (extended) {
+                lycanites(check, over, true, X + 640);
+            }
+            lycanites(check, nether, false, X + 640);
+        }
+        if (blood) {
+            if (extended) {
+                bloodmoon(check, over, true);
+            }
+            bloodmoon(check, nether, false);
         }
         for (String line : PatchReport.compatLines()) {
             CavesAndCliffsBackport.LOGGER.info("SELFTEST modcompat: {}", line);
@@ -103,9 +119,17 @@ public final class ModCompatSelfTest implements SelfTest {
                 check.ok(PatchReport.compatPatched("ParasitesSpawner110"), "ParasitesSpawner110 patched");
             }
         }
+        if (lyc) {
+            for (String label : new String[] {"LycanitesRandomLocation", "LycanitesBlockLocation", "LycanitesCreature"}) {
+                check.ok(PatchReport.compatPatched(label), label + " patched");
+            }
+        }
+        if (blood) {
+            check.ok(PatchReport.compatPatched("BloodmoonSpawner"), "BloodmoonSpawner patched");
+        }
         // The world upgrade's structure guard is patched the mod-compat way in a vanilla class: always there.
         check.ok(PatchReport.compatPatched("StructureGuard"), "StructureGuard patched");
-        if (!bc && !kagic && !srp) {
+        if (!bc && !kagic && !srp && !lyc && !blood) {
             // Mob movement below 0 (AiPatches) is patched the mod-compat way in vanilla classes too, as each loads.
             java.util.List<String> lines = new java.util.ArrayList<String>();
             for (String line : PatchReport.compatLines()) {
@@ -624,6 +648,114 @@ public final class ModCompatSelfTest implements SelfTest {
             }
         }
         return null;
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Lycanites Mobs 2.0.8.x and Bloodmoon 1.5.x
+    // ------------------------------------------------------------------------------------------
+
+    /**
+     * A closed stone cave with its floor at y -40 (extended) or y 40 (the Nether): Lycanites' random and block spawn
+     * locations find heights in it, its creatures find the ground and the light there.
+     */
+    private static void lycanites(Check check, WorldServer world, boolean tall, int x) throws Exception {
+        String w = tall ? " (extended)" : " (0-255)";
+        prepare(world, x, Z, 1);
+        int floor = tall ? -40 : 40;
+        fill(world, x - 8, x + 8, floor - 5, floor - 4, Z - 8, Z + 8, Blocks.DIRT.getDefaultState());
+        fill(world, x - 8, x + 8, floor - 3, floor + 9, Z - 8, Z + 8, Blocks.STONE.getDefaultState());
+        fill(world, x - 5, x + 5, floor, floor + 6, Z - 5, Z + 5, Blocks.AIR.getDefaultState());
+        Class<?> location = Class.forName("com.lycanitesmobs.core.spawner.location.SpawnLocation");
+        Method create = location.getMethod("createFromJSON", com.google.gson.JsonObject.class);
+        Method positions = location.getMethod("getSpawnPositions", World.class,
+                net.minecraft.entity.player.EntityPlayer.class, BlockPos.class);
+
+        Object random = create.invoke(null, json("{\"type\":\"random\",\"rangeMin\":[0,0,0],\"rangeMax\":[4,8,4],"
+                + "\"limit\":32,\"surface\":false,\"solidGround\":true,\"sorting\":\"random\"}"));
+        java.util.Set<Integer> ys = new java.util.TreeSet<Integer>();
+        int found = 0;
+        for (int i = 0; i < 4; i++) {
+            for (Object o : (java.util.List<?>) positions.invoke(random, world, null, new BlockPos(x, floor + 2, Z))) {
+                ys.add(((BlockPos) o).getY());
+                found++;
+            }
+        }
+        CavesAndCliffsBackport.LOGGER.info("SELFTEST modcompat: Lycanites random location{}: {} positions at y {}", w,
+                found, ys);
+        check.ok(found > 0 && ys.equals(java.util.Collections.singleton(floor)),
+                "Lycanites random location finds the cave floor at y " + floor + w + ": " + found + " at " + ys);
+
+        Object block = create.invoke(null, json("{\"type\":\"block\",\"blocks\":[\"minecraft:stone\"],"
+                + "\"rangeMin\":[0,0,0],\"rangeMax\":[2,2,2],\"surface\":false,\"sorting\":\"random\"}"));
+        ys.clear();
+        found = 0;
+        for (Object o : (java.util.List<?>) positions.invoke(block, world, null, new BlockPos(x, floor - 2, Z))) {
+            ys.add(((BlockPos) o).getY());
+            found++;
+        }
+        CavesAndCliffsBackport.LOGGER.info("SELFTEST modcompat: Lycanites block location{}: {} positions at y {}", w,
+                found, ys);
+        check.ok(found > 0 && ys.equals(new java.util.TreeSet<Integer>(Arrays.asList(floor - 3, floor - 2, floor - 1))),
+                "Lycanites block location finds the stone under the floor" + w + ": " + found + " at " + ys);
+
+        net.minecraft.entity.Entity mob = lycanitesCreature(world);
+        check.ok(mob != null, "a Lycanites creature to ask" + w);
+        if (mob == null) {
+            return;
+        }
+        Method groundY = mob.getClass().getMethod("getGroundY", BlockPos.class);
+        Method lightLevel = mob.getClass().getMethod("testLightLevel", BlockPos.class);
+        check.eq(floor, groundY.invoke(mob, new BlockPos(x, floor + 3, Z)), "Lycanites ground below y " + (floor + 3) + w);
+        BlockPos at = new BlockPos(x, floor, Z);
+        check.eq((byte) 0, lightLevel.invoke(mob, at), "Lycanites light level in the dark cave" + w);
+        world.setLightFor(net.minecraft.world.EnumSkyBlock.BLOCK, at, 15);
+        check.eq((byte) 3, lightLevel.invoke(mob, at), "Lycanites light level next to a light at y " + floor + w);
+        world.setLightFor(net.minecraft.world.EnumSkyBlock.BLOCK, at, 0);
+    }
+
+    private static com.google.gson.JsonObject json(String text) {
+        return new com.google.gson.JsonParser().parse(text).getAsJsonObject();
+    }
+
+    /** Any Lycanites creature (a BaseCreatureEntity), made in the world but not spawned. */
+    private static net.minecraft.entity.Entity lycanitesCreature(World world) throws Exception {
+        Class<?> base = Class.forName("com.lycanitesmobs.core.entity.BaseCreatureEntity");
+        for (net.minecraftforge.fml.common.registry.EntityEntry e : ForgeRegistries.ENTITIES.getValuesCollection()) {
+            if (e.getRegistryName() == null || !"lycanitesmobs".equals(e.getRegistryName().getNamespace())
+                    || !base.isAssignableFrom(e.getEntityClass())) {
+                continue;
+            }
+            try {
+                net.minecraft.entity.Entity mob = e.newInstance(world);
+                if (mob != null) {
+                    return mob;
+                }
+            } catch (RuntimeException ex) {
+                // the next one, then
+            }
+        }
+        return null;
+    }
+
+    /** Bloodmoon's spawn draws: from the world's bottom in an extended world, from 0 in one of 0-255. */
+    private static void bloodmoon(Check check, WorldServer world, boolean tall) throws Exception {
+        String w = tall ? " (extended)" : " (0-255)";
+        Class<?> spawner = Class.forName("lumien.bloodmoon.server.BloodmoonSpawner");
+        Method draw = spawner.getDeclaredMethod("getRandomChunkPosition", World.class, int.class, int.class);
+        draw.setAccessible(true);
+        int x = X + 960;
+        prepare(world, x, Z, 0);
+        int below = 0;
+        int lowest = Integer.MAX_VALUE;
+        for (long seed = 0; seed < 2000; seed++) {
+            world.rand.setSeed(seed);
+            int y = ((BlockPos) draw.invoke(null, world, x >> 4, Z >> 4)).getY();
+            below += y < 0 ? 1 : 0;
+            lowest = Math.min(lowest, y);
+        }
+        int min = tall ? Heights.minY(world) : 0;
+        check.ok(tall ? below > 0 && lowest >= min : below == 0 && lowest >= 0,
+                "Bloodmoon spawn draws" + w + ": " + below + " of 2000 below 0, lowest " + lowest);
     }
 
     private static void fill(World world, int x0, int x1, int y0, int y1, int z0, int z1, IBlockState state) {

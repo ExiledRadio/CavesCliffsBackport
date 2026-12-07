@@ -28,7 +28,7 @@ core="$(sed -n 's/^core_version=//p' "$root/gradle.properties" | tr -d '\r')"
 cp="$cp$sep$(win "$root/deps/BackportCore-$core-dev.jar")"
 mkdir -p "$out"
 src="$root/src/main/java/com/exiledradio/cavesandcliffsbackport/height"
-"$javac" -nowarn -proc:none -encoding UTF-8 -cp "$cp" -d "$out" "$src"/HeightLayout.java "$src"/AlfheimKey.java "$src"/asm/*.java "$here"/*.java
+"$javac" -nowarn -proc:none -encoding UTF-8 -cp "$cp" -d "$out" "$src"/HeightLayout.java "$src"/AlfheimKey.java "$src"/asm/*.java "$src"/../ExperimentalSwitches.java "$here"/*.java
 main="$1"
 shift
 "$java" $JAVA_OPTS -cp "$(win "$out")$sep$cp" "$main" "$@"

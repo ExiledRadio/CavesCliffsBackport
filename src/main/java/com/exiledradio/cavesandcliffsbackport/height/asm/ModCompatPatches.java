@@ -658,4 +658,143 @@ final class ModCompatPatches {
             }
         }
     }
+
+    static final String LYCANITES_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/LycanitesHooks";
+    private static final String LYCANITES_CREATURE = "com/lycanitesmobs/core/entity/BaseCreatureEntity";
+
+    static MethodInsnNode lycanites(String name, String desc) {
+        return new MethodInsnNode(Opcodes.INVOKESTATIC, LYCANITES_HOOKS, name, desc, false);
+    }
+
+    /** Pushes world local {@code var}, then calls a {@code (World)I} method of LycanitesHooks. */
+    static org.objectweb.asm.tree.InsnList lycWorld(int var, String hook) {
+        return list(new VarInsnNode(Opcodes.ALOAD, var), lycanites(hook, "(" + WORLD_DESC + ")I"));
+    }
+
+    /**
+     * {@code com.lycanitesmobs.core.spawner.location.RandomSpawnLocation} (Lycanites Mobs 2.0.8.x), the location most
+     * spawners use ("random"): the height search starts at {@code max(origin - range, 0)} and -1 means no height was
+     * found, so nothing spawned below y 0 (L1). The floor becomes the world's bottom and the "none" value one below it,
+     * in {@code getRandomYCoord} and in {@code getRandomPosition}'s {@code y > -1} test.
+     */
+    static final class LycanitesRandomLocationPatch extends ModPatch {
+        LycanitesRandomLocationPatch() {
+            super("com.lycanitesmobs.core.spawner.location.RandomSpawnLocation", "LycanitesRandomLocation");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            String desc = "(" + WORLD_DESC + POS + ")I";
+            MethodNode y = method(node, "getRandomYCoord", "getRandomYCoord", desc);
+            // int minY = Math.max(originY - rangeMaxY, 0);
+            for (AbstractInsnNode n : expect("getRandomYCoord.floor", y, 1, op(Opcodes.ISUB), icst(0),
+                    invoke(Opcodes.INVOKESTATIC, "max", "max", "(II)I"))) {
+                replace(y, next(n), lycWorld(1, "floor"));
+            }
+            // int y = -1;
+            for (AbstractInsnNode n : expect("getRandomYCoord.none", y, 1, icst(-1), istore(-1))) {
+                replace(y, n, lycWorld(1, "none"));
+            }
+            MethodNode pos = method(node, "getRandomPosition", "getRandomPosition",
+                    "(" + WORLD_DESC + "Lnet/minecraft/entity/player/EntityPlayer;" + POS + ")" + POS);
+            // return y > -1 ? new BlockPos(x, y, z) : null;
+            for (AbstractInsnNode n : expect("getRandomPosition.none", pos, 1, icst(-1), op(Opcodes.IF_ICMPLE))) {
+                replace(pos, n, lycWorld(1, "none"));
+            }
+        }
+    }
+
+    /**
+     * {@code com.lycanitesmobs.core.spawner.location.BlockSpawnLocation} (Lycanites 2.0.8.x; also the base of the
+     * material location): the block search clamps its lowest y to 0 when no {@code yMin} is set (L2). The 0 becomes
+     * the world's bottom.
+     */
+    static final class LycanitesBlockLocationPatch extends ModPatch {
+        LycanitesBlockLocationPatch() {
+            super("com.lycanitesmobs.core.spawner.location.BlockSpawnLocation", "LycanitesBlockLocation");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "getSpawnPositions", "getSpawnPositions",
+                    "(" + WORLD_DESC + "Lnet/minecraft/entity/player/EntityPlayer;" + POS + ")Ljava/util/List;");
+            // int yMin = 0; if (this.yMin >= 0) yMin = this.yMin;
+            for (AbstractInsnNode n : expect("getSpawnPositions.floor", m, 1, icst(0), istore(-1), aload(0),
+                    own(Opcodes.GETFIELD, "yMin"), op(Opcodes.IFLT))) {
+                replace(m, n, lycWorld(1, "floor"));
+            }
+        }
+    }
+
+    /**
+     * {@code com.lycanitesmobs.core.entity.BaseCreatureEntity} (Lycanites 2.0.8.x): {@code testLightLevel} answers 0
+     * (dark) for any y below 0, so lit bases below 0 still got Lycanites spawns; {@code getGroundY} and
+     * {@code getWaterSurfaceY} answer 0 for any y at or below 0, which flyers' height above ground reads (L3). Each 0
+     * becomes the world's bottom.
+     */
+    static final class LycanitesCreaturePatch extends ModPatch {
+        LycanitesCreaturePatch() {
+            super("com.lycanitesmobs.core.entity.BaseCreatureEntity", "LycanitesCreature");
+        }
+
+        private static org.objectweb.asm.tree.InsnList world(String hook) {
+            return list(new VarInsnNode(Opcodes.ALOAD, 0),
+                    new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LYCANITES_CREATURE, n("getEntityWorld", "func_130014_f_"),
+                            "()" + WORLD_DESC, false),
+                    lycanites(hook, "(" + WORLD_DESC + ")I"));
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode light = method(node, "testLightLevel", "testLightLevel", "(" + POS + ")B");
+            // if (pos.getY() < 0) return 0;
+            for (AbstractInsnNode n : expect("testLightLevel.below", light, 1, getY(), op(Opcodes.IFGE))) {
+                compareWith(light, next(n), world("floor"));
+            }
+            MethodNode ground = method(node, "getGroundY", "getGroundY", "(" + POS + ")I");
+            // if (y <= 0) return 0;
+            for (AbstractInsnNode n : expect("getGroundY.bottom", ground, 1, iload(2), op(Opcodes.IFGT), icst(0),
+                    op(Opcodes.IRETURN))) {
+                AbstractInsnNode zero = at(n, 2);
+                compareWith(ground, next(n), world("floor"));
+                replace(ground, zero, world("floor"));
+            }
+            // for (int g = Math.max(0, y - 1); g >= 0; ...)
+            for (AbstractInsnNode n : expect("getGroundY.loop", ground, 1, icst(0), iload(2), icst(1),
+                    op(Opcodes.ISUB), invoke(Opcodes.INVOKESTATIC, "max", "max", "(II)I"), istore(-1), iload(-1),
+                    op(Opcodes.IFLT))) {
+                compareWith(ground, at(n, 7), world("floor"));
+                replace(ground, n, world("floor"));
+            }
+            MethodNode water = method(node, "getWaterSurfaceY", "getWaterSurfaceY", "(" + POS + ")I");
+            for (AbstractInsnNode n : expect("getWaterSurfaceY.bottom", water, 1, iload(2), op(Opcodes.IFGT), icst(0),
+                    op(Opcodes.IRETURN))) {
+                AbstractInsnNode zero = at(n, 2);
+                compareWith(water, next(n), world("floor"));
+                replace(water, zero, world("floor"));
+            }
+        }
+    }
+
+    /**
+     * {@code lumien.bloodmoon.server.BloodmoonSpawner} (Bloodmoon 1.5.x): the extra spawning of a blood moon runs a
+     * copy of vanilla's spawner whose {@code getRandomChunkPosition} draws a height from 0, so blood moon spawns never
+     * reached below y 0. The draw becomes the patched vanilla spawner's ({@code SmallPatches.SpawnerPatch}).
+     */
+    static final class BloodmoonSpawnerPatch extends ModPatch {
+        BloodmoonSpawnerPatch() {
+            super("lumien.bloodmoon.server.BloodmoonSpawner", "BloodmoonSpawner");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "getRandomChunkPosition", "getRandomChunkPosition",
+                    "(" + WORLD_DESC + "II)" + POS);
+            for (AbstractInsnNode n : expect("getRandomChunkPosition.y", m, 1,
+                    invoke(Opcodes.INVOKEVIRTUAL, "nextInt", "nextInt", "(I)I"), istore(-1))) {
+                replace(m, n, list(new VarInsnNode(Opcodes.ALOAD, 0),
+                        lycanites("spawnY", "(Ljava/util/Random;I" + WORLD_DESC + ")I")));
+            }
+        }
+    }
 }
