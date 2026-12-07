@@ -44,6 +44,11 @@ public final class SnowSpawns {
         if (mob == null || mob.getClass() != EntityRabbit.class && mob.getClass() != EntityWolf.class) {
             return;
         }
+        // Forge 1.12 asks before world-gen spawning places the mob (it is still at 0, 0, 0 then): put it where the
+        // event says first, as 1.13+ does, so the test reads the right blocks and loads no chunk near the origin.
+        if (mob.posX != event.getX() || mob.posY != event.getY() || mob.posZ != event.getZ()) {
+            mob.setPosition(event.getX(), event.getY(), event.getZ());
+        }
         if (canSpawnHere(mob)) {
             event.setResult(Event.Result.ALLOW);
         }
