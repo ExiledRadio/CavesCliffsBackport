@@ -12,6 +12,10 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkPrimer;
+import com.exiledradio.cavesandcliffsbackport.terrain.ModernBiomeProvider;
+import net.minecraft.world.biome.BiomeProvider;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import javax.annotation.Nullable;
 import net.minecraft.world.gen.MapGenBase;
 import net.minecraft.world.gen.MapGenCaves;
 import net.minecraft.world.gen.MapGenRavine;
@@ -111,10 +115,55 @@ public final class YungCaves {
         if (!Loader.isModLoaded(BETTER_CAVES) || !whitelisted(world.provider.getDimension())) {
             return null;
         }
-        Carvers c = new Carvers(TerrainGen.getModdedMapGen(new MapGenCaves(), InitMapGenEvent.EventType.CAVE),
-                TerrainGen.getModdedMapGen(new MapGenRavine(), InitMapGenEvent.EventType.RAVINE));
+        Carvers c = fresh();
         CavesAndCliffsBackport.LOGGER.info("Better Caves carves this world from y 0 up; 1.18's caves stay below y 0");
         return c;
+    }
+
+    /** A new set of the carvers, as Forge's event hands them out (every mod's wrappers around Better Caves' own). */
+    private static Carvers fresh() {
+        return new Carvers(TerrainGen.getModdedMapGen(new MapGenCaves(), InitMapGenEvent.EventType.CAVE),
+                TerrainGen.getModdedMapGen(new MapGenRavine(), InitMapGenEvent.EventType.RAVINE));
+    }
+
+    /**
+     * Multi-Core P4, experimental (-Dcavesandcliffs.workerCarvers=true): one more set of the carvers per terrain
+     * worker, made here on the server thread (1.12's MapGenBase keeps its world and random in fields, so a set is
+     * one thread's), and the states the carver reads resolved now so the workers only read them. Null when off, or
+     * where the world's biomes do not come from the 1.18 terrain's provider (its look-ups are per thread).
+     */
+    @Nullable
+    public static Pipeline.WorkerCarvers workerCarvers(World world, int workers, StateMap states) {
+        if (!CarveBiomes.ENABLED || workers <= 0) {
+            return null;
+        }
+        final BiomeProvider provider = world.getBiomeProvider();
+        if (!(provider instanceof ModernBiomeProvider)) {
+            CavesAndCliffsBackport.LOGGER.warn("Worker carving (experimental) is off: this world's biomes come from {}, "
+                    + "not the 1.18 terrain.", provider.getClass().getName());
+            return null;
+        }
+        for (int c = 0; c < BlockCodes.count(); c++) {
+            states.state(c);
+            states.flags(c);
+        }
+        final ConcurrentLinkedQueue<Pipeline.LateCarver> sets = new ConcurrentLinkedQueue<Pipeline.LateCarver>();
+        for (int i = 0; i < workers; i++) {
+            final Carvers c = fresh();
+            c.code(net.minecraft.init.Blocks.AIR.getDefaultState(), states);
+            sets.add((cx, cz, blocks) -> {
+                CarveBiomes.enter(provider);
+                try {
+                    return c.carve(world, cx, cz, blocks, states);
+                } finally {
+                    CarveBiomes.exit();
+                }
+            });
+        }
+        boolean verify = Boolean.getBoolean("cavesandcliffs.verifyWorkerCarvers");
+        CavesAndCliffsBackport.LOGGER.info("Worker carving (experimental) is on: Better Caves carves on {} terrain workers{}.",
+                workers, verify ? ", every chunk checked against the server thread's carve" : "");
+        return sets::poll;
     }
 
     public static final class Carvers {
@@ -161,13 +210,25 @@ public final class YungCaves {
                 int x = i >> 12 & 15;
                 int z = i >> 8 & 15;
                 int y = i & 255;
-                int code = code(primer.getBlockState(x, y, z), states);
+                int code = codeOf(after[i], primer.getBlockState(x, y, z), states);
                 if (code >= 0) {
                     blocks[(x * 16 + z) * HEIGHT + y - MIN_Y] = (char) code;
                     changed = true;
                 }
             }
             return changed;
+        }
+
+        /** By the primer's state id: the code + 1, 0 for not looked up yet (code() gives the same for one state). */
+        private final int[] byId = new int[65536];
+
+        private int codeOf(char id, IBlockState state, StateMap states) {
+            int c = byId[id];
+            if (c == 0) {
+                c = code(state, states) + 1;
+                byId[id] = c;
+            }
+            return c - 1;
         }
 
         private java.util.Map<IBlockState, Integer> codes;
