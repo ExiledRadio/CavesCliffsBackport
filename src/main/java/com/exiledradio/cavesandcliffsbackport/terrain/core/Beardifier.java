@@ -212,6 +212,9 @@ public final class Beardifier {
     /** Blocks under a plateau's fill depth over which its levelling fades out. */
     private static final int PLATEAU_FADE = 6;
 
+    /** The share of a plateau's margin, from the footprint out, where its ramp holds full weight. */
+    private static final double PLATEAU_HOLD = 0.5D;
+
     /** Whether any plateau reaches this chunk ({@link #level} is not the density itself somewhere). */
     public boolean hasPlateau() {
         return plateauCount > 0;
@@ -251,8 +254,12 @@ public final class Beardifier {
             }
             double u = r / m;
             double f = u * u * (3.0D - 2.0D * u);
-            double w = 1.0D - f;
-            if (w > best) {
+            // Full weight over the inner part of the margin, then fading out: the ramp is all the plateau's own
+            // there, so no ridge of the land's own shape survives half-levelled beside the site.
+            double v = Math.max(0.0D, (u - PLATEAU_HOLD) / (1.0D - PLATEAU_HOLD));
+            double w = 1.0D - v * v * (3.0D - 2.0D * v);
+            // The nearest piece rules (the weight holds flat near the footprint, so nearness decides, not weight).
+            if (f < bestF || bi < 0) {
                 best = w;
                 bi = at;
                 bestF = f;
@@ -283,7 +290,10 @@ public final class Beardifier {
         }
         double t = Math.max(-1.0D, Math.min(1.0D, (s - y) / 4.0D));
         lastWeight = w;
-        return d + w * (t - d);
+        // The land's density is clamped as the target is: deep in a mountain it is far above 1, and would otherwise
+        // keep the mountain standing through most of the margin.
+        double dc = Math.max(-1.0D, Math.min(1.0D, d));
+        return dc + w * (t - dc);
     }
 
     private double lastWeight;

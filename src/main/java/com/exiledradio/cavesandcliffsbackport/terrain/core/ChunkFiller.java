@@ -553,7 +553,10 @@ public final class ChunkFiller {
                         code = aquifer.computeSubstance(x, y, z, d);
                         // What the levelling cut away, and the open ground well inside it, is dry: no aquifer water
                         // or lava pouring onto the site or left hanging over it.
-                        if ((code == WATER || code == LAVA) && levelled < own && (own > 0.0D || beard.lastWeight() >= 0.5D)) {
+                        // So is an aquifer's barrier there (solid where the density says open): left standing it would
+                        // be a thin wall or floating sheets of stone over the levelled ground.
+                        if ((code == WATER || code == LAVA || code < 0 && d <= 0.0D) && levelled < own
+                                && (own > 0.0D || beard.lastWeight() >= 0.5D)) {
                             code = AIR;
                         }
                     } else {
