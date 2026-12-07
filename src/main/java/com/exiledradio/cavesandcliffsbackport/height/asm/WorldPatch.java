@@ -110,6 +110,31 @@ final class WorldPatch extends ClassPatch {
         for (AbstractInsnNode ret : expect("getHeight.return", m, 1, op(Opcodes.IRETURN))) {
             m.instructions.insertBefore(ret, list(hooks("surfaceHeight", "(I)I")));
         }
+
+        // Multi-Core P4, experimental, only with -Dcavesandcliffs.workerCarvers=true: another mod's carver on a terrain
+        // worker gets its biomes from the biome provider (caves.CarveBiomes), never from the chunk provider's map.
+        // biome(this, pos), and its answer returned when not null; one F_SAME1 frame after the jump.
+        if (Boolean.getBoolean("cavesandcliffs.workerCarvers")) {
+            m = method(node, "getBiome", "func_180494_b", POS + "Lnet/minecraft/world/biome/Biome;");
+            if (site("getBiome.workerCarvers", m != null)) {
+                org.objectweb.asm.tree.LabelNode go = new org.objectweb.asm.tree.LabelNode();
+                m.instructions.insert(list(
+                        new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 1),
+                        new org.objectweb.asm.tree.MethodInsnNode(Opcodes.INVOKESTATIC,
+                                "com/exiledradio/cavesandcliffsbackport/caves/CarveBiomes", "biome",
+                                "(" + WORLD_DESC + BLOCK_POS + ")Lnet/minecraft/world/biome/Biome;", false),
+                        new InsnNode(Opcodes.DUP),
+                        new org.objectweb.asm.tree.JumpInsnNode(Opcodes.IFNULL, go),
+                        new InsnNode(Opcodes.ARETURN),
+                        go,
+                        new org.objectweb.asm.tree.FrameNode(Opcodes.F_SAME1, 0, null, 1,
+                                new Object[] {"net/minecraft/world/biome/Biome"}),
+                        new InsnNode(Opcodes.POP)));
+                if (m.maxStack < 2) {
+                    m.maxStack = 2;
+                }
+            }
+        }
     }
 
     /** {@code pos.getY() <cmp> 0} becomes {@code < minY}, {@code pos.getY() <cmp> 256} becomes {@code < maxY}. */

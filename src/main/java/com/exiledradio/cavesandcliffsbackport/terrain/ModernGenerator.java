@@ -201,6 +201,12 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
             final com.exiledradio.cavesandcliffsbackport.caves.YungCaves.Carvers yung = this.yungCaves;
             final StateMap codes = this.states;
             this.pipeline.setLateCarver((cx, cz, blocks) -> yung.carve(world, cx, cz, blocks, codes));
+            Pipeline.WorkerCarvers workers = com.exiledradio.cavesandcliffsbackport.caves.YungCaves.workerCarvers(world,
+                    this.pipeline.workerThreads(), codes);
+            if (workers != null) {
+                Pipeline.carveReport = CavesAndCliffsBackport.LOGGER::info;
+                this.pipeline.setWorkerCarvers(workers, Boolean.getBoolean("cavesandcliffs.verifyWorkerCarvers"));
+            }
         }
         this.stronghold = structures.new Stronghold();
         this.mansion = structures.new Mansion(this);
