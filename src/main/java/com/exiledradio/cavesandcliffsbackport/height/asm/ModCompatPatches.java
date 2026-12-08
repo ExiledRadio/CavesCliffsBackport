@@ -836,6 +836,11 @@ final class ModCompatPatches {
 
         @Override
         protected void apply(ClassNode node) {
+            if (Asm.method(node, "func_177413_a", "func_177413_a", "(Lnet/minecraft/world/EnumSkyBlock;" + POS + ")I") == null
+                    && Asm.method(node, "func_177443_a", "func_177443_a", "(" + POS + "I)I") == null) {
+                // Pulsar 0.7.5 only injects into the vanilla methods, which ChunkPatch already patched: nothing to do.
+                return;
+            }
             MethodNode get = method(node, "func_177413_a", "func_177413_a",
                     "(Lnet/minecraft/world/EnumSkyBlock;" + POS + ")I");
             MethodNode sub = method(node, "func_177443_a", "func_177443_a", "(" + POS + "I)I");
