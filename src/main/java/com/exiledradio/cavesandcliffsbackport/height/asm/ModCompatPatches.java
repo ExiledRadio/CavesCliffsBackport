@@ -797,4 +797,57 @@ final class ModCompatPatches {
             }
         }
     }
+
+    static final String PULSAR_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/PulsarHooks";
+    static final String PULSAR_CONTEXT = "com/sumirelabs/pulsar/util/WorldHeightContext";
+
+    /**
+     * {@code com.sumirelabs.pulsar.util.WorldUtil} (Pulsar Lighting Engine 0.7.x): {@code getHeightContext(World)}
+     * answers Caves &amp; Cliffs' sections in an extended world ({@code PulsarHooks.heightContext}, at each return), so
+     * Pulsar lights y -64 to 319 and finds each section in the right storage slot.
+     */
+    static final class PulsarHeightPatch extends ModPatch {
+        PulsarHeightPatch() {
+            super("com.sumirelabs.pulsar.util.WorldUtil", "PulsarWorldUtil");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "getHeightContext", "getHeightContext", "(" + WORLD_DESC + ")L" + PULSAR_CONTEXT + ";");
+            for (AbstractInsnNode n : expect("getHeightContext.return", m, 2, op(Opcodes.ARETURN))) {
+                m.instructions.insertBefore(n, list(new VarInsnNode(Opcodes.ALOAD, 0),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, PULSAR_HOOKS, "heightContext",
+                                "(Ljava/lang/Object;" + WORLD_DESC + ")Ljava/lang/Object;", false),
+                        new TypeInsnNode(Opcodes.CHECKCAST, PULSAR_CONTEXT)));
+            }
+        }
+    }
+
+    /**
+     * {@code com.sumirelabs.pulsar.mixin.MixinChunk} (Pulsar 0.7.x), before Mixin merges it into {@code Chunk}: its
+     * {@code getLightFor} and {@code getLightSubtracted} overwrite the patched vanilla ones, and their vanilla-style
+     * path (a chunk whose Pulsar light is not ready) reads {@code storageArrays[y >> 4]}; that shift becomes
+     * {@code HeightLayout.slot(y)}, as in the patched vanilla methods ({@code ChunkPatch}).
+     */
+    static final class PulsarChunkPatch extends ModPatch {
+        PulsarChunkPatch() {
+            super("com.sumirelabs.pulsar.mixin.MixinChunk", "PulsarMixinChunk");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode get = method(node, "func_177413_a", "func_177413_a",
+                    "(Lnet/minecraft/world/EnumSkyBlock;" + POS + ")I");
+            MethodNode sub = method(node, "func_177443_a", "func_177443_a", "(" + POS + "I)I");
+            P storage = Asm.field(Opcodes.GETFIELD, "field_76652_q", "field_76652_q");
+            for (AbstractInsnNode n : expect("getLightFor.slot", get, 1, storage, iload(-1), icst(4), op(Opcodes.ISHR),
+                    op(Opcodes.AALOAD))) {
+                shiftToSlot(get, at(n, 2));
+            }
+            for (AbstractInsnNode n : expect("getLightSubtracted.slot", sub, 1, storage, iload(-1), icst(4),
+                    op(Opcodes.ISHR), op(Opcodes.AALOAD))) {
+                shiftToSlot(sub, at(n, 2));
+            }
+        }
+    }
 }

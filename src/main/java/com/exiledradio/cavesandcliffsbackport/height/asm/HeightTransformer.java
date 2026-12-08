@@ -50,6 +50,8 @@ public final class HeightTransformer implements IClassTransformer {
                 new ModCompatPatches.LycanitesBlockLocationPatch(),
                 new ModCompatPatches.LycanitesCreaturePatch(),
                 new ModCompatPatches.BloodmoonSpawnerPatch(),
+                new ModCompatPatches.PulsarHeightPatch(),
+                new ModCompatPatches.PulsarChunkPatch(),
                 new AiPatches.WalkNodeProcessorPatch(),
                 new AiPatches.FlyingNodeProcessorPatch(),
                 new AiPatches.PathNavigateGroundPatch(),
