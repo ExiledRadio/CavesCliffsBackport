@@ -1,3 +1,7 @@
+# 1.4.6
+
+*   Works with Pulsar Lighting Engine (0.7.6 and later): Pulsar lights the whole height of Caves & Cliffs worlds, y -64 to 319. Fixed a crash when a mob checked the light below y 0, such as Alex's Mobs' cockroach spawning ("Index -2 out of bounds for length 24").
+
 # 1.4.5
 
 *   **1.18 terrain in step with 26.3**: in Caves & Cliffs worlds, this mod's terrain now places fallen trees, leaf litter, bushes, firefly bushes, wildflowers and cactus flowers (with Tricky Trials Backport) and Game Drops Backport's dappled forest (poplars, shelf mushrooms, red shrubs) where and as often as 26.3 does. Tricky Trials and Game Drops no longer add them a second time. New chunks only.
