@@ -32,7 +32,7 @@ final class Trees {
     private Trees() {
     }
 
-    static final String[] WOODS = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry", "mangrove"};
+    static final String[] WOODS = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "cherry", "mangrove", "poplar"};
     static final int OAK = 0;
     static final int SPRUCE = 1;
     static final int BIRCH = 2;
@@ -42,15 +42,31 @@ final class Trees {
     /** 1.20 (Editions.CHERRY) and 1.19 (Editions.WILD). */
     static final int CHERRY = 6;
     static final int MANGROVE = 7;
+    /** 26.3's poplar (Editions.GAME_DROPS). */
+    static final int POPLAR = 8;
     /** log[wood][axis x, y, z]. */
     static final int[][] LOG = new int[WOODS.length][3];
     /** The leaves: the woods, then azalea and flowering azalea. */
     static final String[] LEAF_TYPES = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "azalea", "flowering_azalea",
-        "cherry", "mangrove"};
+        "cherry", "mangrove", "red_poplar", "orange_poplar", "yellow_poplar"};
     static final int AZALEA_LEAVES = 6;
     static final int FLOWERING_AZALEA_LEAVES = 7;
     static final int CHERRY_LEAVES = 8;
     static final int MANGROVE_LEAVES = 9;
+    static final int RED_POPLAR_LEAVES = 10;
+    static final int ORANGE_POPLAR_LEAVES = 11;
+    static final int YELLOW_POPLAR_LEAVES = 12;
+    /** shelf_mushroom[age 0-1][facing as Direction ordinal 2..5]. */
+    static final int[][] SHELF_MUSHROOM = new int[2][6];
+
+    static {
+        String[] facings = {null, null, "north", "south", "west", "east"};
+        for (int a = 0; a < 2; a++) {
+            for (int f = 2; f < 6; f++) {
+                SHELF_MUSHROOM[a][f] = register("shelf_mushroom[age=" + a + ",facing=" + facings[f] + "]");
+            }
+        }
+    }
     /** leaves[type][distance 1..7] (persistent=false). */
     static final int[][] LEAVES = new int[LEAF_TYPES.length][8];
     /** 1.19's waterlogged leaves[type][distance 1..7] (every leaves block got the property in 1.19). */
@@ -178,53 +194,102 @@ final class Trees {
         Feature megaSpruceChecked = new Checked(megaSpruce);
         Feature hugeBrown = inline(new HugeMushroom(false));
         Feature hugeRed = inline(new HugeMushroom(true));
+        // 1.21.5's (and 26.3's) selectors: fallen trees and the leaf litter trees.
+        int v = Rules.V121;
+        Feature fallenOak = new Checked(new Fallen(OAK, 4, 7, true));
+        Feature fallenBirch = new Checked(new Fallen(BIRCH, 5, 8, false));
+        Feature fallenSuperBirch = new Checked(new Fallen(BIRCH, 5, 15, false));
+        Feature fallenSpruce = new Checked(new Fallen(SPRUCE, 6, 10, false));
+        Feature fallenJungle = new Checked(new Fallen(JUNGLE, 4, 11, true));
+        Feature oakLitter = new Checked(oakBees(-1.0F).decorate(D_LEAF_LITTER));
+        Feature birchLitter = new Checked(birchT(-1.0F).decorate(D_LEAF_LITTER));
+        Feature fancyOakLitter = new Checked(fancyOak(-1.0F).decorate(D_LEAF_LITTER));
+        Feature darkOakLitter = new Checked(new Tree(LOG[DARK_OAK][1], LEAVES[DARK_OAK][7], true, -1.0F, DARK_OAK_TRUNK, 6, 2, 1,
+            DARK_OAK_FOLIAGE, c(0), c(0), 0, null, 0, 0, 0).three(1, 1, 0, 1, 2).decorate(D_LEAF_LITTER));
+        Feature savanna121 = new Selector(new float[]{0.8F, 0.0125F}, new Feature[]{new Checked(acacia), fallenOak}, oakChecked);
+        Feature windswept121 = new Selector(new float[]{0.008325F, 0.666F, 0.1F, 0.0125F},
+            new Feature[]{fallenSpruce, spruceChecked, fancyOakChecked, fallenOak}, oakChecked);
         return Arrays.asList(
-            new Placed("dark_forest_vegetation", new Selector(new float[]{0.025F, 0.05F, 0.6666667F, 0.2F, 0.1F},
-                new Feature[]{hugeBrown, hugeRed, new Checked(darkOak), new Checked(birch), fancyOakChecked}, oakChecked),
+            new Placed("dark_forest_vegetation", new ByRules(v, new Selector(new float[]{0.025F, 0.05F, 0.6666667F, 0.0025F, 0.2F, 0.0125F, 0.1F},
+                new Feature[]{hugeBrown, hugeRed, darkOakLitter, fallenBirch, birchLitter, fallenOak, fancyOakLitter}, oakLitter),
+                new Selector(new float[]{0.025F, 0.05F, 0.6666667F, 0.2F, 0.1F},
+                new Feature[]{hugeBrown, hugeRed, new Checked(darkOak), new Checked(birch), fancyOakChecked}, oakChecked)),
                 COUNT, 16, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("trees_sparse_jungle", new Selector(new float[]{0.1F, 0.5F}, new Feature[]{fancyOakChecked, jungleBushChecked}, jungleChecked),
+            new Placed("trees_sparse_jungle", new ByRules(v, new Selector(new float[]{0.1F, 0.5F, 0.0125F},
+                new Feature[]{fancyOakChecked, jungleBushChecked, fallenJungle}, jungleChecked),
+                new Selector(new float[]{0.1F, 0.5F}, new Feature[]{fancyOakChecked, jungleBushChecked}, jungleChecked)),
                 COUNT_EXTRA, 2, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("trees_jungle", new Selector(new float[]{0.1F, 0.5F, 0.33333334F},
-                new Feature[]{fancyOakChecked, jungleBushChecked, megaJungleChecked}, jungleChecked),
+            new Placed("trees_jungle", new ByRules(v, new Selector(new float[]{0.1F, 0.5F, 0.33333334F, 0.0125F},
+                new Feature[]{fancyOakChecked, jungleBushChecked, megaJungleChecked, fallenJungle}, jungleChecked),
+                new Selector(new float[]{0.1F, 0.5F, 0.33333334F},
+                new Feature[]{fancyOakChecked, jungleBushChecked, megaJungleChecked}, jungleChecked)),
                 COUNT_EXTRA, 50, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
             new Placed("bamboo_vegetation", new Selector(new float[]{0.05F, 0.15F, 0.7F},
                 new Feature[]{fancyOakChecked, jungleBushChecked, megaJungleChecked}, inline(Vegetation.grassJungle())),
                 COUNT_EXTRA, 30, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("trees_old_growth_spruce_taiga", new Selector(new float[]{0.33333334F, 0.33333334F},
-                new Feature[]{megaSpruceChecked, pineChecked}, spruceChecked),
+            new Placed("trees_old_growth_spruce_taiga", new ByRules(v, new Selector(new float[]{0.33333334F, 0.33333334F, 0.0125F},
+                new Feature[]{megaSpruceChecked, pineChecked, fallenSpruce}, spruceChecked),
+                new Selector(new float[]{0.33333334F, 0.33333334F},
+                new Feature[]{megaSpruceChecked, pineChecked}, spruceChecked)),
                 COUNT_EXTRA, 10, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("trees_old_growth_pine_taiga", new Selector(new float[]{0.025641026F, 0.30769232F, 0.33333334F},
-                new Feature[]{megaSpruceChecked, new Checked(megaPine), pineChecked}, spruceChecked),
+            new Placed("trees_old_growth_pine_taiga", new ByRules(v, new Selector(new float[]{0.025641026F, 0.30769232F, 0.33333334F, 0.0125F},
+                new Feature[]{megaSpruceChecked, new Checked(megaPine), pineChecked, fallenSpruce}, spruceChecked),
+                new Selector(new float[]{0.025641026F, 0.30769232F, 0.33333334F},
+                new Feature[]{megaSpruceChecked, new Checked(megaPine), pineChecked}, spruceChecked)),
                 COUNT_EXTRA, 10, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
             new Placed("trees_swamp", swampOak, COUNT_EXTRA, 2, 10, 1, IN_SQUARE, WATER_DEPTH, 2, HEIGHTMAP, of, BIOME, CUSTOM, 0).mods(sapling),
             new Placed("mushroom_island_vegetation", new LushCaves.RandomBoolean(hugeRed, hugeBrown),
                 IN_SQUARE, HEIGHTMAP, Region.MOTION_BLOCKING, BIOME),
             new Placed("rooted_azalea_tree", new RootSystem(azalea),
                 COUNT_UNIFORM, 1, 2, IN_SQUARE, HEIGHT_UNIFORM, -64, 256, CUSTOM, 0, BIOME).mods(LushCaves.scan(1, false, -1)),
-            new Placed("trees_snowy", spruce, COUNT_EXTRA, 0, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME, CUSTOM, 0).mods(sapling),
-            new Placed("trees_badlands", oak, COUNT_EXTRA, 5, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME, CUSTOM, 0).mods(sapling),
-            new Placed("trees_birch", birchBees0002, COUNT_EXTRA, 10, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME, CUSTOM, 0).mods(sapling),
-            new Placed("trees_taiga", new Selector(new float[]{0.33333334F}, new Feature[]{pineChecked}, spruceChecked),
+            new Placed("trees_snowy", new ByRules(v, new Selector(new float[]{0.0125F}, new Feature[]{fallenSpruce}, spruceChecked), spruce), COUNT_EXTRA, 0, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME, CUSTOM, 0).mods(sapling),
+            new Placed("trees_badlands", new ByRules(v, new Selector(new float[]{0.0125F}, new Feature[]{fallenOak}, oakLitter), oak), COUNT_EXTRA, 5, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME, CUSTOM, 0).mods(sapling),
+            new Placed("trees_birch", new ByRules(v, new Selector(new float[]{0.0125F}, new Feature[]{fallenBirch}, birchBees0002Checked),
+                birchBees0002), COUNT_EXTRA, 10, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME, CUSTOM, 0).mods(sapling),
+            new Placed("trees_taiga", new ByRules(v, new Selector(new float[]{0.33333334F, 0.0125F}, new Feature[]{pineChecked, fallenSpruce},
+                spruceChecked), new Selector(new float[]{0.33333334F}, new Feature[]{pineChecked}, spruceChecked)),
                 COUNT_EXTRA, 10, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("birch_tall", new Selector(new float[]{0.5F}, new Feature[]{superBirchBees0002Checked}, birchBees0002Checked),
+            new Placed("birch_tall", new ByRules(v, new Selector(new float[]{0.00625F, 0.5F, 0.0125F},
+                new Feature[]{fallenSuperBirch, superBirchBees0002Checked, fallenBirch}, birchBees0002Checked),
+                new Selector(new float[]{0.5F}, new Feature[]{superBirchBees0002Checked}, birchBees0002Checked)),
                 COUNT_EXTRA, 10, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("trees_plains", new Selector(new float[]{0.33333334F}, new Feature[]{inline(fancyOak(0.05F))}, inline(oakBees005)),
+            new Placed("trees_plains", new ByRules(v, new Selector(new float[]{0.33333334F, 0.0125F},
+                new Feature[]{inline(fancyOak(0.05F)), fallenOak}, inline(oakBees(0.05F))),
+                new Selector(new float[]{0.33333334F}, new Feature[]{inline(fancyOak(0.05F))}, inline(oakBees005))),
                 COUNT_EXTRA, 0, 20, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, CUSTOM, 0, BIOME).mods(sapling),
             new Placed("trees_water", new Selector(new float[]{0.1F}, new Feature[]{fancyOakChecked}, oakChecked),
                 COUNT_EXTRA, 0, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("trees_windswept_hills", new Selector(new float[]{0.666F, 0.1F}, new Feature[]{spruceChecked, fancyOakChecked}, oakChecked),
+            new Placed("trees_windswept_hills", new ByRules(v, windswept121,
+                new Selector(new float[]{0.666F, 0.1F}, new Feature[]{spruceChecked, fancyOakChecked}, oakChecked)),
                 COUNT_EXTRA, 0, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("trees_windswept_forest", new Selector(new float[]{0.666F, 0.1F}, new Feature[]{spruceChecked, fancyOakChecked}, oakChecked),
+            new Placed("trees_windswept_forest", new ByRules(v, windswept121,
+                new Selector(new float[]{0.666F, 0.1F}, new Feature[]{spruceChecked, fancyOakChecked}, oakChecked)),
                 COUNT_EXTRA, 3, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("trees_flower_forest", new Selector(new float[]{0.2F, 0.1F},
-                new Feature[]{new Checked(birchBees002), new Checked(fancyOak(0.02F))}, new Checked(oakBees002)),
+            new Placed("trees_flower_forest", new ByRules(v, new Selector(new float[]{0.0025F, 0.2F, 0.1F},
+                new Feature[]{fallenBirch, new Checked(birchT(0.02F)), new Checked(fancyOak(0.02F))}, new Checked(oakBees(0.02F))),
+                new Selector(new float[]{0.2F, 0.1F},
+                new Feature[]{new Checked(birchBees002), new Checked(fancyOak(0.02F))}, new Checked(oakBees002))),
                 COUNT_EXTRA, 6, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
             new Placed("trees_meadow", new Selector(new float[]{0.5F}, new Feature[]{new Checked(fancyOak(1.0F))}, new Checked(superBirchBees)),
                 RARITY, 100, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("trees_savanna", savanna, COUNT_EXTRA, 1, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
-            new Placed("trees_windswept_savanna", savanna, COUNT_EXTRA, 2, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
+            new Placed("trees_savanna", new ByRules(v, savanna121, savanna), COUNT_EXTRA, 1, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
+            new Placed("trees_windswept_savanna", new ByRules(v, savanna121, savanna), COUNT_EXTRA, 2, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
             new Placed("trees_birch_and_oak", new Selector(new float[]{0.2F, 0.1F},
                 new Feature[]{birchBees0002Checked, new Checked(fancyOak(0.002F))}, new Checked(oakBees(0.002F))),
+                COUNT_EXTRA, 10, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
+            // 1.21.5: the forest's own selector (1.18.2's forest has trees_birch_and_oak).
+            // 26.3's dappled forest (Editions.GAME_DROPS): red 200, orange 240, yellow 90 poplars with leaf litter, spruce
+            // 27, fallen poplar 120.
+            new Placed("trees_dappled_forest", new Weighted(new int[]{200, 240, 90, 27, 120},
+                new Checked(poplar(RED_POPLAR_LEAVES)), new Checked(poplar(ORANGE_POPLAR_LEAVES)), new Checked(poplar(YELLOW_POPLAR_LEAVES)),
+                spruceChecked, new Checked(new Fallen(POPLAR, 4, 7, false).poplar())),
+                COUNT, 6, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
+            // (the 1.21.11 tables name it so; under older rules it is 1.18.2's trees_birch_and_oak.)
+            new Placed("trees_birch_and_oak_leaf_litter", new ByRules(v, new Selector(new float[]{0.0025F, 0.2F, 0.1F, 0.0125F},
+                new Feature[]{fallenBirch, new Checked(birchT(0.002F).decorate(D_BEEHIVE, D_LEAF_LITTER)),
+                    new Checked(fancyOak(0.002F).decorate(D_BEEHIVE, D_LEAF_LITTER)), fallenOak},
+                new Checked(oakBees(0.002F).decorate(D_BEEHIVE, D_LEAF_LITTER))), new Selector(new float[]{0.2F, 0.1F},
+                new Feature[]{birchBees0002Checked, new Checked(fancyOak(0.002F))}, new Checked(oakBees(0.002F)))),
                 COUNT_EXTRA, 10, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
             new Placed("trees_grove",new Selector(new float[]{0.33333334F}, new Feature[]{new OnSnow(pine)}, new OnSnow(spruce)),
                 COUNT_EXTRA, 10, 10, 1, IN_SQUARE, WATER_DEPTH, 0, HEIGHTMAP, of, BIOME),
@@ -320,6 +385,20 @@ final class Trees {
             c(5), 1, 0, 2);
         t.minRules = Rules.V120;
         return t;
+    }
+
+    /** 26.3's *_poplar_leaf_litter: the poplar placers, two layers (upper 2), leaf litter then shelf mushrooms (0.4). */
+    private static Tree poplar(int leaves) {
+        Tree t = new Tree(LOG[POPLAR][1], LEAVES[leaves][7], true, -1.0F, POPLAR_TRUNK, 7, 4, 0, POPLAR_FOLIAGE, c(0), c(0), 0,
+            u(5, 6), 1, 0, 2);
+        t.minRules = Rules.V121;
+        t.shelf = 0.4F;
+        t.decorators = new int[]{D_LEAF_LITTER, D_SHELF};
+        return t;
+    }
+
+    private static Tree birchT(float bees) {
+        return new Tree(LOG[BIRCH][1], LEAVES[BIRCH][7], true, bees, STRAIGHT, 5, 2, 0, BLOB, c(2), c(0), 3, null, 1, 0, 1);
     }
 
     private static Tree oakBees(float bees) {
@@ -490,6 +569,230 @@ final class Trees {
         }
     }
 
+    /** The newer feature where the world's rules are at least {@code min}, else the older one. */
+    static final class ByRules implements Feature {
+        final int min;
+        final Feature newer;
+        final Feature older;
+
+        ByRules(int min, Feature newer, Feature older) {
+            this.min = min;
+            this.newer = newer;
+            this.older = older;
+        }
+
+        @Override
+        public boolean place(Region level, XoroRandom random, int x, int y, int z) {
+            return (level.rules >= min ? newer : older).place(level, random, x, y, z);
+        }
+    }
+
+    /**
+     * 1.21.5's FallenTreeFeature: the stump (its decorators: trunk vines for oak and jungle), a random horizontal
+     * direction, a log of length - 2 starting 2-3 blocks away on the ground found from one above (down at most 6), placed
+     * when every block is valid and no gap under it is longer than 2; then its decorators: red (2) or brown (1)
+     * mushrooms on top by 0.1 each.
+     */
+    static final class Fallen implements Feature {
+        final int wood;
+        final IntP length;
+        final boolean stumpVines;
+        /** fallen_poplar_tree: brown mushrooms only, then shelf mushrooms (0.8). */
+        boolean poplar;
+
+        Fallen(int wood, int min, int max, boolean stumpVines) {
+            this.wood = wood;
+            this.length = u(min, max);
+            this.stumpVines = stumpVines;
+        }
+
+        Fallen poplar() {
+            poplar = true;
+            return this;
+        }
+
+        private static boolean overSolid(Region level, int x, int y, int z) {
+            return sturdyFace(level.get(x, y - 1, z), 1);
+        }
+
+        @Override
+        public boolean place(Region level, XoroRandom random, int x, int y, int z) {
+            level.set(x, y, z, LOG[wood][1]);
+            level.markAbove(x, y, z);
+            if (stumpVines) {
+                if (random.nextInt(3) > 0 && isAir(level.get(x - 1, y, z))) {
+                    level.set(x - 1, y, z, LushCaves.VINE[1 << EAST]);
+                }
+                if (random.nextInt(3) > 0 && isAir(level.get(x + 1, y, z))) {
+                    level.set(x + 1, y, z, LushCaves.VINE[1 << WEST]);
+                }
+                if (random.nextInt(3) > 0 && isAir(level.get(x, y, z - 1))) {
+                    level.set(x, y, z - 1, LushCaves.VINE[1 << SOUTH]);
+                }
+                if (random.nextInt(3) > 0 && isAir(level.get(x, y, z + 1))) {
+                    level.set(x, y, z + 1, LushCaves.VINE[1 << NORTH]);
+                }
+            }
+            // Direction.Plane.HORIZONTAL: north, east, south, west.
+            int d = random.nextInt(4);
+            int dx = d == 1 ? 1 : d == 3 ? -1 : 0;
+            int dz = d == 0 ? -1 : d == 2 ? 1 : 0;
+            int len = length.sample(random) - 2;
+            int step = 2 + random.nextInt(2);
+            int px = x + dx * step;
+            int py = y + 1;
+            int pz = z + dz * step;
+            for (int i = 0; i < 6; i++) {
+                if (validTreePos121(level.get(px, py, pz)) && overSolid(level, px, py, pz)) {
+                    break;
+                }
+                py--;
+            }
+            int gap = 0;
+            for (int i = 0; i < len; i++) {
+                int qx = px + dx * i;
+                int qz = pz + dz * i;
+                if (!validTreePos121(level.get(qx, py, qz))) {
+                    return true;
+                }
+                if (!overSolid(level, qx, py, qz)) {
+                    if (++gap > 2) {
+                        return true;
+                    }
+                } else {
+                    gap = 0;
+                }
+            }
+            int log = LOG[wood][dx != 0 ? 0 : 2];
+            HashSet<LushCaves.Pos> placed = new HashSet<>();
+            for (int i = 0; i < len; i++) {
+                int qx = px + dx * i;
+                int qz = pz + dz * i;
+                level.set(qx, py, qz, log);
+                level.markAbove(qx, py, qz);
+                placed.add(new LushCaves.Pos(qx, py, qz));
+            }
+            // AttachedToLogsDecorator: a shuffled copy of the logs, per log the direction (of one), then the chance.
+            List<LushCaves.Pos> logs = new ArrayList<>(placed);
+            for (int i = logs.size(); i > 1; i--) {
+                int j = random.nextInt(i);
+                logs.set(i - 1, logs.set(j, logs.get(i - 1)));
+            }
+            for (LushCaves.Pos p : logs) {
+                random.nextInt(1);
+                if (random.nextFloat() <= 0.1F && isAir(level.get(p.x, p.y + 1, p.z))) {
+                    level.set(p.x, p.y + 1, p.z, poplar ? Vegetation.BROWN_MUSHROOM
+                        : random.nextInt(3) < 2 ? Vegetation.RED_MUSHROOM : Vegetation.BROWN_MUSHROOM);
+                }
+            }
+            if (poplar) {
+                List<LushCaves.Pos> sorted = new ArrayList<>(placed);
+                shelfMushrooms(level, random, sorted, 0.8F, level::set);
+            }
+            return true;
+        }
+    }
+
+    interface Setter {
+        void set(int x, int y, int z, int state);
+    }
+
+    /** TreeDecorator.Context.isReplaceable and not isWaterOrWaterNearby (water at it or a horizontal neighbor). */
+    private static boolean shelfSpot(Region level, int x, int y, int z) {
+        return replaceable(level.get(x, y, z)) && !sameBlock(level.get(x, y, z), WATER) && !sameBlock(level.get(x + 1, y, z), WATER)
+            && !sameBlock(level.get(x - 1, y, z), WATER) && !sameBlock(level.get(x, y, z - 1), WATER)
+            && !sameBlock(level.get(x, y, z + 1), WATER);
+    }
+
+    private static boolean shelfNextTo(Region level, int x, int y, int z) {
+        return isShelf(level.get(x, y, z - 1)) || isShelf(level.get(x + 1, y, z)) || isShelf(level.get(x, y, z + 1))
+            || isShelf(level.get(x - 1, y, z));
+    }
+
+    private static boolean isShelf(int code) {
+        return name(code).equals("shelf_mushroom");
+    }
+
+    /**
+     * 26.3's ShelfMushroomDecorator over logs sorted by y: by the probability; a fallen log (first and last on one
+     * level) gets them on both sides across it by 1/4 a log and side, a standing tree on two perpendicular sides of its
+     * logs 1-4 above the lowest, one a log, by 1/4 each; each with age nextInt(2).
+     */
+    static void shelfMushrooms(Region level, XoroRandom random, List<LushCaves.Pos> logs, float p, Setter setter) {
+        if (random.nextFloat() >= p || logs.isEmpty()) {
+            return;
+        }
+        LushCaves.Pos first = logs.get(0);
+        LushCaves.Pos last = logs.get(logs.size() - 1);
+        // Direction ordinals: north 2, south 3, west 4, east 5; HORIZONTAL is north, east, south, west.
+        int[] fx = {0, 0, 0, 0, -1, 1};
+        int[] fz = {0, 0, -1, 1, 0, 0};
+        if (first.y == last.y) {
+            int[] dirs = first.x != last.x ? new int[]{2, 3} : new int[]{5, 4};
+            for (LushCaves.Pos log : logs) {
+                for (int f : dirs) {
+                    if (random.nextFloat() <= 0.25F) {
+                        int x = log.x + fx[f];
+                        int z = log.z + fz[f];
+                        if (shelfSpot(level, x, log.y, z) && !shelfNextTo(level, x, log.y, z) && !shelfNextTo(level, log.x, log.y, log.z)) {
+                            setter.set(x, log.y, z, SHELF_MUSHROOM[random.nextInt(2)][f]);
+                        }
+                    }
+                }
+            }
+            return;
+        }
+        int[] horizontal = {2, 5, 3, 4};
+        int d = random.nextInt(4);
+        int[] dirs = {horizontal[d], horizontal[(d + 1) & 3]};
+        int base = first.y;
+        for (LushCaves.Pos log : logs) {
+            int dy = log.y - base;
+            if (dy < 1 || dy > 4) {
+                continue;
+            }
+            for (int f : dirs) {
+                if (random.nextFloat() <= 0.25F) {
+                    int x = log.x + fx[f];
+                    int z = log.z + fz[f];
+                    if (shelfSpot(level, x, log.y, z) && !isShelf(level.get(x, log.y - 1, z))) {
+                        setter.set(x, log.y, z, SHELF_MUSHROOM[random.nextInt(2)][f]);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /** WeightedRandomSelectorFeature: nextInt(total weight), then that entry. */
+    static final class Weighted implements Feature {
+        final int[] weights;
+        final Feature[] features;
+        final int total;
+
+        Weighted(int[] weights, Feature... features) {
+            this.weights = weights;
+            this.features = features;
+            int t = 0;
+            for (int w : weights) {
+                t += w;
+            }
+            this.total = t;
+        }
+
+        @Override
+        public boolean place(Region level, XoroRandom random, int x, int y, int z) {
+            int i = random.nextInt(total);
+            for (int e = 0; e < weights.length; e++) {
+                i -= weights[e];
+                if (i < 0) {
+                    return features[e].place(level, random, x, y, z);
+                }
+            }
+            return false;
+        }
+    }
+
     /** RandomFeatureConfiguration (Feature.RANDOM_SELECTOR): the first entry whose chance passes, else the default. */
     static final class Selector implements Feature {
         final float[] chances;
@@ -605,6 +908,8 @@ final class Trees {
             case "lily_of_the_valley": case "wither_rose": case "torchflower": case "closed_eyeblossom":
             case "pale_moss_carpet": case "bush": case "firefly_bush": case "leaf_litter": case "short_dry_grass":
             case "tall_dry_grass":
+            case "shelf_mushroom":
+                // (26.3: a Game Drops block, in no older world.)
                 return true;
             default:
                 return false;
@@ -640,6 +945,9 @@ final class Trees {
     /** 1.19's UpwardsBranchingTrunkPlacer (the mangroves'). */
     static final int UPWARDS_BRANCHING = 8;
     static final int CHERRY_FOLIAGE = 10;
+    /** 26.3's PoplarTrunkPlacer(7, 4, 0, above branches 4, branches 1-4) and PoplarFoliagePlacer. */
+    static final int POPLAR_TRUNK = 9;
+    static final int POPLAR_FOLIAGE = 11;
 
     // Tree decorators (the beehive is its own field).
     static final int D_COCOA = 1;
@@ -652,6 +960,22 @@ final class Trees {
     static final int D_PROPAGULE = 6;
     /** The beehive at this place in the list (else it runs first: every 1.18 tree with one has no other). */
     static final int D_BEEHIVE = 7;
+    /**
+     * 1.21.5's leaf litter: PlaceOnGroundDecorator(96 tries, radius 4, height 2, 1-3 segments) then (150 tries, radius
+     * 2, height 2, 1-4 segments), every facing.
+     */
+    static final int D_LEAF_LITTER = 8;
+    /** 26.3's ShelfMushroomDecorator (Tree.shelf: its probability). */
+    static final int D_SHELF = 9;
+    /** leaf_litter by (segments - 1) * 4 + facing (north, east, south, west): WeightedStateProvider's entry order. */
+    static final int[] LEAF_LITTER = new int[16];
+
+    static {
+        String[] f = {"north", "east", "south", "west"};
+        for (int n = 0; n < 16; n++) {
+            LEAF_LITTER[n] = register("leaf_litter[facing=" + f[n & 3] + ",segment_amount=" + (n / 4 + 1) + "]");
+        }
+    }
 
     /** VineBlock.EAST, WEST, SOUTH, NORTH (Direction ordinals). */
     private static final int EAST = 5;
@@ -723,6 +1047,8 @@ final class Trees {
         IntP rootOffset;
         /** LeaveVineDecorator's probability (1.19's D_LEAVE_VINE_119). */
         float leaveVineChance;
+        /** ShelfMushroomDecorator's probability (D_SHELF). */
+        float shelf;
 
         Tree three(int limit, int upperLimit, int lower, int middle, int upper) {
             three = new int[]{limit, upperLimit, lower, middle, upper};
@@ -878,6 +1204,13 @@ final class Trees {
                             case D_LEAVE_VINE:
                                 leaveVines(random, leafList);
                                 break;
+                            case D_LEAF_LITTER:
+                                placeOnGround(random, logs, 96, 4, 12);
+                                placeOnGround(random, logs, 150, 2, 16);
+                                break;
+                            case D_SHELF:
+                                shelfMushrooms(level, random, logs, shelf, this::decoration);
+                                break;
                             default:
                                 alterGround(random, logs);
                         }
@@ -954,6 +1287,9 @@ final class Trees {
                             case CHERRY_TRUNK:
                                 list = cherryTrunk(random, i1, x, y, z);
                                 break;
+                            case POPLAR_TRUNK:
+                                list = poplarTrunk(random, i1, x, y, z);
+                                break;
                             default:
                                 list = bendingTrunk(random, i1, x, y, z);
                         }
@@ -996,6 +1332,7 @@ final class Trees {
                 case MEGA_PINE_FOLIAGE:
                 case RANDOM_SPREAD_FOLIAGE:
                 case CHERRY_FOLIAGE:
+                case POPLAR_FOLIAGE:
                     return foliageInt.sample(random);
                 case SPRUCE_FOLIAGE:
                     return Math.max(4, treeHeight - foliageInt.sample(random));
@@ -1007,6 +1344,11 @@ final class Trees {
         }
 
         private int foliageRadius(XoroRandom random, int k) {
+            if (foliageType == POPLAR_FOLIAGE) {
+                // WeightedListInt: 5 (5), 6 (5), 7 (1), 8 (1).
+                int i = random.nextInt(12);
+                return i < 5 ? 5 : i < 10 ? 6 : i < 11 ? 7 : 8;
+            }
             int r = radius.sample(random);
             if (foliageType == PINE_FOLIAGE) {
                 r += random.nextInt(Math.max(k + 1, 1));
@@ -1681,6 +2023,23 @@ final class Trees {
                         leaf(random, x, y, z);
                     }
                     return;
+                case POPLAR_FOLIAGE: {
+                    // PoplarFoliagePlacer.createFoliage (26.3).
+                    int by = ay + off;
+                    int r = foliageRadius + radiusOffset - 1;
+                    boolean flip = random.nextBoolean();
+                    int fh = foliageHeight;
+                    poplarRow(random, ax, by, az, r - 2, fh - 1, fh, flip);
+                    poplarRow(random, ax, by, az, r - 1, fh - 2, fh, flip);
+                    poplarRow(random, ax, by, az, r - 1, fh - 3, fh, flip);
+                    for (int dy = fh - 4; dy >= 1; dy--) {
+                        poplarRow(random, ax, by, az, r, dy, fh, flip);
+                    }
+                    poplarLogs(ax, by, az, r, fh - 4, fh, flip);
+                    poplarRow(random, ax, by, az, r - 1, 0, fh, flip);
+                    poplarRow(random, ax, by, az, Math.max(1, Math.min(2, r - 2)), -1, fh, flip);
+                    return;
+                }
                 case CHERRY_FOLIAGE: {
                     // CherryFoliagePlacer.createFoliage (1.20.1).
                     int by = ay + off;
@@ -1705,6 +2064,98 @@ final class Trees {
                         int j = Math.max(foliageRadius + radiusOffset - 1 - i / 2, 0);
                         leavesRow(random, ax, ay, az, j, i, doubleTrunk);
                     }
+            }
+        }
+
+        // ---- PoplarTrunkPlacer, PoplarFoliagePlacer (26.3) ----
+
+        /**
+         * The trunk (dirt below first), each log followed by a shuffle of the six directions; at the log below the
+         * branch height (4 below the top) 1-4 sideways logs toward the shuffle's first horizontal directions.
+         */
+        private List<int[]> poplarTrunk(XoroRandom random, int h, int x, int y, int z) {
+            setDirtAt(x, y - 1, z);
+            int branchAt = h - 4;
+            int[] axes = LOG_BY_STATE.get(log);
+            // Direction.VALUES: down, up, north, south, west, east.
+            int[] dx = {0, 0, 0, 0, -1, 1};
+            int[] dz = {0, 0, -1, 1, 0, 0};
+            int[] dirs = new int[6];
+            for (int q = 0; q < h; q++) {
+                placeLogAt(x, y + q, z);
+                for (int d = 0; d < 6; d++) {
+                    dirs[d] = d;
+                }
+                for (int i = 6; i > 1; i--) {
+                    int j = random.nextInt(i);
+                    int t = dirs[i - 1];
+                    dirs[i - 1] = dirs[j];
+                    dirs[j] = t;
+                }
+                if (branchAt - 1 == q) {
+                    int n = random.nextInt(4) + 1;
+                    int b = 0;
+                    for (int d : dirs) {
+                        if (d < 2) {
+                            continue;
+                        }
+                        if (b++ >= n) {
+                            break;
+                        }
+                        int bx = x + dx[d];
+                        int bz = z + dz[d];
+                        if (valid(level.get(bx, y + q, bz))) {
+                            trunk(bx, y + q, bz, axes[dx[d] != 0 ? 0 : 2]);
+                        }
+                    }
+                }
+            }
+            List<int[]> list = new ArrayList<>();
+            list.add(new int[]{x, y + branchAt, z, 0, 0});
+            return list;
+        }
+
+        private static int poplarCut(int dx, int dz, int r, boolean partial, boolean flip) {
+            boolean small = flip ? dx > 0 && dz > 0 || dz < 0 && dx < 0 : dx > 0 && dz < 0 || dz > 0 && dx < 0;
+            return small ? r - 1 : partial ? r + 1 : r;
+        }
+
+        private void poplarRow(XoroRandom random, int ax, int ay, int az, int r, int dy, int fh, boolean flip) {
+            boolean partial = fh - 1 == dy || fh - 2 == dy;
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    int cut = poplarCut(dx, dz, r, partial, flip);
+                    int adx = Math.abs(dx);
+                    int adz = Math.abs(dz);
+                    if (partial && (adx == r || adz == r)) {
+                        continue;
+                    }
+                    int side = random.nextFloat() <= 0.15F ? 1 : 0;
+                    if (adx + adz <= r * 2 - (cut + side)) {
+                        leaf(random, ax + dx, ay + dy, az + dz);
+                    }
+                }
+            }
+        }
+
+        /** replaceLeavesWithLog: along the axes, 4 or more inside the radius, a fresh leaf becomes a sideways log. */
+        private void poplarLogs(int ax, int ay, int az, int r, int dy, int fh, boolean flip) {
+            boolean partial = fh - 1 == dy || fh - 2 == dy;
+            int[] axes = LOG_BY_STATE.get(log);
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    int adx = Math.abs(dx);
+                    int adz = Math.abs(dz);
+                    if (adx + adz <= r * 2 - (poplarCut(dx, dz, r, partial, flip) + 2)
+                        && (adz == 0 && r - adx >= 4 || adx == 0 && r - adz >= 4)) {
+                        int px = ax + dx;
+                        int py = ay + dy;
+                        int pz = az + dz;
+                        if (level.get(px, py, pz) == leaves) {
+                            foliage(px, py, pz, axes[adz == 0 ? 0 : 2]);
+                        }
+                    }
+                }
             }
         }
 
@@ -1866,6 +2317,45 @@ final class Trees {
                         }
                     }
                     return;
+                }
+            }
+        }
+
+        /**
+         * PlaceOnGroundDecorator (1.21.5) with leaf litter (WeightedStateProvider over the first {@code entries} states):
+         * tries positions in the box of the lowest log layer grown by radius and 2 up and down; where the block is a
+         * full solid render, the one above air or vine and the MOTION_BLOCKING_NO_LEAVES height not above it.
+         */
+        private void placeOnGround(XoroRandom random, List<LushCaves.Pos> logs, int tries, int radius, int entries) {
+            if (logs.isEmpty()) {
+                return;
+            }
+            LushCaves.Pos o = logs.get(0);
+            int minY = o.y;
+            int minX = o.x;
+            int maxX = o.x;
+            int minZ = o.z;
+            int maxZ = o.z;
+            for (LushCaves.Pos p : logs) {
+                if (p.y == minY) {
+                    minX = Math.min(minX, p.x);
+                    maxX = Math.max(maxX, p.x);
+                    minZ = Math.min(minZ, p.z);
+                    maxZ = Math.max(maxZ, p.z);
+                }
+            }
+            minX -= radius;
+            maxX += radius;
+            minZ -= radius;
+            maxZ += radius;
+            for (int i = 0; i < tries; i++) {
+                int x = random.nextInt(maxX - minX + 1) + minX;
+                int y = random.nextInt(5) + minY - 2;
+                int z = random.nextInt(maxZ - minZ + 1) + minZ;
+                int above = level.get(x, y + 1, z);
+                if ((isAir(above) || name(above).equals("vine")) && solidRender(level.get(x, y, z))
+                    && level.height(Region.MOTION_BLOCKING_NO_LEAVES, x, z) <= y + 1) {
+                    decoration(x, y + 1, z, LEAF_LITTER[random.nextInt(entries)]);
                 }
             }
         }
@@ -2053,10 +2543,10 @@ final class Trees {
             }
             // The tag is #replaceable_by_trees' blocks and the mushrooms and their blocks (not the stem).
             if (validTreePos121(code)) {
-                return true;
+                return !isShelf(code);
             }
             switch (name(code)) {
-                case "brown_mushroom": case "red_mushroom": case "brown_mushroom_block": case "red_mushroom_block":
+                case "brown_mushroom": case "red_mushroom": case "brown_mushroom_block": case "red_mushroom_block": case "red_shrub":
                     return true;
                 default:
                     return false;

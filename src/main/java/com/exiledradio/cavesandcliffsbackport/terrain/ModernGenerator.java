@@ -120,9 +120,11 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
      */
     @Nullable
     private final com.exiledradio.cavesandcliffsbackport.ores.OreVeins oreVeins;
-    /** Game Drops' dappled forest's vegetation, in a world with its edition (else null). */
-    @Nullable
-    private final DappledForest dappled;
+    /**
+     * Whether Tricky Trials' own spring patches run here (a VEGETATION request per chunk): only where the world's
+     * feature lists are older than 1.21.11's. With 1.21.11's or 26.3's lists the core places them in-step.
+     */
+    private final boolean modernVegetation;
 
     /** Time spent writing finished chunks into 1.12 chunks, for the benchmark. */
     public long writeNanos;
@@ -168,15 +170,16 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         com.exiledradio.cavesandcliffsbackport.terrain.core.Decorator.TreeGate trees = DynamicTreesGate.of(world, terrain.map);
         this.dynamicTrees = trees instanceof DynamicTreesGate ? (DynamicTreesGate) trees : null;
         com.exiledradio.cavesandcliffsbackport.terrain.core.Decorator.TreeGate gate = ModDecoration.gate(trees, ModDecoration.quarkStones());
-        // Tricky Trials' 1.21.5 spring plants: its tree selectors, its cactus patches (see ModernFeatures).
+        // Tricky Trials' 1.21.5 spring plants. The core places the newer tree selectors (fallen trees, leaf litter),
+        // the flowered cactus and, with 1.21.11's or 26.3's lists, the new patches; Tricky Trials' own patches run
+        // only for older lists (see ModernFeatures). Game Drops' dappled forest is the core's too.
         this.modern = ModernFeatures.of(trees);
-        this.dappled = DappledForest.of(terrain.editions);
+        this.modernVegetation = this.modern != null
+                && (terrain.editions & (com.exiledradio.cavesandcliffsbackport.terrain.core.Editions.SPRING
+                        | com.exiledradio.cavesandcliffsbackport.terrain.core.Editions.GAME_DROPS)) == 0;
         if (this.modern != null) {
-            gate = ModDecoration.gate(gate, this.modern.cactusGate());
-            List<String> skipped = this.pipeline.modernTrees(this.modern.selectors);
-            CavesAndCliffsBackport.LOGGER.info("Tricky Trials is installed: 1.21.5's spring plants grow in the 1.18 terrain "
-                    + "({} tree selectors{}).", this.modern.selectors.size() - skipped.size(),
-                    skipped.isEmpty() ? "" : ", not matched: " + skipped);
+            CavesAndCliffsBackport.LOGGER.info("Tricky Trials is installed: 1.21.5's spring plants grow in the 1.18 terrain"
+                    + "{}.", this.modernVegetation ? " (its own patches, for this world's older lists)" : "");
         }
         // Other mods' biomes: the 1.18 trees and plants step aside where one decorates the chunk instead.
         ModdedBiomes moddedBiomes = terrain.map.modded();
@@ -274,15 +277,10 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
     }
 
     /**
-     * Gives a second pipeline (the self-test's) this world's decoration in the core: the feature rules, and with other
-     * backports' newer features the newer tree selectors and the cactus patches left to the backport.
+     * Gives a second pipeline (the self-test's) this world's decoration in the core: the feature rules.
      */
     public void sameDecoration(Pipeline other) {
         other.rules(rules);
-        if (modern != null) {
-            other.modernTrees(modern.selectors);
-            other.treeGate(modern.cactusGate());
-        }
     }
 
     /** Whose code 1.18.2's features run ({@code terrain.core.Rules}): the newest installed backport's. */
@@ -443,7 +441,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         this.rand.setSeed((long) x * 341873128712L + (long) z * 132897987541L);
         specials(x, z, p.blocks, specials);
         // 1.18's fluid ticks and post-processing, run once the chunk's neighbors are in the world.
-        FluidUpdates.put(chunk, this.modern == null ? p.updates : ModernFeatures.withVegetation(p.updates));
+        FluidUpdates.put(chunk, !this.modernVegetation ? p.updates : ModernFeatures.withVegetation(p.updates));
         byte[] biomes = chunk.getBiomeArray();
         int[] ids = new int[256];
         BiomeMap map = terrain.map;
@@ -761,7 +759,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
                 this.water.put(ChunkPos.asLong(x, z), java.util.Arrays.copyOf(wet[0], wetCount[0]));
             }
         }
-        int[] updates = this.modern == null || !all ? p.updates : ModernFeatures.withVegetation(p.updates);
+        int[] updates = !this.modernVegetation || !all ? p.updates : ModernFeatures.withVegetation(p.updates);
         int n = 0;
         int[] kept = new int[updates.length];
         for (int e : updates) {
@@ -952,10 +950,6 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
             if (mansion) {
                 FreezeTopLayer.afterBuilding(this.world, this.mansion, x, z);
             }
-        }
-        // Game Drops' dappled forest's vegetal step (its poplars, mushrooms, shrubs and grass).
-        if (this.dappled != null) {
-            this.dappled.populate(this.world, x, z);
         }
         // Other mods' generation in 1.12's dungeon and ore events (Quark's stones and underground biomes).
         ModDecoration.populate(this, this.world, x, z, village, this.modern, terrain.map.modded());

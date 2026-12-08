@@ -59,9 +59,8 @@ public final class Decorator {
     }
 
     /**
-     * 26.3's dappled forest's features per step (Editions.GAME_DROPS), less its vegetal step's trees, mushrooms, shrubs
-     * and grass: Game Drops' PoplarFeatures.vegetation places those at population (ModernGenerator). Names the
-     * editions' step order does not hold are left out, as for any biome.
+     * 26.3's dappled forest's features per step, less its vegetal step. Not reached: the biome exists only with
+     * Editions.GAME_DROPS, whose worlds take every biome's list from FeatureTables263 (the vegetal step included).
      */
     private static final String[][] DAPPLED_FOREST = {
         {},
@@ -120,7 +119,10 @@ public final class Decorator {
 
     /** FeatureSorter's per-step order for the editions' biomes. */
     static String[][] steps(int editions) {
-        // Game Drops' biomes bring no step order of their own (see biomeFeatures).
+        if ((editions & Editions.GAME_DROPS) != 0) {
+            // 26.3's order (its sulfur caves' and dappled forest's features hold their indexes, placed or not).
+            return FeatureTables263.STEPS[editions & (Editions.WILD | Editions.CHERRY | Editions.PALE)];
+        }
         editions &= ~(Editions.GAME_DROPS | Editions.DEEP_FREEZE);
         if ((editions & Editions.SPRING) != 0) {
             switch (editions & ~Editions.SPRING) {
@@ -159,6 +161,10 @@ public final class Decorator {
      * pale garden every biome's are 1.21.4's).
      */
     static String[][] biomeFeatures(int biome, int editions) {
+        if ((editions & Editions.GAME_DROPS) != 0 && biome != Biomes.ICE_CAVES) {
+            // 26.3's lists for every biome.
+            return biome < FeatureTables263.BIOMES.length ? FeatureTables263.BIOMES[biome] : new String[0][];
+        }
         if (biome == Biomes.SULFUR_CAVES) {
             return SULFUR_CAVES;
         }
@@ -224,13 +230,6 @@ public final class Decorator {
             // The azalea tree grows from a lush cave's ceiling, not a forest: no 1.12 mod replaces it.
             p.kind = "rooted_azalea_tree".equals(p.name) ? 0 : TreeGate.TREES;
             ported.put(p.name, p);
-        }
-        // 1.21.5's forest trees (the 1.21.11 tables, an edition with Tricky Trials' pale garden) are named
-        // trees_birch_and_oak_leaf_litter; 1.18.2's selector is the same, and Tricky Trials' selectors replace it.
-        // Without this name the forest had no trees at all.
-        Placed forestTrees = ported.get("trees_birch_and_oak");
-        if (forestTrees != null) {
-            ported.put("trees_birch_and_oak_leaf_litter", forestTrees);
         }
         for (Placed p : Fossils.placed()) {
             ported.put(p.name, p);
@@ -785,13 +784,16 @@ public final class Decorator {
     static final int RULE_STONE_ORE_REPLACEABLES = 1;
     static final int RULE_DEEPSLATE_ORE_REPLACEABLES = 2;
 
-    /** TagMatchTest on base_stone_overworld, stone_ore_replaceables, deepslate_ore_replaceables (the jar's block tags). */
+    /**
+     * TagMatchTest on base_stone_overworld, stone_ore_replaceables, deepslate_ore_replaceables (the jar's block tags);
+     * tuff in both, sorted by height in {@link Ore#canPlace}.
+     */
     static boolean matches(int rule, int code) {
         switch (rule) {
             case RULE_NATURAL_STONE:
                 return code == STONE || code == GRANITE || code == DIORITE || code == ANDESITE || code == TUFF || code == DEEPSLATE;
             case RULE_STONE_ORE_REPLACEABLES:
-                return code == STONE || code == GRANITE || code == DIORITE || code == ANDESITE;
+                return code == STONE || code == GRANITE || code == DIORITE || code == ANDESITE || code == TUFF;
             default:
                 return code == DEEPSLATE || code == TUFF;
         }
@@ -921,6 +923,11 @@ public final class Decorator {
         /** OreFeature.canPlaceOre. */
         private boolean canPlace(Region level, XoroRandom random, int state, int rule, int x, int y, int z) {
             if (!matches(rule, state)) {
+                return false;
+            }
+            // 26.3: tuff (#height_specific_ore_replaceables) takes the stone ore at y 0 and up, the deepslate one below.
+            if (state == TUFF && rule == RULE_STONE_ORE_REPLACEABLES ? level.rules < Rules.V263 || y < 0
+                : state == TUFF && rule == RULE_DEEPSLATE_ORE_REPLACEABLES && level.rules >= Rules.V263 && y >= 0) {
                 return false;
             }
             if (discard <= 0.0F) {

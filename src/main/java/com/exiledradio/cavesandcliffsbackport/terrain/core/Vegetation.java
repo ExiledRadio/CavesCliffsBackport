@@ -250,7 +250,8 @@ final class Vegetation {
                 // canSustainPlant: BushBlock.mayPlaceOn (source water fluid or ice below, no fluid here), else WATER type
                 // (Material.WATER below: water at any level, bubble column).
                 String n = name(below);
-                if (n.equals("water") || n.equals("bubble_column")) {
+                // 26.x: LilyPadBlock.mayPlaceOn only (#supports_lily_pad: source water, ice, frosted ice).
+                if (level.rules < Rules.V263 && (n.equals("water") || n.equals("bubble_column"))) {
                     return true;
                 }
                 return (sourceWater(below) || n.equals("ice") || n.equals("frosted_ice")) && (flags(level.get(x, y, z)) & F_FLUID) == 0;
@@ -422,8 +423,42 @@ final class Vegetation {
             .mods(noiseThreshold(-0.8D, 0, 7)));
         l.add(new Placed("patch_tall_grass", tallGrass, RARITY, 5, IN_SQUARE, HEIGHTMAP, mb, BIOME));
         l.add(new Placed("patch_large_fern", patch(96, 7, 3, onlyInAir(simple(LARGE_FERN[0]))), RARITY, 5, IN_SQUARE, HEIGHTMAP, mb, BIOME));
-        l.add(new Placed("patch_cactus_desert", cactus, RARITY, 6, IN_SQUARE, HEIGHTMAP, mb, BIOME));
-        l.add(new Placed("patch_cactus_decorated", cactus, RARITY, 13, IN_SQUARE, HEIGHTMAP, mb, BIOME));
+        // 1.21.5: a cactus flower on top by 1/4 (block_column's second layer, weighted 0 by 3, 1 by 1).
+        Feature cactus121 = new Trees.ByRules(Rules.V121, patch(10, 7, 3, new Filtered((level, x, y, z) -> isAir(level.get(x, y, z))
+            && canSurvive(level, CACTUS, x, y, z), new FloweredCactus())), cactus);
+        l.add(new Placed("patch_cactus_desert", cactus121, RARITY, 6, IN_SQUARE, HEIGHTMAP, mb, BIOME));
+        l.add(new Placed("patch_cactus_decorated", cactus121, RARITY, 13, IN_SQUARE, HEIGHTMAP, mb, BIOME));
+        // 1.21.5's spring plants (26.3's tables): count, trapezoid offsets and the #air filter as placement, as
+        // RandomPatchFeature drew them; each a simple block that must survive.
+        Feature bush = patch(24, 5, 3, airTag(plant(simple(BUSH), Vegetation::onVegetation)));
+        l.add(new Placed("patch_bush", bush, RARITY, 4, IN_SQUARE, HEIGHTMAP, mb, BIOME));
+        // 26.3's dappled forest.
+        l.add(new Placed("brown_mushroom_dappled_forest", patch(96, 7, 3, airTag(simple(BROWN_MUSHROOM))), RARITY, 2, IN_SQUARE,
+            HEIGHTMAP, mb, BIOME));
+        l.add(new Placed("patch_red_shrub", patch(8, 7, 3, airTag(plant(simple(register("red_shrub")), Vegetation::onVegetation))),
+            IN_SQUARE, HEIGHTMAP, ws, BIOME));
+        Feature dryGrass = patch(64, 7, 3, airTag(plant(weighted(new int[]{SHORT_DRY_GRASS, 1, TALL_DRY_GRASS, 1}),
+            Vegetation::onDryVegetation)));
+        l.add(new Placed("patch_dry_grass_badlands", dryGrass, RARITY, 6, IN_SQUARE, HEIGHTMAP, mb, BIOME));
+        l.add(new Placed("patch_dry_grass_desert", dryGrass, RARITY, 3, IN_SQUARE, HEIGHTMAP, mb, BIOME));
+        Feature firefly = patch(20, 4, 3, airTag(plant(simple(FIREFLY_BUSH), Vegetation::onVegetation)));
+        Predicate nearWater = (level, x, y, z) -> isAir(level.get(x, y, z)) && onVegetation(level, x, y, z)
+            && (isWaterFluid(level.get(x + 1, y - 1, z)) || isWaterFluid(level.get(x - 1, y - 1, z))
+            || isWaterFluid(level.get(x, y - 1, z + 1)) || isWaterFluid(level.get(x, y - 1, z - 1)));
+        Feature fireflyNearWater = (level, random, x, y, z) -> nearWater.test(level, x, y, z) && firefly.place(level, random, x, y, z);
+        l.add(new Placed("patch_firefly_bush_near_water", fireflyNearWater, COUNT, 2, IN_SQUARE, HEIGHTMAP,
+            Region.MOTION_BLOCKING_NO_LEAVES, BIOME));
+        l.add(new Placed("patch_firefly_bush_near_water_swamp", fireflyNearWater, COUNT, 3, IN_SQUARE, HEIGHTMAP, mb, BIOME));
+        l.add(new Placed("patch_firefly_bush_swamp", firefly, RARITY, 8, IN_SQUARE, HEIGHTMAP, mb, BIOME));
+        l.add(new Placed("patch_grass_meadow", patch(16, 7, 3, airTag(simple(GRASS))), CUSTOM, 0, IN_SQUARE, HEIGHTMAP, ws, BIOME)
+            .mods(noiseThreshold(-0.8D, 5, 10)));
+        l.add(new Placed("patch_leaf_litter", patch(32, 7, 3, new Filtered((level, x, y, z) -> isAir(level.get(x, y, z))
+            && sameBlock(level.get(x, y - 1, z), GRASS_BLOCK), plant(weighted(entries(Trees.LEAF_LITTER, 12)),
+            (level, x, y, z) -> sturdyFace(level.get(x, y - 1, z), 1)))), COUNT, 2, IN_SQUARE, HEIGHTMAP, ws, BIOME));
+        Feature wildflowers = patch(64, 6, 2, airTag(plant(weighted(entries(WILDFLOWERS, 16)), Vegetation::onVegetation)));
+        l.add(new Placed("wildflowers_birch_forest", wildflowers, COUNT, 3, RARITY, 2, IN_SQUARE, HEIGHTMAP, mb, BIOME));
+        l.add(new Placed("wildflowers_meadow", patch(8, 6, 2, airTag(plant(weighted(entries(WILDFLOWERS, 16)),
+            Vegetation::onVegetation))), CUSTOM, 0, IN_SQUARE, HEIGHTMAP, mb, BIOME).mods(noiseThreshold(-0.8D, 5, 10)));
         l.add(new Placed("patch_sugar_cane_swamp", sugarCane, RARITY, 3, IN_SQUARE, HEIGHTMAP, mb, BIOME));
         l.add(new Placed("patch_sugar_cane_desert", sugarCane, IN_SQUARE, HEIGHTMAP, mb, BIOME));
         l.add(new Placed("patch_sugar_cane_badlands", sugarCane, RARITY, 5, IN_SQUARE, HEIGHTMAP, mb, BIOME));
@@ -513,7 +548,69 @@ final class Vegetation {
     }
 
     private static Placed seagrass(String name, Feature f, int count) {
-        return new Placed(name, f, IN_SQUARE, HEIGHTMAP, WG_OCEAN_FLOOR, COUNT, count, BIOME);
+        Seagrass old = (Seagrass) f;
+        Feature modern = new Seagrass263(Math.round(old.probability * 100.0F));
+        return new Placed(name, new Trees.ByRules(Rules.V263, modern, f), IN_SQUARE, CUSTOM, 0, BIOME)
+            .mods((region, random, next, x, y, z) -> {
+                if (region.rules < Rules.V263) {
+                    // HeightmapPlacement(OCEAN_FLOOR_WG), then the count.
+                    int k = region.oceanFloor(x, z);
+                    if (k > OverworldNoise.MIN_Y) {
+                        for (int i = 0; i < count; i++) {
+                            next.at(x, k, z);
+                        }
+                    }
+                    return;
+                }
+                // 26.x: the count, then each copy offset (trapezoid xz -7..7, y 0) and set on the live OCEAN_FLOOR.
+                for (int i = 0; i < count; i++) {
+                    int bx = x + random.nextInt(8) - random.nextInt(8);
+                    int dy = random.nextInt(1) - random.nextInt(1);
+                    int bz = z + random.nextInt(8) - random.nextInt(8);
+                    int k = region.height(Region.OCEAN_FLOOR, bx, bz);
+                    if (k > OverworldNoise.MIN_Y) {
+                        next.at(bx, k + dy, bz);
+                    }
+                }
+            });
+    }
+
+    /**
+     * 26.x's seagrass feature: water here, then weighted (tall by the given weight of 100) a tall seagrass where water
+     * is above (simple_block: the lower half survives, the block above is air or the same fluid and replaceable), else
+     * a seagrass that survives.
+     */
+    static final class Seagrass263 implements Feature {
+        final int tall;
+
+        Seagrass263(int tall) {
+            this.tall = tall;
+        }
+
+        @Override
+        public boolean place(Region level, XoroRandom random, int x, int y, int z) {
+            int here = level.get(x, y, z);
+            if (!sameBlock(here, WATER)) {
+                return false;
+            }
+            if (random.nextInt(100) < tall) {
+                int above = level.get(x, y + 1, z);
+                if (!sameBlock(above, WATER) || !canSurvive(level, TALL_SEAGRASS_LOWER, x, y, z)) {
+                    return false;
+                }
+                if (!isAir(above) && above != here) {
+                    return false;
+                }
+                level.set(x, y, z, TALL_SEAGRASS_LOWER);
+                level.set(x, y + 1, z, TALL_SEAGRASS_UPPER);
+                return true;
+            }
+            if (!canSurvive(level, SEAGRASS, x, y, z)) {
+                return false;
+            }
+            level.set(x, y, z, SEAGRASS);
+            return true;
+        }
     }
 
     // ---- placement modifiers ----
@@ -576,9 +673,87 @@ final class Vegetation {
         }
     }
 
-    /** PlacementUtils.onlyWhenEmpty: BlockPredicate.matchesBlock(AIR) (plain air only). */
+    // ---- 1.21.5's spring plants ----
+
+    static final int BUSH = register("bush");
+    static final int FIREFLY_BUSH = register("firefly_bush");
+    static final int SHORT_DRY_GRASS = register("short_dry_grass");
+    static final int TALL_DRY_GRASS = register("tall_dry_grass");
+    static final int CACTUS_FLOWER = register("cactus_flower");
+    /** wildflowers by (flower amount - 1) * 4 + facing (north, east, south, west): WeightedStateProvider's order. */
+    static final int[] WILDFLOWERS = new int[16];
+
+    static {
+        String[] f = {"north", "east", "south", "west"};
+        for (int n = 0; n < 16; n++) {
+            WILDFLOWERS[n] = register("wildflowers[facing=" + f[n & 3] + ",flower_amount=" + (n / 4 + 1) + "]");
+        }
+    }
+
+    /** (code, weight 1) pairs of the first n codes. */
+    private static int[] entries(int[] codes, int n) {
+        int[] e = new int[n * 2];
+        for (int i = 0; i < n; i++) {
+            e[i * 2] = codes[i];
+            e[i * 2 + 1] = 1;
+        }
+        return e;
+    }
+
+    /** BlockPredicate.matchesTag(#air): air, cave air or void air. */
+    static Feature airTag(Feature f) {
+        return new Filtered((level, x, y, z) -> isAir(level.get(x, y, z)), f);
+    }
+
+    /** VegetationBlock.mayPlaceOn: #supports_vegetation (the dirt tag here) or farmland below. */
+    static boolean onVegetation(Region level, int x, int y, int z) {
+        int below = level.get(x, y - 1, z);
+        return LushCaves.dirt(below) || name(below).equals("farmland");
+    }
+
+    /** DryVegetationBlock.mayPlaceOn: #supports_dry_vegetation (sand, terracotta, #supports_vegetation) below. */
+    static boolean onDryVegetation(Region level, int x, int y, int z) {
+        int below = level.get(x, y - 1, z);
+        String n = name(below);
+        return below == SAND || below == RED_SAND || n.equals("suspicious_sand") || terracotta(below) || LushCaves.dirt(below)
+            || n.equals("farmland");
+    }
+
+    /** SimpleBlockFeature of a plain block: the provider's state (drawn first), then canSurvive by the test. */
+    static Feature plant(Feature simple, Predicate survives) {
+        SimpleBlock s = (SimpleBlock) simple;
+        return (level, random, x, y, z) -> {
+            int state = s.provider.state(random, x, y, z);
+            if (!survives.test(level, x, y, z)) {
+                return false;
+            }
+            level.set(x, y, z, state);
+            return true;
+        };
+    }
+
+    /**
+     * 1.21.5's cactus: BlockColumn of cactus BiasedToBottomInt(1, 3), then cactus flowers WeightedListInt(0 by 3, 1
+     * by 1), up through #air.
+     */
+    static final class FloweredCactus implements Feature {
+        @Override
+        public boolean place(Region level, XoroRandom random, int x, int y, int z) {
+            int h = 1 + random.nextInt(random.nextInt(3) + 1);
+            int f = random.nextInt(4) < 3 ? 0 : 1;
+            return LushCaves.placeColumn(level, random, x, y, z, new int[]{h, f}, 1, false, BlockCodes::isAir,
+                (r, layer) -> layer == 0 ? CACTUS : CACTUS_FLOWER);
+        }
+    }
+
+    /** PlacementUtils.onlyWhenEmpty: BlockPredicate.ONLY_IN_AIR_PREDICATE ({@link #onlyAir}). */
     static Feature onlyInAir(Feature f) {
-        return new Filtered((level, x, y, z) -> level.get(x, y, z) == AIR, f);
+        return new Filtered((level, x, y, z) -> onlyAir(level, level.get(x, y, z)), f);
+    }
+
+    /** BlockPredicate.ONLY_IN_AIR_PREDICATE: plain air (matchesBlocks(AIR)); 26.x's matches #air (cave air too). */
+    static boolean onlyAir(Region level, int code) {
+        return level.rules >= Rules.V263 ? isAir(code) : code == AIR;
     }
 
     /** RandomPatchFeature (also Feature.FLOWER and NO_BONEMEAL_FLOWER). */
@@ -747,7 +922,7 @@ final class Vegetation {
         public boolean place(Region level, XoroRandom random, int x, int y, int z) {
             int h = min + random.nextInt(random.nextInt(max - min + 1) + 1);
             int[] aint = {h};
-            return LushCaves.placeColumn(level, random, x, y, z, aint, 1, false, c -> c == AIR, (r, layer) -> state);
+            return LushCaves.placeColumn(level, random, x, y, z, aint, 1, false, c -> onlyAir(level, c), (r, layer) -> state);
         }
     }
 

@@ -39,13 +39,11 @@ import java.util.TreeSet;
  * runs them once the chunk and its eight neighbors are in the world ({@link FluidUpdates}, which keeps them with the
  * chunk across saves):
  * <ul>
- *   <li>The tree selectors get 1.21.5's entries at Tricky Trials' chances ({@code FallenTrees.SELECTORS}; the
- *       forest's {@code trees_birch_and_oak} is 1.21.5's {@code trees_birch_and_oak_leaf_litter}). A fallen tree the
- *       selector picks is a {@link Marks#FALLEN} request ({@code FallenTrees.place}); a forest or dark forest tree,
- *       once it stands, a {@link Marks#LITTER} request for its leaf litter ({@code FallenTrees.leafLitter}).</li>
- *   <li>The cactus patches are left out of the core's decoration (its tree gate's CACTUS) and placed here as 1.21.5's,
- *       flowers included ({@code FloraFeatures.place(..., "patch_cactus_desert" / "patch_cactus_decorated")}).</li>
- *   <li>The rest of the vegetal step's new patches (bush, firefly bush, dry grass, wildflowers, leaf litter), after the
+ *   <li>The tree selectors (fallen trees, leaf litter) and the flowered cactus are the core's own, in-step with
+ *       1.21.11 and 26.3 (terrain.core.Trees, Vegetation); the {@link Marks#FALLEN} and {@link Marks#LITTER} requests
+ *       below are kept only for chunks saved with them.</li>
+ *   <li>For worlds whose feature lists are older than 1.21.11's (ModernGenerator), the vegetal step's new patches
+ *       (bush, firefly bush, dry grass, wildflowers, leaf litter), after the
  *       chunk's trees: one {@link Marks#VEGETATION} request per chunk. Vanilla decorates the union of the biomes'
  *       features, each filtered by the biome at its position, so every patch of every 1.18 biome the chunk's surface
  *       has is placed once, in 1.21.5's order (Tricky Trials' per-biome lists merged); for a chunk of one biome that
@@ -203,11 +201,6 @@ final class ModernFeatures {
         return out;
     }
 
-    /** Leaves the cactus patches to Tricky Trials ({@link Decorator.TreeGate#CACTUS}). */
-    Decorator.TreeGate cactusGate() {
-        return (cx, cz, kind) -> kind != Decorator.TreeGate.CACTUS;
-    }
-
     /** The chunk's vegetation request, added to the updates the chunk waits with. */
     static int[] withVegetation(int[] updates) {
         int[] out = Arrays.copyOf(updates, updates.length + 1);
@@ -275,9 +268,9 @@ final class ModernFeatures {
             return;
         }
         BlockPos corner = new BlockPos(chunk.x << 4, 0, chunk.z << 4);
-        boolean cactus = gate == null || gate.allows(chunk.x, chunk.z, Decorator.TreeGate.CACTUS);
         for (String f : order) {
-            if (!names.contains(f) || f.startsWith("[") || f.startsWith("patch_cactus") && !cactus) {
+            // The cactus patches are the core's (flowered, as 1.21.5's).
+            if (!names.contains(f) || f.startsWith("[") || f.startsWith("patch_cactus")) {
                 continue;
             }
             place.invoke(null, world, rand, corner, f);

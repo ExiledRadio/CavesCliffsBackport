@@ -43,6 +43,20 @@ public final class FeatureCheck {
      */
     static final boolean looseBees = System.getProperty("looseBees") != null;
 
+    static final Map<String, Long> KINDS = new java.util.HashMap<>();
+    static final Map<String, Long> AREAS = new TreeMap<>();
+
+    static String areaOf(List<int[]> order, int cx, int cz, int side) {
+        for (int n = 0; n < order.size(); n += side * side) {
+            int x0 = order.get(n)[0];
+            int z0 = order.get(n)[1];
+            if (cx >= x0 && cx < x0 + side && cz >= z0 && cz < z0 + side) {
+                return (x0 + side / 2) + "," + (z0 + side / 2);
+            }
+        }
+        return "?";
+    }
+
     static boolean isBee(int code) {
         return BlockCodes.name(code).equals("bee_nest");
     }
@@ -125,7 +139,14 @@ public final class FeatureCheck {
             SurfaceBuilder surface = new SurfaceBuilder(noise, columns, biomes);
             Carvers carvers = new Carvers(noise, columns, surface);
             Decorator decorator = new Decorator(noise, biomes);
-            decorator.only(only);
+            String skip = System.getProperty("skip");
+            if (skip != null) {
+                Set<String> keep = new HashSet<>(only != null ? only : Decorator.placedFeatureNames(editions));
+                keep.removeAll(Arrays.asList(skip.split("[,+]")));
+                decorator.only(keep);
+            } else {
+                decorator.only(only);
+            }
             decorator.rules(rules);
             String tc = System.getProperty("tracechunk");
             Map<Long, Chunk> chunks = new HashMap<>();
@@ -230,6 +251,12 @@ public final class FeatureCheck {
                         checked++;
                         seen.merge(names[v], 1L, Long::sum);
                         if (codes[v] != ours.blocks[i] && !(looseBees && (isBee(codes[v]) || isBee(ours.blocks[i])) && beeOrAir(codes[v]) && beeOrAir(ours.blocks[i]))) {
+                            String vb = names[v].indexOf('[') < 0 ? names[v] : names[v].substring(0, names[v].indexOf('['));
+                            String ob = BlockCodes.name(ours.blocks[i]);
+                            KINDS.merge(vb + " -> " + ob, 1L, Long::sum);
+                            AREAS.merge(seed + " " + areaOf(order, cx, cz, side), 1L, Long::sum);
+                        }
+                        if (codes[v] != ours.blocks[i] && !(looseBees && (isBee(codes[v]) || isBee(ours.blocks[i])) && beeOrAir(codes[v]) && beeOrAir(ours.blocks[i]))) {
                             if (seedDifferences++ < Integer.getInteger("shown", 12)) {
                                 System.out.println("seed " + seed + " chunk " + cx + "," + cz + " block " + ((cx << 4) + i / 384 / 16)
                                     + "," + (i % 384 - 64) + "," + ((cz << 4) + i / 384 % 16) + ": vanilla " + names[v]
@@ -243,6 +270,12 @@ public final class FeatureCheck {
             differences += seedDifferences;
         }
         System.out.println("states: " + seen);
+        if (!KINDS.isEmpty()) {
+            java.util.List<Map.Entry<String, Long>> k = new ArrayList<>(KINDS.entrySet());
+            k.sort((a, b) -> Long.compare(b.getValue(), a.getValue()));
+            System.out.println("differences by kind (vanilla -> ours): " + k.subList(0, Math.min(40, k.size())));
+            System.out.println("differences by area (seed, center): " + AREAS);
+        }
         System.out.println(String.format(java.util.Locale.ROOT, "decoration %.3f ms/chunk (java %s)",
             nanos / 1.0E6D / decoratedTotal, System.getProperty("java.version")));
         System.out.println(differences == 0 ? "ALL IDENTICAL (" + decoratedTotal + " chunks decorated, " + checked + " blocks)"
