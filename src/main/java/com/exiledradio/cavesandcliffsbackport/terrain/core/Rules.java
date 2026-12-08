@@ -31,6 +31,8 @@ public final class Rules {
     public static final int V119 = 119;
     public static final int V120 = 120;
     public static final int V121 = 121;
+    /** 26.3 (Game Drops Backport): tuff takes the stone ores at y 0 and up (#height_specific_ore_replaceables). */
+    public static final int V263 = 263;
 
     /** The Minecraft version whose code the rules are: "1.18.2", "1.19.2", "1.20.1" or "1.21.11". */
     public static String name(int rules) {
@@ -41,6 +43,8 @@ public final class Rules {
                 return "1.20.1";
             case V121:
                 return "1.21.11";
+            case V263:
+                return "26.3";
             default:
                 return "1.18.2";
         }

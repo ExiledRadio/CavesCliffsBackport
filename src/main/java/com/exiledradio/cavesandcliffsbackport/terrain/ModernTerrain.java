@@ -272,11 +272,14 @@ public final class ModernTerrain {
 
     /**
      * Whose code 1.18.2's own features run (terrain.core.Rules): the newest installed family backport's version, as
-     * the family's rule has it (Tricky Trials 1.21.11, Trails &amp; Tales 1.20.1, Wild Update 1.19.2), else 1.18.2's.
-     * Read when the generator is made, not saved: the features and their order stay the world's biomes', and a
-     * change between two runs moves no terrain.
+     * the family's rule has it (Game Drops 26.3, Tricky Trials 1.21.11, Trails &amp; Tales 1.20.1, Wild Update 1.19.2),
+     * else 1.18.2's. Read when the generator is made, not saved: the features and their order stay the world's
+     * biomes', and a change between two runs moves no terrain.
      */
     static int installedRules() {
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("gamedropsbackport")) {
+            return com.exiledradio.cavesandcliffsbackport.terrain.core.Rules.V263;
+        }
         if (net.minecraftforge.fml.common.Loader.isModLoaded("trickytrialsbackport")) {
             return com.exiledradio.cavesandcliffsbackport.terrain.core.Rules.V121;
         }

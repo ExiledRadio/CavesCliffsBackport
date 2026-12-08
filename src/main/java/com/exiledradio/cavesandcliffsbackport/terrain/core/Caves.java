@@ -78,7 +78,7 @@ final class Caves {
     }
 
     private static boolean notAirAndFiveAboveBottom(Region level, int x, int y, int z) {
-        return level.get(x, y, z) != AIR && !Region.outsideBuildHeight(y - 5);
+        return !Vegetation.onlyAir(level, level.get(x, y, z)) && !Region.outsideBuildHeight(y - 5);
     }
 
     /** BlockTags.FEATURES_CANNOT_REPLACE: bedrock, spawner, chest, end portal frame. */
@@ -113,6 +113,11 @@ final class Caves {
                 return false;
             }
             y -= 4;
+            if (level.rules >= Rules.V263) {
+                // 26.x: origin.offset(-8, -4, -8) (1.21.11 still below(4)).
+                x -= 8;
+                z -= 8;
+            }
             boolean[] aboolean = grid;
             Arrays.fill(aboolean, false);
             int i = random.nextInt(4) + 4;

@@ -215,6 +215,20 @@ public final class StateMap {
         v("cinnabar", "gamedropsbackport:cinnabar");
         FALLBACK.put("sulfur", "minecraft:stone");
         FALLBACK.put("cinnabar", "minecraft:stone");
+        // 26.3's dappled forest (Game Drops Backport): its leaves without the decay check, as the pale oak's.
+        for (String c : new String[]{"red", "orange", "yellow"}) {
+            v(c + "_poplar_leaves", "gamedropsbackport:" + c + "_poplar_leaves[check_decay=false,decayable=true]");
+        }
+        FALLBACK.put("poplar_log", "minecraft:log[variant=birch]");
+        FALLBACK.put("red_poplar_leaves", "minecraft:leaves[variant=oak,check_decay=false,decayable=true]");
+        FALLBACK.put("orange_poplar_leaves", "minecraft:leaves[variant=oak,check_decay=false,decayable=true]");
+        FALLBACK.put("yellow_poplar_leaves", "minecraft:leaves[variant=birch,check_decay=false,decayable=true]");
+        // 1.21.5's spring plants (Tricky Trials) and 26.3's shrubs and shelf mushrooms (Game Drops): nothing without
+        // them (the core still draws for them, so the rest of the chunk stays the same).
+        for (String plant : new String[]{"leaf_litter", "bush", "firefly_bush", "wildflowers", "short_dry_grass",
+            "tall_dry_grass", "cactus_flower", "red_shrub", "shelf_mushroom"}) {
+            FALLBACK.put(plant, "minecraft:air");
+        }
         FALLBACK.put("pale_hanging_moss", "minecraft:air");
         FALLBACK.put("closed_eyeblossom", "minecraft:air");
         for (String plant : new String[]{"kelp", "kelp_plant", "seagrass", "tall_seagrass", "sea_pickle"}) {

@@ -125,7 +125,7 @@ final class LushCaves {
     /** dy 1 scans up, -1 down; target solid, or hasSturdyFace(DOWN) when sturdyDown. */
     static Modifier scan(int dy, boolean sturdyDown, int offset) {
         return (level, random, next, x, y, z) -> {
-            if (level.get(x, y, z) != AIR) {
+            if (!Vegetation.onlyAir(level, level.get(x, y, z))) {
                 return;
             }
             for (int i = 0; i < 12; ) {
@@ -137,7 +137,7 @@ final class LushCaves {
                 if (Region.outsideBuildHeight(y)) {
                     return;
                 }
-                if (level.get(x, y, z) == AIR) {
+                if (Vegetation.onlyAir(level, level.get(x, y, z))) {
                     ++i;
                     continue;
                 }

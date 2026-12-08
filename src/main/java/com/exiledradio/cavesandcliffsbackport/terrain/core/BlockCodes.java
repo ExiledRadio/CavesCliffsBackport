@@ -175,9 +175,10 @@ public final class BlockCodes {
             "brown_mushroom", "red_mushroom", "sugar_cane", "sweet_berry_bush", "oak_sapling", "spruce_sapling",
             "birch_sapling", "jungle_sapling", "acacia_sapling", "dark_oak_sapling", "cave_vines", "cave_vines_plant",
             "spore_blossom", "big_dripleaf", "big_dripleaf_stem", "small_dripleaf", "moss_carpet", "azalea",
-            "flowering_azalea", "lily_pad", "cocoa");
+            "flowering_azalea", "lily_pad", "cocoa", "firefly_bush", "wildflowers", "cactus_flower");
         material("replaceable_plant", "grass", "fern", "dead_bush", "tall_grass", "large_fern", "vine",
-            "glow_lichen", "hanging_roots", "sunflower", "lilac", "rose_bush", "peony");
+            "glow_lichen", "hanging_roots", "sunflower", "lilac", "rose_bush", "peony", "leaf_litter", "bush",
+            "short_dry_grass", "tall_dry_grass", "red_shrub");
         material("replaceable_water_plant", "seagrass", "tall_seagrass");
         material("water_plant", "kelp", "kelp_plant", "sea_pickle", "tube_coral", "brain_coral", "bubble_coral",
             "fire_coral", "horn_coral", "tube_coral_fan", "brain_coral_fan", "bubble_coral_fan", "fire_coral_fan",
@@ -196,7 +197,7 @@ public final class BlockCodes {
     private static final java.util.Set<String> NOT_OCCLUDING = new java.util.HashSet<>(java.util.Arrays.asList(
         "ice", "spawner", "chest", "glass", "amethyst_cluster", "large_amethyst_bud", "medium_amethyst_bud",
         "small_amethyst_bud", "pointed_dripstone", "cactus", "bamboo", "dirt_path", "farmland", "lantern",
-        "big_dripleaf", "cobweb", "bamboo_sapling", "end_portal_frame", "snow", "mangrove_roots"));
+        "big_dripleaf", "cobweb", "bamboo_sapling", "end_portal_frame", "snow", "mangrove_roots", "shelf_mushroom"));
 
     /** Motion-blocking blocks without a full collision cube. */
     private static final java.util.Set<String> NOT_STURDY = new java.util.HashSet<>(java.util.Arrays.asList(

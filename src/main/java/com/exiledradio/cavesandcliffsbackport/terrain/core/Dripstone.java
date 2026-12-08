@@ -206,7 +206,9 @@ final class Dripstone {
                 return false;
             }
             int i = (int) ((float) height * 0.33F);
-            int j = McMath.clamp(i, 3, 19);
+            // 26.x: column_radius is ClampedInt(uniform 3-19, 3-16), its max 16; the wind's offset is kept to 16 - radius.
+            boolean v263 = level.rules >= Rules.V263;
+            int j = McMath.clamp(i, 3, v263 ? 16 : 19);
             int k = random.between(3, j);
             Stone stalactite = new Stone(x, ceiling - 1, z, false, k, (double) random.between(0.3F, 0.9F),
                 (double) random.between(0.4F, 2.0F));
@@ -214,7 +216,7 @@ final class Dripstone {
                 (double) random.between(0.4F, 2.0F));
             Wind wind;
             if (stalactite.suitableForWind() && stalagmite.suitableForWind()) {
-                wind = new Wind(y, random, level.rules);
+                wind = new Wind(y, random, level.rules, v263 ? 16 - k : Integer.MAX_VALUE);
             } else {
                 wind = Wind.NONE;
             }
@@ -321,16 +323,20 @@ final class Dripstone {
         final boolean none;
         final double wx;
         final double wz;
+        /** 26.x: the offset's bound on each axis (else unbounded). */
+        final int maxOffset;
 
         private Wind() {
             originY = 0;
             none = true;
             wx = 0.0D;
             wz = 0.0D;
+            maxOffset = 0;
         }
 
-        Wind(int originY, XoroRandom random, int rules) {
+        Wind(int originY, XoroRandom random, int rules, int maxOffset) {
             this.originY = originY;
+            this.maxOffset = maxOffset;
             none = false;
             float f = random.between(0.0F, 0.3F);
             float f1 = random.between(0.0F, (float) Math.PI);
@@ -343,12 +349,18 @@ final class Dripstone {
             if (none) {
                 return x;
             }
+            if (maxOffset != Integer.MAX_VALUE) {
+                return x + McMath.clamp(McMath.floor(wx * (double) (originY - y)), -maxOffset, maxOffset);
+            }
             return McMath.floor((double) x + wx * (double) (originY - y));
         }
 
         int z(int z, int y) {
             if (none) {
                 return z;
+            }
+            if (maxOffset != Integer.MAX_VALUE) {
+                return z + McMath.clamp(McMath.floor(wz * (double) (originY - y)), -maxOffset, maxOffset);
             }
             return McMath.floor((double) z + wz * (double) (originY - y));
         }
@@ -509,12 +521,12 @@ final class Dripstone {
             return level.canWrite(x, z) && placePointed(level, random, x, py, z);
         }
 
-        private static boolean airOrWater(int code) {
-            return code == AIR || code == WATER;
+        private static boolean airOrWater(Region level, int code) {
+            return Vegetation.onlyAir(level, code) || code == WATER;
         }
 
         private static int scanSolid(Region level, int x, int y, int z, int dy) {
-            if (!airOrWater(level.get(x, y, z))) {
+            if (!airOrWater(level, level.get(x, y, z))) {
                 return EMPTY;
             }
             for (int i = 0; i < 12; ) {
@@ -525,7 +537,7 @@ final class Dripstone {
                 if (Region.outsideBuildHeight(y)) {
                     return EMPTY;
                 }
-                if (airOrWater(level.get(x, y, z))) {
+                if (airOrWater(level, level.get(x, y, z))) {
                     ++i;
                     continue;
                 }
