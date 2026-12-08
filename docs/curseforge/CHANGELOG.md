@@ -1,9 +1,11 @@
-# 1.4.4
+# 1.4.5
 
+*   **1.18 terrain in step with 26.3**: in Caves & Cliffs worlds, this mod's terrain now places fallen trees, leaf litter, bushes, firefly bushes, wildflowers and cactus flowers (with Tricky Trials Backport) and Game Drops Backport's dappled forest (poplars, shelf mushrooms, red shrubs) where and as often as 26.3 does. Tricky Trials and Game Drops no longer add them a second time. New chunks only.
+*   With Game Drops Backport installed, Caves & Cliffs worlds follow 26.3's placement rules: tuff in ore veins by height, large dripstone, lakes, seagrass and lily pads as in 26.x. New chunks only.
 *   Fixed bare forests and bare strips along the borders of Biomes O' Plenty's biomes (and other mods' biomes) in Caves & Cliffs worlds, and trees of both kinds growing together on the other side. New chunks only.
 *   The borders of Biomes O' Plenty's biomes in Caves & Cliffs worlds wind like the 1.18 biomes' instead of following a 4-block staircase. In an existing world, new chunks can show a 1-2 block seam where they meet old ones.
 *   With Roughly Enough IDs, biomes with ids above 255 (Update Aquatic's oceans, modded biomes) no longer save as other biomes in Caves & Cliffs worlds (fire dragon roosts on oceans, wetlands as open water). New chunks only.
-*   Dynamic Trees: 1.18 trees no longer grow beside dynamic ones where a pack keeps vanilla trees (cancelvanilla false)
+*   Dynamic Trees: 1.18 trees no longer grow beside dynamic ones where a pack keeps vanilla trees (cancelvanilla false).
 *   Fixed a server crash (ConcurrentModificationException in PlayerAdvancements) when a world loaded or after `/reload` in large packs. Adding axolotls and goats to Two by Two and glow berries to A Balanced Diet no longer reloads every player's advancements.
 *   Other mods' deepslate ores show a higher-resolution resource pack's deepslate (32x and up) at its own resolution behind the ore. Before, the pack's deepslate was shrunk to the ore texture's 16x. The ore's specks are enlarged by whole pixels, without blur. This also covers packs made for 1.13 to 26.x, which Backport Core 1.8.0 reads.
 *   **YUNG's mods**: in Caves & Cliffs worlds, Better Caves carves from y 0 up (1.18's caves stay below y 0) and Better Mineshafts builds the mineshafts. YUNG's Law's rules reach below y 0, and its Ore Deletion Mode removes the deepslate forms of the ores in its whitelist.
@@ -18,13 +20,10 @@
 *   Works with Backport Core's light engine (Alfheim and Phosphor switched off by it no longer count as installed).
 *   Farmer's Future Delight's effects and potions map to the family's `minecraft:` ids.
 *   CraftTweaker: `mods.backport.CopperWax` and `mods.backport.RawOreMachines` change copper waxing and the raw ore machine recipes.
-*   The mod list shows the mod's icon.
-*   Needs Backport Core 1.8.0 or later.
-
-# 1.4.1
-
 *   Fixed: bone meal on a lone top half of a small dripleaf turned the block under it into a big dripleaf. Bone meal now needs a whole small dripleaf, as in 26.4.
 *   Fixed: with Phosphor, a Caves & Cliffs world could crash in the world tick (`Chunk.recheckGapsGetLowestHeight`) near the edge of the chunks a client had loaded.
+*   The mod list shows the mod's icon.
+*   Needs Backport Core 1.8.0 or later.
 
 # 1.4.0
 
