@@ -187,7 +187,7 @@ public final class ModConfig {
                 "Mod IDs here turn that off while the mod is installed: by default Mekanism (its Oredictionificator would turn raw ores into ore blocks)",
                 "and mods that place blocks by ore name. Ore names (oreTin) turn it off for that ore only; * turns it off. Raw ores keep raw<Name> either way."})
         @Config.LangKey("config.cavesandcliffsbackport.deepslate.rawOreOreNames")
-        public String[] rawOreOreNames = {"mekanism", "botania", "astralsorcery", "customoregen", "orestages"};
+        public String[] rawOreOreNames = {"mekanism", "astralsorcery", "customoregen", "orestages"};
 
         @Config.Comment({"What ore-processing machines make from a raw ore. REDUCED: two thirds of what the ore gives, as current Mekanism does",
                 "(3 raw ores make 4 dust; Fortune gives more raw ores to make up for it). FULL: the same as the ore.",

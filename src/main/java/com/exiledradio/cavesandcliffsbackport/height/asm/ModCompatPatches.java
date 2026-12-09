@@ -1094,4 +1094,46 @@ final class ModCompatPatches {
             range(m, "canBlockStay", 1, 1, () -> list(new VarInsnNode(Opcodes.ALOAD, 1)));
         }
     }
+
+    static final String BOTANIA_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/BotaniaHooks";
+
+    /**
+     * {@code vazkii.botania.common.block.subtile.functional.SubTileOrechid}: the Orechid turns deepslate into deepslate
+     * ores, as Botania does from 1.18 ({@code BotaniaHooks}). {@code getCoordsToPut} also takes deepslate, and
+     * {@code onUpdate} swaps the ore it rolled for a deepslate one where the block is deepslate. Not a height patch:
+     * it applies in every world.
+     */
+    static final class BotaniaOrechidPatch extends ModPatch {
+        BotaniaOrechidPatch() {
+            super("vazkii.botania.common.block.subtile.functional.SubTileOrechid", "BotaniaOrechid");
+        }
+
+        @Override
+        protected boolean heightIndependent() {
+            return true;
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode coords = method(node, "getCoordsToPut", "getCoordsToPut", "()" + POS);
+            for (AbstractInsnNode n : expect("getCoordsToPut.match", coords, 1, invoke(Opcodes.INVOKEVIRTUAL,
+                    "isReplaceableOreGen", "isReplaceableOreGen", null), op(Opcodes.IFEQ))) {
+                coords.instructions.insert(n, list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 4),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, BOTANIA_HOOKS, "orechidMatch",
+                                "(ZLjava/lang/Object;Lnet/minecraft/block/state/IBlockState;)Z", false)));
+            }
+            MethodNode update = method(node, "onUpdate", "onUpdate", "()V");
+            for (AbstractInsnNode n : expect("onUpdate.ore", update, 1, aload(0), invoke(Opcodes.INVOKEVIRTUAL,
+                    "getOreToPut", "getOreToPut", "()Lnet/minecraft/item/ItemStack;"), op(Opcodes.ASTORE))) {
+                update.instructions.insert(at(n, 1), list(new VarInsnNode(Opcodes.ALOAD, 0),
+                        new VarInsnNode(Opcodes.ALOAD, 0),
+                        new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "vazkii/botania/api/subtile/SubTileEntity", "getWorld",
+                                "()" + WORLD_DESC, false),
+                        new VarInsnNode(Opcodes.ALOAD, 2),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, BOTANIA_HOOKS, "orechidOre",
+                                "(Lnet/minecraft/item/ItemStack;Ljava/lang/Object;" + WORLD_DESC + POS
+                                        + ")Lnet/minecraft/item/ItemStack;", false)));
+            }
+        }
+    }
 }
