@@ -4,6 +4,7 @@ import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.ModConfig;
 import com.exiledradio.cavesandcliffsbackport.amethyst.AmethystContent;
 import com.exiledradio.cavesandcliffsbackport.amethyst.ItemSpyglass;
+import com.exiledradio.cavesandcliffsbackport.client.PackOverrides;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -158,6 +159,12 @@ public final class SpyglassClient {
             CavesAndCliffsBackport.LOGGER.warn("Spyglass model is incomplete; it is held as its icon.");
             return;
         }
+        // A pack that replaces spyglass.json alone (as for 1.12.2 and C&C before 1.1.3, where one model was drawn
+        // everywhere) has its model held too; a pack that also has spyglass_in_hand.json gets that one held.
+        if (PackOverrides.replaced("models/item/spyglass.json") && !PackOverrides.replaced("models/item/spyglass_in_hand.json")) {
+            event.getModelRegistry().putObject(inventory("spyglass"), new ByPerspective(icon, icon));
+            return;
+        }
         event.getModelRegistry().putObject(inventory("spyglass"), new ByPerspective(icon, new SeamlessSpyglassModel(held)));
     }
 
@@ -188,11 +195,15 @@ public final class SpyglassClient {
             @Override
             public IBakedModel handleItemState(IBakedModel original, ItemStack stack, @Nullable World world,
                     @Nullable EntityLivingBase entity) {
-                if (entity == null || SpyglassPose.atEye) {
-                    return original;
+                EnumHand hand = entity == null || SpyglassPose.atEye ? null : poseHand(entity);
+                if (hand != null && entity.getHeldItem(hand) == stack) {
+                    return ByPerspective.this.notInHand;
                 }
-                EnumHand hand = poseHand(entity);
-                return hand != null && entity.getHeldItem(hand) == stack ? ByPerspective.this.notInHand : original;
+                // One model everywhere (a pack's): its own overrides still apply.
+                if (ByPerspective.this.held == ByPerspective.this.icon) {
+                    return ByPerspective.this.icon.getOverrides().handleItemState(ByPerspective.this.icon, stack, world, entity);
+                }
+                return original;
             }
         };
 
