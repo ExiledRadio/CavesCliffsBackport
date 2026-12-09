@@ -1,6 +1,7 @@
 # 1.4.6
 
 *   Works with Pulsar Lighting Engine (0.7.6 and later): Pulsar lights the whole height of Caves & Cliffs worlds, y -64 to 319. Fixed a crash when a mob checked the light below y 0, such as Alex's Mobs' cockroach spawning ("Index -2 out of bounds for length 24").
+*   Works with the shader mods Actinium (beta 0.1.x) and AUSM (1.0.9): Actinium draws the whole height of Caves & Cliffs worlds, y -64 to 319, and AUSM rebuilds the right sections of a chunk when it loads.
 
 # 1.4.5
 

@@ -6,7 +6,10 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.IincInsnNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -852,6 +855,133 @@ final class ModCompatPatches {
             for (AbstractInsnNode n : expect("getLightSubtracted.slot", sub, 1, storage, iload(-1), icst(4),
                     op(Opcodes.ISHR), op(Opcodes.AALOAD))) {
                 shiftToSlot(sub, at(n, 2));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Shader mods without OptiFine (hooks: ShaderModHooks).
+    // ------------------------------------------------------------------------------------------
+
+    static final String SHADER_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/ShaderModHooks";
+
+    static MethodInsnNode shader(String name, String desc) {
+        return new MethodInsnNode(Opcodes.INVOKESTATIC, SHADER_HOOKS, name, desc, false);
+    }
+
+    /**
+     * {@code com.dhj.actinium.compat.depthsupdate.DepthsUpdateCompat} (Actinium beta 0.1.x): every section bound and
+     * storage index its renderer uses ({@code VintageRenderSectionManager}, {@code WorldSlice},
+     * {@code ClonedChunkSection}, {@code ActiniumWorldRenderer}) comes from here. Each method answers Caves &amp;
+     * Cliffs' heights and slots first; the mod's own body (Depths Update's layout) follows unreachable.
+     */
+    static final class ActiniumHeightPatch extends ModPatch {
+        ActiniumHeightPatch() {
+            super("com.dhj.actinium.compat.depthsupdate.DepthsUpdateCompat", "ActiniumDepthsUpdateCompat");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            String w = "(" + WORLD_DESC + ")I";
+            String wi = "(" + WORLD_DESC + "I)I";
+            answer(node, "getMinSection", w, heights("minSection", w));
+            answer(node, "getMaxSection", w, heights("maxSection", w));
+            answer(node, "getSectionCount", w, shader("sectionCount", w));
+            answer(node, "getMinBuildHeight", w, heights("minY", w));
+            answer(node, "toStorageIndex", wi, shader("storageIndex", wi));
+        }
+
+        private void answer(ClassNode node, String name, String desc, MethodInsnNode call) {
+            MethodNode m = Asm.method(node, name, name, desc);
+            if (site(name, m != null)) {
+                InsnList head = list(new VarInsnNode(Opcodes.ALOAD, 0));
+                if (desc.endsWith("I)I")) {
+                    head.add(new VarInsnNode(Opcodes.ILOAD, 1));
+                }
+                head.add(call);
+                head.add(new InsnNode(Opcodes.IRETURN));
+                // The original body follows unreachable; the verifier needs a frame on its first instruction.
+                head.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                m.instructions.insert(head);
+            }
+        }
+    }
+
+    static final String AUSM_REFLECT = "com/luna/ausm/impl/util/MinecraftReflectionCompat";
+    static final String RENDER_CHUNK = "Lnet/minecraft/client/renderer/chunk/RenderChunk;";
+
+    /**
+     * {@code com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration3} (AUSM 1.0.9):
+     * {@code scheduleLoadedClientChunkRenderChunksIndexed} finds a loaded chunk's render chunk at frustum y index
+     * {@code slot}; the frustum counts from the world's bottom, so the slot becomes that index.
+     */
+    static final class AusmIndexedSchedulePatch extends ModPatch {
+        AusmIndexedSchedulePatch() {
+            super("com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration3", "AusmScheduleIndexed");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "scheduleLoadedClientChunkRenderChunksIndexed",
+                    "scheduleLoadedClientChunkRenderChunksIndexed",
+                    "(Lcom/luna/ausm/impl/mixin/pipeline/ViewFrustumAccessor;[" + RENDER_CHUNK + "Ljava/util/Set;"
+                            + WORLD_DESC + "Lnet/minecraft/world/chunk/Chunk;IIIII)"
+                            + "Lcom/luna/ausm/impl/pipeline/ClientChunkRenderScheduleResult;");
+            // (z * countY + slot) * countX + x
+            for (AbstractInsnNode n : expect("index.slot", m, 1, op(Opcodes.IMUL), iload(-1), op(Opcodes.IADD),
+                    iload(-1), op(Opcodes.IMUL), iload(-1), op(Opcodes.IADD), op(Opcodes.ISTORE))) {
+                AbstractInsnNode slot = next(n);
+                m.instructions.insertBefore(slot, new VarInsnNode(Opcodes.ALOAD, 4));
+                m.instructions.insert(slot, shader("frustumIndex", "(" + WORLD_DESC + "I)I"));
+            }
+        }
+    }
+
+    /**
+     * {@code com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration4} (AUSM 1.0.9):
+     * {@code findRenderChunkForSection} matches a render chunk's {@code y >> 4} against the slot (now its section y),
+     * and {@code shouldScheduleLoadedClientRenderChunk} reads storage at {@code y >> 4} (now the slot of y).
+     */
+    static final class AusmSectionPatch extends ModPatch {
+        AusmSectionPatch() {
+            super("com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration4", "AusmSections");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            P posY = invoke(Opcodes.INVOKESTATIC, "blockPosY", "blockPosY", "(Lnet/minecraft/util/math/BlockPos;)I");
+            MethodNode find = method(node, "findRenderChunkForSection", "findRenderChunkForSection",
+                    "([" + RENDER_CHUNK + "III)" + RENDER_CHUNK);
+            for (AbstractInsnNode n : expect("findRenderChunkForSection.y", find, 1, posY, icst(4), op(Opcodes.ISHR),
+                    iload(4), op(Opcodes.IF_ICMPNE))) {
+                find.instructions.insert(at(n, 3), shader("slotSectionY", "(I)I"));
+            }
+            MethodNode should = method(node, "shouldScheduleLoadedClientRenderChunk",
+                    "shouldScheduleLoadedClientRenderChunk",
+                    "(" + RENDER_CHUNK + "Lnet/minecraft/world/chunk/Chunk;Lnet/minecraft/util/math/BlockPos;)Z");
+            for (AbstractInsnNode n : expect("shouldSchedule.slot", should, 1, posY, icst(4), op(Opcodes.ISHR),
+                    op(Opcodes.ISTORE))) {
+                shiftToSlot(should, at(n, 1));
+            }
+        }
+    }
+
+    /**
+     * {@code com.luna.ausm.impl.pipeline.compat.NothiriumShadowCoverage} (AUSM 1.0.9, with Nothirium):
+     * {@code requiredDraws} reads a render chunk's storage at {@code origin.y >> 4}: the slot of that y.
+     */
+    static final class AusmNothiriumShadowPatch extends ModPatch {
+        AusmNothiriumShadowPatch() {
+            super("com.luna.ausm.impl.pipeline.compat.NothiriumShadowCoverage", "AusmNothiriumShadow");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "requiredDraws", "requiredDraws",
+                    "(Lcom/luna/ausm/impl/pipeline/compat/NothiriumShadowRenderer;I)I");
+            for (AbstractInsnNode n : expect("requiredDraws.slot", m, 1, own(Opcodes.GETFIELD, "y"), icst(4),
+                    op(Opcodes.ISHR), op(Opcodes.ISTORE))) {
+                shiftToSlot(m, at(n, 1));
             }
         }
     }
