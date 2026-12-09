@@ -985,4 +985,113 @@ final class ModCompatPatches {
             }
         }
     }
+
+    // ------------------------------------------------------------------------------------------
+    // Botania r1.10-364: y -1 means "not bound", and some checks take every y below 0 for it. Each check becomes
+    // "y == -1" (what Botania writes for "not bound"), so a binding anywhere from y -64 to -2 works; y -1 itself stays
+    // Botania's "not bound". Unchanged in a world of 0-255. No hook class: the sites compare with -1 or with the
+    // world's own bottom and top.
+    // ------------------------------------------------------------------------------------------
+
+    /** The {@code ifge} of a "below 0 means unset" test on a y: becomes {@code y != -1}. */
+    static void belowZeroToUnset(MethodNode m, AbstractInsnNode ifge) {
+        m.instructions.insertBefore(ifge, new InsnNode(Opcodes.ICONST_M1));
+        ((org.objectweb.asm.tree.JumpInsnNode) ifge).setOpcode(Opcodes.IF_ICMPNE);
+    }
+
+    /**
+     * {@code vazkii.botania.api.subtile.SubTileFunctional} and {@code SubTileGenerating}: {@code readFromPacketNBT}
+     * dropped a saved pool or spreader below y 0 ({@code y < 0 ? null : pos}), so a flower there lost the binding the
+     * wand gave it at every load and bound to the nearest one again. Botania writes -1 for "none".
+     */
+    static final class BotaniaSubTilePatch extends ModPatch {
+        BotaniaSubTilePatch(String simpleName) {
+            super("vazkii.botania.api.subtile." + simpleName, "Botania" + simpleName);
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "readFromPacketNBT", "readFromPacketNBT", "(Lnet/minecraft/nbt/NBTTagCompound;)V");
+            for (AbstractInsnNode n : expect("readFromPacketNBT.unset", m, 1, iload(3), op(Opcodes.IFGE),
+                    op(Opcodes.ACONST_NULL))) {
+                belowZeroToUnset(m, at(n, 1));
+            }
+        }
+    }
+
+    /**
+     * {@code vazkii.botania.common.item.relic.ItemFlugelEye.onItemUseFinish}: {@code y > -1} before the teleport, so an
+     * eye bound below y 0 did nothing. Becomes {@code y != -1}.
+     */
+    static final class BotaniaFlugelEyePatch extends ModPatch {
+        BotaniaFlugelEyePatch() {
+            super("vazkii.botania.common.item.relic.ItemFlugelEye", "BotaniaFlugelEye");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "onItemUseFinish", "func_77654_b", "(Lnet/minecraft/item/ItemStack;"
+                    + WORLD_DESC + "Lnet/minecraft/entity/EntityLivingBase;)Lnet/minecraft/item/ItemStack;");
+            for (AbstractInsnNode n : expect("onItemUseFinish.bound", m, 1, iload(-1), icst(-1),
+                    op(Opcodes.IF_ICMPLE))) {
+                ((org.objectweb.asm.tree.JumpInsnNode) at(n, 2)).setOpcode(Opcodes.IF_ICMPEQ);
+            }
+        }
+    }
+
+    /**
+     * {@code vazkii.botania.common.block.tile.TileLightRelay.update}: {@code nextDest.getY() > -1}, so a Luminizer
+     * bound to one below y 0 showed no path and did not carry ender pearls. Becomes {@code != -1}.
+     */
+    static final class BotaniaLightRelayPatch extends ModPatch {
+        BotaniaLightRelayPatch() {
+            super("vazkii.botania.common.block.tile.TileLightRelay", "BotaniaLightRelay");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "update", "func_73660_a", "()V");
+            for (AbstractInsnNode n : expect("update.bound", m, 1, getY(), icst(-1), op(Opcodes.IF_ICMPLE))) {
+                ((org.objectweb.asm.tree.JumpInsnNode) at(n, 2)).setOpcode(Opcodes.IF_ICMPEQ);
+            }
+        }
+    }
+
+    /**
+     * {@code vazkii.botania.common.item.lens.LensMine.collideBurst}: a burst whose source is below y 0 counted as
+     * having no spreader ({@code source.getY() < 0}; Botania's sourceless bursts use y -1), so the Lens of the Bore
+     * with warp dropped at the block, not at a spreader below y 0. Becomes {@code == -1}.
+     */
+    static final class BotaniaLensMinePatch extends ModPatch {
+        BotaniaLensMinePatch() {
+            super("vazkii.botania.common.item.lens.LensMine", "BotaniaLensMine");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "collideBurst", "collideBurst", "(Lvazkii/botania/api/internal/IManaBurst;"
+                    + "Lnet/minecraft/entity/projectile/EntityThrowable;Lnet/minecraft/util/math/RayTraceResult;ZZ"
+                    + "Lnet/minecraft/item/ItemStack;)Z");
+            for (AbstractInsnNode n : expect("collideBurst.source", m, 1, getY(), op(Opcodes.IFGE), icst(1))) {
+                belowZeroToUnset(m, at(n, 1));
+            }
+        }
+    }
+
+    /**
+     * {@code vazkii.botania.common.block.decor.BlockModMushroom.canBlockStay}: {@code y >= 0 && y < 256} becomes the
+     * world's bottom and top, so glimmering mushrooms stay below y 0 and above 255.
+     */
+    static final class BotaniaMushroomPatch extends ModPatch {
+        BotaniaMushroomPatch() {
+            super("vazkii.botania.common.block.decor.BlockModMushroom", "BotaniaMushroom");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "canBlockStay", "func_180671_f", "(" + WORLD_DESC + POS
+                    + "Lnet/minecraft/block/state/IBlockState;)Z");
+            range(m, "canBlockStay", 1, 1, () -> list(new VarInsnNode(Opcodes.ALOAD, 1)));
+        }
+    }
 }

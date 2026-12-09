@@ -38,7 +38,7 @@ import java.util.Random;
  * </ul>
  * Not fired: the other ore types (a mod that denies one to place its own would place it beside 1.18's ores) and
  * {@code DecorateBiomeEvent.Decorate} (Biomes O' Plenty grows its trees in TREE, beside the 1.18 trees; see
- * {@link DynamicTreesGate}). The events get a random of their own, seeded from the chunk, so the animals that follow
+ * {@link DynamicTreesGate}); Botania's FLOWERS handler alone is called ({@link #botaniaFlowers}). The events get a random of their own, seeded from the chunk, so the animals that follow
  * are the same with or without the mods that draw from it.
  *
  * <p>In a chunk another mod's biome holds ({@link ModdedBiomes}), the biome's own {@code decorate} runs instead of these
@@ -83,6 +83,7 @@ final class ModDecoration {
             MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Pre(world, rand, pos));
             TerrainGen.generateOre(world, rand, DIRT, pos, OreGenEvent.GenerateMinable.EventType.DIRT);
             MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Post(world, rand, pos));
+            botaniaFlowers(world, x, z, chunk);
             DecorateBiomeEvent.Post post = new DecorateBiomeEvent.Post(world, rand, chunk);
             if (modern != null) {
                 // Tricky Trials' 1.12.2 plants step aside: its 1.21.5 ones are placed in the terrain's own steps.
@@ -96,6 +97,49 @@ final class ModDecoration {
             }
         }
     }
+
+    /**
+     * Botania's mystical flowers and glimmering mushrooms: Botania places them from {@code DecorateBiomeEvent.Decorate}
+     * FLOWERS (BiomeDecorationHandler), which the 1.18 terrain does not fire (see the class comment), so without this
+     * a vanilla biome had none and Botania could not be started (petals come only from those flowers). Its handler is
+     * called directly with the event 1.12's decorator posts once per chunk (FLOWERS, no placement position), so no
+     * other mod's FLOWERS listener runs beside the 1.18 flowers. Botania's own settings (flowerQuantity, ...) and its
+     * flowerless biomes and worlds still apply. A random of its own, seeded from the chunk. Modded biomes fire the
+     * event themselves ({@link #decorateModded}).
+     */
+    private static void botaniaFlowers(World world, int x, int z, ChunkPos chunk) {
+        if (botaniaState == 0) {
+            botaniaState = -1;
+            if (Loader.isModLoaded("botania")) {
+                try {
+                    botaniaHandler = Class.forName("vazkii.botania.common.core.handler.BiomeDecorationHandler")
+                            .getMethod("onWorldDecoration", DecorateBiomeEvent.Decorate.class);
+                    botaniaState = 1;
+                    CavesAndCliffsBackport.LOGGER.info("Botania's mystical flowers and mushrooms generate in the 1.18 terrain.");
+                } catch (ReflectiveOperationException | LinkageError e) {
+                    CavesAndCliffsBackport.LOGGER.warn("Could not find Botania's flower generation; its mystical flowers "
+                            + "do not generate in the 1.18 terrain's vanilla biomes.", e);
+                }
+            }
+        }
+        if (botaniaState != 1) {
+            return;
+        }
+        Random rand = new Random(world.getSeed() ^ ((long) x * 341873128712L + (long) z * 132897987541L) ^ 0x426F74616EL);
+        try {
+            botaniaHandler.invoke(null, new DecorateBiomeEvent.Decorate(world, rand, chunk, null,
+                    DecorateBiomeEvent.Decorate.EventType.FLOWERS));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            botaniaState = -1;
+            CavesAndCliffsBackport.LOGGER.warn("Botania's flower generation failed in the 1.18 terrain; it is skipped "
+                    + "from now on.", e);
+        }
+    }
+
+    /** {@link #botaniaFlowers}: 0 not looked up yet, 1 found, -1 absent or failed. */
+    private static int botaniaState;
+    @Nullable
+    private static Method botaniaHandler;
 
     /**
      * Another mod's biome ({@link ModdedBiomes}) decorates the chunk as in a Default world: its own {@code decorate}
