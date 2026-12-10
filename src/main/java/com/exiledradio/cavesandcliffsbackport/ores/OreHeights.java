@@ -67,33 +67,48 @@ public final class OreHeights {
     /** {@code World.setBlockState} returns false at once for a position outside the world. */
     private static final BlockPos DROP = new BlockPos(0, -1 << 20, 0);
 
-    /** The world whose generators run under the remap, else null (read by every patched setBlockState). */
-    @Nullable
-    private static World active;
-    /** 1 for the generators' own run, 2 for the second run. */
-    private static int pass;
-    private static int minX, minZ;
-    @Nullable
-    private static IWorldGenerator running;
-    private static boolean moved;
-    /** The last stone check's position (as a long) and what it found where it was and at the target. */
-    private static long checkedPos;
-    private static boolean checked, checkedHere, checkedThere;
     /**
-     * Every position of this generator run whose stone check passed only for its target, not for its own block. A
-     * generator may check a list of positions and set them later (Bedrock Ores: the bedrock at y 0-2, whose targets
-     * at -64 to -60 are the real bedrock), so the last check alone can't tell; anything but a moved ore set at one of
-     * these is dropped.
+     * One thread's remapped run. Per thread: Multi-Core Chunks runs world generators on a worldgen thread while the
+     * server thread may run others, and one run's state must not reach the other's writes.
      */
-    private static LongOpenHashSet onlyThere = new LongOpenHashSet();
-    /** The last {@link #setBlockPos} moved an ore: {@link #placedState} picks the block. */
-    private static boolean placing;
+    private static final class Run {
+        /** The world whose generators run under the remap, else null (read by every patched setBlockState). */
+        @Nullable
+        World active;
+        /** 1 for the generators' own run, 2 for the second run. */
+        int pass;
+        int minX, minZ;
+        @Nullable
+        IWorldGenerator running;
+        boolean moved;
+        /** The last stone check's position (as a long) and what it found where it was and at the target. */
+        long checkedPos;
+        boolean checked, checkedHere, checkedThere;
+        /**
+         * Every position of this generator run whose stone check passed only for its target, not for its own block. A
+         * generator may check a list of positions and set them later (Bedrock Ores: the bedrock at y 0-2, whose targets
+         * at -64 to -60 are the real bedrock), so the last check alone can't tell; anything but a moved ore set at one of
+         * these is dropped.
+         */
+        LongOpenHashSet onlyThere = new LongOpenHashSet();
+        /** The last {@link #setBlockPos} moved an ore: {@link #placedState} picks the block. */
+        boolean placing;
+    }
+
+    private static final ThreadLocal<Run> RUN = new ThreadLocal<Run>() {
+        @Override
+        protected Run initialValue() {
+            return new Run();
+        }
+    };
+    /** Remapped runs in progress on any thread: while 0, every patched site returns at once without a lookup. */
+    private static final java.util.concurrent.atomic.AtomicInteger RUNS = new java.util.concurrent.atomic.AtomicInteger();
 
     /** Generators that have placed an ore the remap moved: they run again for the doubling. */
-    private static final Set<IWorldGenerator> ORE_GENERATORS = Collections.newSetFromMap(new IdentityHashMap<IWorldGenerator, Boolean>());
+    private static final Set<IWorldGenerator> ORE_GENERATORS = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<IWorldGenerator, Boolean>()));
     /** Generators that threw in a second run: never run twice again. */
-    private static final Set<IWorldGenerator> BROKEN = Collections.newSetFromMap(new IdentityHashMap<IWorldGenerator, Boolean>());
-    private static final Map<IWorldGenerator, Boolean> FAMILY = new IdentityHashMap<IWorldGenerator, Boolean>();
+    private static final Set<IWorldGenerator> BROKEN = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<IWorldGenerator, Boolean>()));
+    private static final Map<IWorldGenerator, Boolean> FAMILY = Collections.synchronizedMap(new IdentityHashMap<IWorldGenerator, Boolean>());
 
     @Nullable
     private static MethodHandle sortedList;
@@ -121,34 +136,40 @@ public final class OreHeights {
             return;
         }
         if (!registered) {
-            registered = true;
-            MinecraftForge.EVENT_BUS.register(new Entities());
+            synchronized (OreHeights.class) {
+                if (!registered) {
+                    MinecraftForge.EVENT_BUS.register(new Entities());
+                    registered = true;
+                }
+            }
         }
+        Run r = RUN.get();
+        RUNS.incrementAndGet();
         // Forge 14.23.5.2847's GameRegistry.generateWorld, line for line.
         long worldSeed = world.getSeed();
         Random fmlRandom = new Random(worldSeed);
         long xSeed = fmlRandom.nextLong() >> 2 + 1L;
         long zSeed = fmlRandom.nextLong() >> 2 + 1L;
         long chunkSeed = (xSeed * chunkX + zSeed * chunkZ) ^ worldSeed;
-        World before = active;
-        int passBefore = pass;
-        IWorldGenerator runningBefore = running;
-        int minXBefore = minX, minZBefore = minZ;
-        boolean movedBefore = moved;
+        World before = r.active;
+        int passBefore = r.pass;
+        IWorldGenerator runningBefore = r.running;
+        int minXBefore = r.minX, minZBefore = r.minZ;
+        boolean movedBefore = r.moved;
         // A generator may populate another chunk (a nested run): that run gets a set of its own.
-        LongOpenHashSet onlyThereBefore = onlyThere;
-        onlyThere = new LongOpenHashSet();
+        LongOpenHashSet onlyThereBefore = r.onlyThere;
+        r.onlyThere = new LongOpenHashSet();
         try {
             for (IWorldGenerator generator : generators) {
                 fmlRandom.setSeed(chunkSeed);
                 if (family(generator)) {
-                    active = null;
+                    r.active = null;
                     generator.generate(fmlRandom, chunkX, chunkZ, world, chunkGenerator, chunkProvider);
                     continue;
                 }
-                begin(world, 1, generator, chunkX, chunkZ);
+                begin(r, world, 1, generator, chunkX, chunkZ);
                 generator.generate(fmlRandom, chunkX, chunkZ, world, chunkGenerator, chunkProvider);
-                if (moved) {
+                if (r.moved) {
                     ORE_GENERATORS.add(generator);
                 }
             }
@@ -158,7 +179,7 @@ public final class OreHeights {
                     continue;
                 }
                 fmlRandom.setSeed(chunkSeed + SECOND_RUN_SALT);
-                begin(world, 2, generator, chunkX, chunkZ);
+                begin(r, world, 2, generator, chunkX, chunkZ);
                 try {
                     generator.generate(fmlRandom, chunkX, chunkZ, world, chunkGenerator, chunkProvider);
                 } catch (RuntimeException | LinkageError e) {
@@ -168,27 +189,28 @@ public final class OreHeights {
                 }
             }
         } finally {
-            active = before;
-            pass = passBefore;
-            running = runningBefore;
-            minX = minXBefore;
-            minZ = minZBefore;
-            moved = movedBefore;
-            onlyThere = onlyThereBefore;
-            checked = false;
-            placing = false;
+            r.active = before;
+            r.pass = passBefore;
+            r.running = runningBefore;
+            r.minX = minXBefore;
+            r.minZ = minZBefore;
+            r.moved = movedBefore;
+            r.onlyThere = onlyThereBefore;
+            r.checked = false;
+            r.placing = false;
+            RUNS.decrementAndGet();
         }
     }
 
-    private static void begin(World world, int which, IWorldGenerator generator, int chunkX, int chunkZ) {
-        active = world;
-        pass = which;
-        running = generator;
-        moved = false;
-        checked = false;
-        onlyThere.clear();
-        minX = chunkX << 4;
-        minZ = chunkZ << 4;
+    private static void begin(Run r, World world, int which, IWorldGenerator generator, int chunkX, int chunkZ) {
+        r.active = world;
+        r.pass = which;
+        r.running = generator;
+        r.moved = false;
+        r.checked = false;
+        r.onlyThere.clear();
+        r.minX = chunkX << 4;
+        r.minZ = chunkZ << 4;
     }
 
     /** A Caves &amp; Cliffs overworld with 1.18 terrain, extended to -64, with the setting on. */
@@ -245,50 +267,58 @@ public final class OreHeights {
      * false.
      */
     public static BlockPos setBlockPos(World world, BlockPos pos, IBlockState state) {
-        if (active != world) {
+        if (RUNS.get() == 0) {
             return pos;
         }
-        boolean memo = checked && checkedPos == pos.toLong();
-        checked = false;
-        placing = false;
+        Run r = RUN.get();
+        if (r.active != world) {
+            return pos;
+        }
+        boolean memo = r.checked && r.checkedPos == pos.toLong();
+        r.checked = false;
+        r.placing = false;
         int y = pos.getY();
-        boolean inside = y >= 0 && y < SEAM && inside(pos);
+        boolean inside = y >= 0 && y < SEAM && inside(r, pos);
         if (inside && ModdedOres.isOre(state)) {
-            boolean there = memo ? checkedThere : stoneAt(world, target(pos), null);
-            moved = true;
+            boolean there = memo ? r.checkedThere : stoneAt(r, world, target(pos), null);
+            r.moved = true;
             if (!there) {
                 droppedOres++;
                 return DROP;
             }
-            if (pass == 2) {
+            if (r.pass == 2) {
                 secondRunOres++;
             } else {
                 movedOres++;
             }
-            placing = true;
+            r.placing = true;
             return target(pos);
         }
-        if (pass == 2) {
+        if (r.pass == 2) {
             return DROP;
         }
         // A check said yes only for the target: a non-ore placement needs it to pass where it is. Never moved either.
-        return inside && (memo && !checkedHere || onlyThere.contains(pos.toLong())) ? DROP : pos;
+        return inside && (memo && !r.checkedHere || r.onlyThere.contains(pos.toLong())) ? DROP : pos;
     }
 
     /**
      * {@code World.setBlockState}, right after {@link #setBlockPos}: the state to set, at the position it returned.
      */
     public static IBlockState placedState(World world, BlockPos at, IBlockState state) {
-        if (!placing || active != world) {
+        if (RUNS.get() == 0) {
             return state;
         }
-        placing = false;
-        World was = active;
-        active = null;
+        Run r = RUN.get();
+        if (!r.placing || r.active != world) {
+            return state;
+        }
+        r.placing = false;
+        World was = r.active;
+        r.active = null;
         try {
             return placed(state, world.getBlockState(at));
         } finally {
-            active = was;
+            r.active = was;
         }
     }
 
@@ -314,30 +344,34 @@ public final class OreHeights {
     /** {@code Block.isReplaceableOreGen}'s body ({@code target.apply(state)}), answered for the remap too. */
     public static boolean isReplaceableOreGen(IBlockState state, IBlockAccess access, BlockPos pos, Predicate<IBlockState> target) {
         boolean here = target.apply(state);
-        if (active == null || access != active) {
+        if (RUNS.get() == 0) {
+            return here;
+        }
+        Run r = RUN.get();
+        if (r.active == null || access != r.active) {
             return here;
         }
         int y = pos.getY();
-        if (y < 0 || y >= SEAM || !inside(pos)) {
+        if (y < 0 || y >= SEAM || !inside(r, pos)) {
             return here;
         }
-        boolean there = stoneAt(active, target(pos), target);
-        checked = true;
-        checkedPos = pos.toLong();
-        checkedHere = here;
-        checkedThere = there;
+        boolean there = stoneAt(r, r.active, target(pos), target);
+        r.checked = true;
+        r.checkedPos = pos.toLong();
+        r.checkedHere = here;
+        r.checkedThere = there;
         if (there && !here) {
-            onlyThere.add(checkedPos);
+            r.onlyThere.add(r.checkedPos);
         } else if (here) {
-            onlyThere.remove(checkedPos);
+            r.onlyThere.remove(r.checkedPos);
         }
-        return pass == 2 ? there : here || there;
+        return r.pass == 2 ? there : here || there;
     }
 
     /** Whether an ore may replace the block at {@code at}: the generator's own test, or a deep stone. */
-    private static boolean stoneAt(World world, BlockPos at, @Nullable Predicate<IBlockState> test) {
-        World was = active;
-        active = null;
+    private static boolean stoneAt(Run r, World world, BlockPos at, @Nullable Predicate<IBlockState> test) {
+        World was = r.active;
+        r.active = null;
         try {
             IBlockState state = world.getBlockState(at);
             Block block = state.getBlock();
@@ -355,13 +389,13 @@ public final class OreHeights {
             // A deep stone counts as stone where the generator's test takes stone.
             return test == null || test.apply(Blocks.STONE.getDefaultState());
         } finally {
-            active = was;
+            r.active = was;
         }
     }
 
-    private static boolean inside(BlockPos pos) {
-        int dx = pos.getX() - minX;
-        int dz = pos.getZ() - minZ;
+    private static boolean inside(Run r, BlockPos pos) {
+        int dx = pos.getX() - r.minX;
+        int dz = pos.getZ() - r.minZ;
         return dx >= 0 && dx < 32 && dz >= 0 && dz < 32;
     }
 
@@ -374,16 +408,28 @@ public final class OreHeights {
         return new BlockPos(pos.getX(), targetY(pos.getY()), pos.getZ());
     }
 
-    /** Whether a remapped run is in progress (for tests). */
+    /** Whether a remapped run is in progress on this thread (for tests). */
     public static boolean running() {
-        return active != null;
+        return RUNS.get() != 0 && RUN.get().active != null;
+    }
+
+    /**
+     * Whether this thread is in the second run of {@code world}'s generators, whose entities are not added. For mods
+     * that hold spawned entities past the run (Multi-Core Chunks' population guard), so they can drop them too.
+     */
+    public static boolean secondRun(World world) {
+        if (RUNS.get() == 0) {
+            return false;
+        }
+        Run r = RUN.get();
+        return r.pass == 2 && r.active != null && r.active == world;
     }
 
     /** Entities a generator spawns in the second run are not added. */
     public static final class Entities {
         @SubscribeEvent(priority = EventPriority.HIGHEST)
         public void join(EntityJoinWorldEvent event) {
-            if (pass == 2 && active != null && event.getWorld() == active) {
+            if (secondRun(event.getWorld())) {
                 event.setCanceled(true);
             }
         }
