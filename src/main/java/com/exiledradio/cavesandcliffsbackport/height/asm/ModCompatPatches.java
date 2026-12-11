@@ -798,6 +798,147 @@ final class ModCompatPatches {
         }
     }
 
+    static final String RC_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/RecurrentComplexHooks";
+    private static final String RC_RAYS = "ivorius/reccomplex/world/gen/feature/structure/generic/placement/";
+    private static final String WORLD_CACHE = "ivorius/ivtoolkit/world/WorldCache";
+    private static final String BOX = "Lnet/minecraft/world/gen/structure/StructureBoundingBox;";
+    private static final String RAY_CAST = "(L" + WORLD_CACHE + ";L" + RC_RAYS + "StructurePlaceContext;"
+            + "Livorius/ivtoolkit/blocks/IvBlockCollection;Ljava/util/Set;I)Ljava/util/OptionalInt;";
+
+    /** {@code aload 1; getfield WorldCache.world; Heights.<method>(World)I}: a ray's world bottom. */
+    static org.objectweb.asm.tree.InsnList rayWorld(String heightsMethod) {
+        return worldInt(list(new VarInsnNode(Opcodes.ALOAD, 1),
+                new FieldInsnNode(Opcodes.GETFIELD, WORLD_CACHE, "world", WORLD_DESC)), heightsMethod);
+    }
+
+    /**
+     * Recurrent Complex 1.4.8.x {@code RayDynamicPosition.cast}: the "bedrock" position, a fixed y 0, becomes the
+     * world's bottom (RC1).
+     */
+    static final class RecurrentComplexBedrockPatch extends ModPatch {
+        RecurrentComplexBedrockPatch() {
+            super("ivorius.reccomplex.world.gen.feature.structure.generic.placement.rays.RayDynamicPosition",
+                    "RecurrentComplexBedrock");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "cast", "cast", RAY_CAST);
+            for (AbstractInsnNode n : expect("cast.bedrock", m, 1, icst(0),
+                    n -> n.getOpcode() == Opcodes.INVOKESTATIC && ((MethodInsnNode) n).name.equals("of"))) {
+                replace(m, n, rayWorld("minY"));
+            }
+        }
+    }
+
+    /** {@code RayMove.cast}: a move that ends below y 0 fails; it fails below the world's bottom instead (RC2). */
+    static final class RecurrentComplexMovePatch extends ModPatch {
+        RecurrentComplexMovePatch() {
+            super("ivorius.reccomplex.world.gen.feature.structure.generic.placement.rays.RayMove",
+                    "RecurrentComplexMove");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "cast", "cast", RAY_CAST);
+            for (AbstractInsnNode n : expect("cast.floor", m, 1, iload(5), op(Opcodes.IFLT))) {
+                compareWith(m, next(n), rayWorld("minY"));
+            }
+        }
+    }
+
+    /**
+     * {@code GenericPlacer.place}: the heights a structure may take run from y 0 to the top; from the world's bottom
+     * instead (RC3).
+     */
+    static final class RecurrentComplexPlacerPatch extends ModPatch {
+        RecurrentComplexPlacerPatch() {
+            super("ivorius.reccomplex.world.gen.feature.structure.generic.placement.GenericPlacer",
+                    "RecurrentComplexPlacer");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "place", "place", "(L" + RC_RAYS + "StructurePlaceContext;"
+                    + "Livorius/ivtoolkit/blocks/IvBlockCollection;Ljava/util/Set;)I");
+            for (AbstractInsnNode n : expect("place.range", m, 1, icst(0), aload(4),
+                    invoke(Opcodes.INVOKEVIRTUAL, "getHeight", "func_72800_K", "()I"))) {
+                replace(m, n, worldInt(list(new VarInsnNode(Opcodes.ALOAD, 4)), "minY"));
+            }
+        }
+    }
+
+    /**
+     * {@code StructureGenerator.generate}: a natural structure must start at y 1 or above; one above the world's
+     * bottom instead (RC4). {@code boundingBox}: a placed height below 0 is not taken for the placer's failure (RC7).
+     */
+    static final class RecurrentComplexGeneratorPatch extends ModPatch {
+        RecurrentComplexGeneratorPatch() {
+            super("ivorius.reccomplex.world.gen.feature.StructureGenerator", "RecurrentComplexGenerator");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "generate", "generate",
+                    "()Livorius/reccomplex/world/gen/feature/StructureGenerator$GenerationResult;");
+            for (AbstractInsnNode n : expect("generate.bottom", m, 1,
+                    Asm.field(Opcodes.GETFIELD, "minY", "field_78895_b"), icst(1), op(Opcodes.IF_ICMPLT),
+                    aload(-1), Asm.field(Opcodes.GETFIELD, "maxY", "field_78894_e"), aload(7))) {
+                replace(m, next(n), worldInt(list(new VarInsnNode(Opcodes.ALOAD, 7)), "aboveBottom"));
+            }
+            // boundingBox(boolean): the placer's height counts only if it is 0 or more (-1 is its "no place"); a height below 0
+            // counts too (RC7).
+            MethodNode s = method(node, "boundingBox", "boundingBox", "(Z)Ljava/util/Optional;");
+            for (AbstractInsnNode n : expect("boundingBox.placed", s, 1, istore(4), x -> x.getOpcode() == Opcodes.INVOKESTATIC
+                    && ((MethodInsnNode) x).name.equals("stop"), iload(4), op(Opcodes.IFGE))) {
+                AbstractInsnNode jump = at(n, 3);
+                s.instructions.insertBefore(jump, list(new MethodInsnNode(Opcodes.INVOKESTATIC, RC_HOOKS, "placed",
+                        "(I)Z", false)));
+                ((org.objectweb.asm.tree.JumpInsnNode) jump).setOpcode(Opcodes.IFNE);
+            }
+        }
+    }
+
+    /**
+     * {@code Structures.chunkBoundingBox}: a chunk's write box is vanilla's 2D box, from y 1; with extended height on
+     * it reaches the lowest bottom (RC5), so blocks below y 1 are written.
+     */
+    static final class RecurrentComplexChunkBoxPatch extends ModPatch {
+        RecurrentComplexChunkBoxPatch() {
+            super("ivorius.reccomplex.world.gen.feature.structure.Structures", "RecurrentComplexChunkBox");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "chunkBoundingBox", "chunkBoundingBox",
+                    "(Lnet/minecraft/util/math/ChunkPos;Z)" + BOX);
+            for (AbstractInsnNode n : expect("chunkBoundingBox.return", m, 1, op(Opcodes.ARETURN))) {
+                m.instructions.insertBefore(n, list(new MethodInsnNode(Opcodes.INVOKESTATIC, RC_HOOKS, "chunkBox",
+                        "(" + BOX + ")" + BOX, false)));
+            }
+        }
+    }
+
+    /**
+     * IvToolkit 1.3.x {@code StructureBoundingBoxes.wholeHeightBoundingBox} (the column Recurrent Complex's placer
+     * reads): from y 1; from one above the world's bottom instead (RC6).
+     */
+    static final class IvToolkitWholeHeightPatch extends ModPatch {
+        IvToolkitWholeHeightPatch() {
+            super("ivorius.ivtoolkit.world.chunk.gen.StructureBoundingBoxes", "IvToolkitWholeHeight");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "wholeHeightBoundingBox", "wholeHeightBoundingBox",
+                    "(Lnet/minecraft/world/WorldServer;" + BOX + ")" + BOX);
+            for (AbstractInsnNode n : expect("wholeHeightBoundingBox.bottom", m, 1, aload(2), icst(1),
+                    Asm.field(Opcodes.PUTFIELD, "minY", "field_78895_b"))) {
+                replace(m, next(n), worldInt(list(new VarInsnNode(Opcodes.ALOAD, 0)), "aboveBottom"));
+            }
+        }
+    }
+
     static final String PULSAR_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/PulsarHooks";
     static final String PULSAR_CONTEXT = "com/sumirelabs/pulsar/util/WorldHeightContext";
 
