@@ -132,7 +132,7 @@ public final class LookFeelSelfTest implements SelfTest {
             c.ok(all.get(all.size() - 1) == p118, "the newest panorama, LATEST's choice, is 1.18's");
         }
         for (int i = 0; i < 6; i++) {
-            c.eq(new ResourceLocation(ID, "textures/gui/title/background/panorama_" + i + ".png"), p118.faces[i], "1.18 face " + i);
+            c.eq(new ResourceLocation("backportcore", "look/1.18/textures/gui/title/background/panorama_" + i + ".png"), p118.faces[i], "1.18 face " + i);
             c.eq(new ResourceLocation(ID, "textures/gui/title/background/1_17/panorama_" + i + ".png"), p117.faces[i], "1.17 face " + i);
             int[] s18 = pngSize(p118.faces[i]);
             int[] s17 = pngSize(p117.faces[i]);
