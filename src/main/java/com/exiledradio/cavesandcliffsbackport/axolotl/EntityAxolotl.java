@@ -494,6 +494,9 @@ public class EntityAxolotl extends EntityAnimal {
         ItemStack filled = new ItemStack(AxolotlContent.bucket);
         this.writeBucketData(filled);
         Advancements.grant(player, "husbandry/axolotl_in_a_bucket");
+        if (player instanceof net.minecraft.entity.player.EntityPlayerMP) {
+            com.exiledradio.backportcore.advancement.ModernTriggers.filledBucket((net.minecraft.entity.player.EntityPlayerMP) player, filled);
+        }
         if (player.capabilities.isCreativeMode) {
             // Current Java: creative keeps the water bucket and always gets the filled one as well.
             if (!player.inventory.addItemStackToInventory(filled)) {
