@@ -58,6 +58,17 @@ public final class HeightTransformer implements IClassTransformer {
                 new ModCompatPatches.BloodmoonSpawnerPatch(),
                 new ModCompatPatches.PulsarHeightPatch(),
                 new ModCompatPatches.PulsarChunkPatch(),
+                new ModCompatPatches.ActiniumHeightPatch(),
+                new ModCompatPatches.AusmIndexedSchedulePatch(),
+                new ModCompatPatches.AusmSectionPatch(),
+                new ModCompatPatches.AusmNothiriumShadowPatch(),
+                new ModCompatPatches.BotaniaSubTilePatch("SubTileFunctional"),
+                new ModCompatPatches.BotaniaSubTilePatch("SubTileGenerating"),
+                new ModCompatPatches.BotaniaFlugelEyePatch(),
+                new ModCompatPatches.BotaniaLightRelayPatch(),
+                new ModCompatPatches.BotaniaLensMinePatch(),
+                new ModCompatPatches.BotaniaMushroomPatch(),
+                new ModCompatPatches.BotaniaOrechidPatch(),
                 new AiPatches.WalkNodeProcessorPatch(),
                 new AiPatches.FlyingNodeProcessorPatch(),
                 new AiPatches.PathNavigateGroundPatch(),
@@ -167,10 +178,13 @@ public final class HeightTransformer implements IClassTransformer {
 
     @Override
     public byte[] transform(String name, String transformedName, byte[] basicClass) {
-        if (basicClass == null || !HeightCorePlugin.active) {
+        if (basicClass == null) {
             return basicClass;
         }
         ClassPatch patch = this.patches.get(transformedName);
+        if (patch == null || !HeightCorePlugin.active && !patch.heightIndependent()) {
+            return basicClass;
+        }
         if (patch != null && DUMP != null) {
             dump(transformedName, basicClass);
         }

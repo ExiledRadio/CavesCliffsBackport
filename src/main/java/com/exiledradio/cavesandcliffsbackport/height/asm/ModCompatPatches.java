@@ -6,7 +6,10 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.IincInsnNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -993,6 +996,284 @@ final class ModCompatPatches {
             for (AbstractInsnNode n : expect("getLightSubtracted.slot", sub, 1, storage, iload(-1), icst(4),
                     op(Opcodes.ISHR), op(Opcodes.AALOAD))) {
                 shiftToSlot(sub, at(n, 2));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Shader mods without OptiFine (hooks: ShaderModHooks).
+    // ------------------------------------------------------------------------------------------
+
+    static final String SHADER_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/ShaderModHooks";
+
+    static MethodInsnNode shader(String name, String desc) {
+        return new MethodInsnNode(Opcodes.INVOKESTATIC, SHADER_HOOKS, name, desc, false);
+    }
+
+    /**
+     * {@code com.dhj.actinium.compat.depthsupdate.DepthsUpdateCompat} (Actinium beta 0.1.x): every section bound and
+     * storage index its renderer uses ({@code VintageRenderSectionManager}, {@code WorldSlice},
+     * {@code ClonedChunkSection}, {@code ActiniumWorldRenderer}) comes from here. Each method answers Caves &amp;
+     * Cliffs' heights and slots first; the mod's own body (Depths Update's layout) follows unreachable.
+     */
+    static final class ActiniumHeightPatch extends ModPatch {
+        ActiniumHeightPatch() {
+            super("com.dhj.actinium.compat.depthsupdate.DepthsUpdateCompat", "ActiniumDepthsUpdateCompat");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            String w = "(" + WORLD_DESC + ")I";
+            String wi = "(" + WORLD_DESC + "I)I";
+            answer(node, "getMinSection", w, heights("minSection", w));
+            answer(node, "getMaxSection", w, heights("maxSection", w));
+            answer(node, "getSectionCount", w, shader("sectionCount", w));
+            answer(node, "getMinBuildHeight", w, heights("minY", w));
+            answer(node, "toStorageIndex", wi, shader("storageIndex", wi));
+        }
+
+        private void answer(ClassNode node, String name, String desc, MethodInsnNode call) {
+            MethodNode m = Asm.method(node, name, name, desc);
+            if (site(name, m != null)) {
+                InsnList head = list(new VarInsnNode(Opcodes.ALOAD, 0));
+                if (desc.endsWith("I)I")) {
+                    head.add(new VarInsnNode(Opcodes.ILOAD, 1));
+                }
+                head.add(call);
+                head.add(new InsnNode(Opcodes.IRETURN));
+                // The original body follows unreachable; the verifier needs a frame on its first instruction.
+                head.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                m.instructions.insert(head);
+            }
+        }
+    }
+
+    static final String AUSM_REFLECT = "com/luna/ausm/impl/util/MinecraftReflectionCompat";
+    static final String RENDER_CHUNK = "Lnet/minecraft/client/renderer/chunk/RenderChunk;";
+
+    /**
+     * {@code com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration3} (AUSM 1.0.9):
+     * {@code scheduleLoadedClientChunkRenderChunksIndexed} finds a loaded chunk's render chunk at frustum y index
+     * {@code slot}; the frustum counts from the world's bottom, so the slot becomes that index.
+     */
+    static final class AusmIndexedSchedulePatch extends ModPatch {
+        AusmIndexedSchedulePatch() {
+            super("com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration3", "AusmScheduleIndexed");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "scheduleLoadedClientChunkRenderChunksIndexed",
+                    "scheduleLoadedClientChunkRenderChunksIndexed",
+                    "(Lcom/luna/ausm/impl/mixin/pipeline/ViewFrustumAccessor;[" + RENDER_CHUNK + "Ljava/util/Set;"
+                            + WORLD_DESC + "Lnet/minecraft/world/chunk/Chunk;IIIII)"
+                            + "Lcom/luna/ausm/impl/pipeline/ClientChunkRenderScheduleResult;");
+            // (z * countY + slot) * countX + x
+            for (AbstractInsnNode n : expect("index.slot", m, 1, op(Opcodes.IMUL), iload(-1), op(Opcodes.IADD),
+                    iload(-1), op(Opcodes.IMUL), iload(-1), op(Opcodes.IADD), op(Opcodes.ISTORE))) {
+                AbstractInsnNode slot = next(n);
+                m.instructions.insertBefore(slot, new VarInsnNode(Opcodes.ALOAD, 4));
+                m.instructions.insert(slot, shader("frustumIndex", "(" + WORLD_DESC + "I)I"));
+            }
+        }
+    }
+
+    /**
+     * {@code com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration4} (AUSM 1.0.9):
+     * {@code findRenderChunkForSection} matches a render chunk's {@code y >> 4} against the slot (now its section y),
+     * and {@code shouldScheduleLoadedClientRenderChunk} reads storage at {@code y >> 4} (now the slot of y).
+     */
+    static final class AusmSectionPatch extends ModPatch {
+        AusmSectionPatch() {
+            super("com.luna.ausm.impl.pipeline.PipelineDeferredPassOrchestration4", "AusmSections");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            P posY = invoke(Opcodes.INVOKESTATIC, "blockPosY", "blockPosY", "(Lnet/minecraft/util/math/BlockPos;)I");
+            MethodNode find = method(node, "findRenderChunkForSection", "findRenderChunkForSection",
+                    "([" + RENDER_CHUNK + "III)" + RENDER_CHUNK);
+            for (AbstractInsnNode n : expect("findRenderChunkForSection.y", find, 1, posY, icst(4), op(Opcodes.ISHR),
+                    iload(4), op(Opcodes.IF_ICMPNE))) {
+                find.instructions.insert(at(n, 3), shader("slotSectionY", "(I)I"));
+            }
+            MethodNode should = method(node, "shouldScheduleLoadedClientRenderChunk",
+                    "shouldScheduleLoadedClientRenderChunk",
+                    "(" + RENDER_CHUNK + "Lnet/minecraft/world/chunk/Chunk;Lnet/minecraft/util/math/BlockPos;)Z");
+            for (AbstractInsnNode n : expect("shouldSchedule.slot", should, 1, posY, icst(4), op(Opcodes.ISHR),
+                    op(Opcodes.ISTORE))) {
+                shiftToSlot(should, at(n, 1));
+            }
+        }
+    }
+
+    /**
+     * {@code com.luna.ausm.impl.pipeline.compat.NothiriumShadowCoverage} (AUSM 1.0.9, with Nothirium):
+     * {@code requiredDraws} reads a render chunk's storage at {@code origin.y >> 4}: the slot of that y.
+     */
+    static final class AusmNothiriumShadowPatch extends ModPatch {
+        AusmNothiriumShadowPatch() {
+            super("com.luna.ausm.impl.pipeline.compat.NothiriumShadowCoverage", "AusmNothiriumShadow");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "requiredDraws", "requiredDraws",
+                    "(Lcom/luna/ausm/impl/pipeline/compat/NothiriumShadowRenderer;I)I");
+            for (AbstractInsnNode n : expect("requiredDraws.slot", m, 1, own(Opcodes.GETFIELD, "y"), icst(4),
+                    op(Opcodes.ISHR), op(Opcodes.ISTORE))) {
+                shiftToSlot(m, at(n, 1));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Botania r1.10-364: y -1 means "not bound", and some checks take every y below 0 for it. Each check becomes
+    // "y == -1" (what Botania writes for "not bound"), so a binding anywhere from y -64 to -2 works; y -1 itself stays
+    // Botania's "not bound". Unchanged in a world of 0-255. No hook class: the sites compare with -1 or with the
+    // world's own bottom and top.
+    // ------------------------------------------------------------------------------------------
+
+    /** The {@code ifge} of a "below 0 means unset" test on a y: becomes {@code y != -1}. */
+    static void belowZeroToUnset(MethodNode m, AbstractInsnNode ifge) {
+        m.instructions.insertBefore(ifge, new InsnNode(Opcodes.ICONST_M1));
+        ((org.objectweb.asm.tree.JumpInsnNode) ifge).setOpcode(Opcodes.IF_ICMPNE);
+    }
+
+    /**
+     * {@code vazkii.botania.api.subtile.SubTileFunctional} and {@code SubTileGenerating}: {@code readFromPacketNBT}
+     * dropped a saved pool or spreader below y 0 ({@code y < 0 ? null : pos}), so a flower there lost the binding the
+     * wand gave it at every load and bound to the nearest one again. Botania writes -1 for "none".
+     */
+    static final class BotaniaSubTilePatch extends ModPatch {
+        BotaniaSubTilePatch(String simpleName) {
+            super("vazkii.botania.api.subtile." + simpleName, "Botania" + simpleName);
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "readFromPacketNBT", "readFromPacketNBT", "(Lnet/minecraft/nbt/NBTTagCompound;)V");
+            for (AbstractInsnNode n : expect("readFromPacketNBT.unset", m, 1, iload(3), op(Opcodes.IFGE),
+                    op(Opcodes.ACONST_NULL))) {
+                belowZeroToUnset(m, at(n, 1));
+            }
+        }
+    }
+
+    /**
+     * {@code vazkii.botania.common.item.relic.ItemFlugelEye.onItemUseFinish}: {@code y > -1} before the teleport, so an
+     * eye bound below y 0 did nothing. Becomes {@code y != -1}.
+     */
+    static final class BotaniaFlugelEyePatch extends ModPatch {
+        BotaniaFlugelEyePatch() {
+            super("vazkii.botania.common.item.relic.ItemFlugelEye", "BotaniaFlugelEye");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "onItemUseFinish", "func_77654_b", "(Lnet/minecraft/item/ItemStack;"
+                    + WORLD_DESC + "Lnet/minecraft/entity/EntityLivingBase;)Lnet/minecraft/item/ItemStack;");
+            for (AbstractInsnNode n : expect("onItemUseFinish.bound", m, 1, iload(-1), icst(-1),
+                    op(Opcodes.IF_ICMPLE))) {
+                ((org.objectweb.asm.tree.JumpInsnNode) at(n, 2)).setOpcode(Opcodes.IF_ICMPEQ);
+            }
+        }
+    }
+
+    /**
+     * {@code vazkii.botania.common.block.tile.TileLightRelay.update}: {@code nextDest.getY() > -1}, so a Luminizer
+     * bound to one below y 0 showed no path and did not carry ender pearls. Becomes {@code != -1}.
+     */
+    static final class BotaniaLightRelayPatch extends ModPatch {
+        BotaniaLightRelayPatch() {
+            super("vazkii.botania.common.block.tile.TileLightRelay", "BotaniaLightRelay");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "update", "func_73660_a", "()V");
+            for (AbstractInsnNode n : expect("update.bound", m, 1, getY(), icst(-1), op(Opcodes.IF_ICMPLE))) {
+                ((org.objectweb.asm.tree.JumpInsnNode) at(n, 2)).setOpcode(Opcodes.IF_ICMPEQ);
+            }
+        }
+    }
+
+    /**
+     * {@code vazkii.botania.common.item.lens.LensMine.collideBurst}: a burst whose source is below y 0 counted as
+     * having no spreader ({@code source.getY() < 0}; Botania's sourceless bursts use y -1), so the Lens of the Bore
+     * with warp dropped at the block, not at a spreader below y 0. Becomes {@code == -1}.
+     */
+    static final class BotaniaLensMinePatch extends ModPatch {
+        BotaniaLensMinePatch() {
+            super("vazkii.botania.common.item.lens.LensMine", "BotaniaLensMine");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "collideBurst", "collideBurst", "(Lvazkii/botania/api/internal/IManaBurst;"
+                    + "Lnet/minecraft/entity/projectile/EntityThrowable;Lnet/minecraft/util/math/RayTraceResult;ZZ"
+                    + "Lnet/minecraft/item/ItemStack;)Z");
+            for (AbstractInsnNode n : expect("collideBurst.source", m, 1, getY(), op(Opcodes.IFGE), icst(1))) {
+                belowZeroToUnset(m, at(n, 1));
+            }
+        }
+    }
+
+    /**
+     * {@code vazkii.botania.common.block.decor.BlockModMushroom.canBlockStay}: {@code y >= 0 && y < 256} becomes the
+     * world's bottom and top, so glimmering mushrooms stay below y 0 and above 255.
+     */
+    static final class BotaniaMushroomPatch extends ModPatch {
+        BotaniaMushroomPatch() {
+            super("vazkii.botania.common.block.decor.BlockModMushroom", "BotaniaMushroom");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "canBlockStay", "func_180671_f", "(" + WORLD_DESC + POS
+                    + "Lnet/minecraft/block/state/IBlockState;)Z");
+            range(m, "canBlockStay", 1, 1, () -> list(new VarInsnNode(Opcodes.ALOAD, 1)));
+        }
+    }
+
+    static final String BOTANIA_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/BotaniaHooks";
+
+    /**
+     * {@code vazkii.botania.common.block.subtile.functional.SubTileOrechid}: the Orechid turns deepslate into deepslate
+     * ores, as Botania does from 1.18 ({@code BotaniaHooks}). {@code getCoordsToPut} also takes deepslate, and
+     * {@code onUpdate} swaps the ore it rolled for a deepslate one where the block is deepslate. Not a height patch:
+     * it applies in every world.
+     */
+    static final class BotaniaOrechidPatch extends ModPatch {
+        BotaniaOrechidPatch() {
+            super("vazkii.botania.common.block.subtile.functional.SubTileOrechid", "BotaniaOrechid");
+        }
+
+        @Override
+        protected boolean heightIndependent() {
+            return true;
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode coords = method(node, "getCoordsToPut", "getCoordsToPut", "()" + POS);
+            for (AbstractInsnNode n : expect("getCoordsToPut.match", coords, 1, invoke(Opcodes.INVOKEVIRTUAL,
+                    "isReplaceableOreGen", "isReplaceableOreGen", null), op(Opcodes.IFEQ))) {
+                coords.instructions.insert(n, list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 4),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, BOTANIA_HOOKS, "orechidMatch",
+                                "(ZLjava/lang/Object;Lnet/minecraft/block/state/IBlockState;)Z", false)));
+            }
+            MethodNode update = method(node, "onUpdate", "onUpdate", "()V");
+            for (AbstractInsnNode n : expect("onUpdate.ore", update, 1, aload(0), invoke(Opcodes.INVOKEVIRTUAL,
+                    "getOreToPut", "getOreToPut", "()Lnet/minecraft/item/ItemStack;"), op(Opcodes.ASTORE))) {
+                update.instructions.insert(at(n, 1), list(new VarInsnNode(Opcodes.ALOAD, 0),
+                        new VarInsnNode(Opcodes.ALOAD, 0),
+                        new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "vazkii/botania/api/subtile/SubTileEntity", "getWorld",
+                                "()" + WORLD_DESC, false),
+                        new VarInsnNode(Opcodes.ALOAD, 2),
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, BOTANIA_HOOKS, "orechidOre",
+                                "(Lnet/minecraft/item/ItemStack;Ljava/lang/Object;" + WORLD_DESC + POS
+                                        + ")Lnet/minecraft/item/ItemStack;", false)));
             }
         }
     }

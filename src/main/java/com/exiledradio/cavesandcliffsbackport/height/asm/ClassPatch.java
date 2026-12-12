@@ -43,6 +43,11 @@ public abstract class ClassPatch {
         return false;
     }
 
+    /** A patch that applies with extended height off too (it is not about height: Botania's Orechid in deepslate). */
+    protected boolean heightIndependent() {
+        return false;
+    }
+
     public final byte[] transform(byte[] bytes) {
         ClassNode node = AsmUtil.read(bytes);
         this.complete = true;
