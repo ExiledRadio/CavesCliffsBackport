@@ -16,8 +16,9 @@ import javax.annotation.Nullable;
  * The Caves & Cliffs world type as the one new worlds start on, as 1.18's terrain is vanilla's default
  * ({@code height.defaultWorldType}). Only where nobody chose: the Create World screen starts on it
  * ({@code height.client.CreateWorldDefault}), and a dedicated server whose server.properties has no {@code level-type}
- * yet (a new server) gets {@code level-type=cavesandcliffs}. A player who picks Default, a server that names DEFAULT,
- * and every existing world keep 1.12's terrain. Nothing changes when the world type is off.
+ * yet (a new server) gets {@code level-type=cavesandcliffs}. A player who picks Default and a server
+ * that names DEFAULT start with 1.12's terrain, and {@code height.upgradeOldWorlds} upgrades it the next time the
+ * world opens, like any older Default world. Nothing changes when the world type is off.
  */
 public final class DefaultWorldType {
 
@@ -47,7 +48,7 @@ public final class DefaultWorldType {
                 settings.setProperty("level-type", type.getName());
                 settings.saveProperties();
                 CavesAndCliffsBackport.LOGGER.info("New server: level-type={} (height.defaultWorldType). Set level-type=DEFAULT "
-                        + "in server.properties for the 1.12 terrain.", type.getName());
+                        + "in server.properties for the 1.12 terrain, and height.upgradeOldWorlds=false to keep it.", type.getName());
             }
         } catch (Exception e) {
             CavesAndCliffsBackport.LOGGER.warn("Could not read server.properties for the default world type ({})", e.toString());

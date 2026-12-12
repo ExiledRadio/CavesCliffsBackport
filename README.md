@@ -8,7 +8,7 @@ All of 1.17 and 1.18 Caves & Cliffs on Minecraft 1.12.2: the Caves & Cliffs worl
 
 1. Download `Backport-CavesAndCliffs-<version>.jar` from [Releases](https://github.com/ExiledRadio/CavesCliffsBackport/releases) and `Backport-Core-<version>.jar` (1.7.0 or newer) from [Backport Core's releases](https://github.com/ExiledRadio/BackportCore/releases).
 2. Put both in your `mods` folder (Forge 1.12.2, 14.23.5.2847 or newer). Client and server both need them.
-3. Create a world. New worlds are Caves & Cliffs worlds; pick Default under World Type for 1.12's terrain.
+3. Create a world. New worlds are Caves & Cliffs worlds; pick Default under World Type for 1.12's terrain, and set `height.upgradeOldWorlds=false` to keep it (Default worlds are otherwise upgraded the next time they open).
 
 Back up your worlds before adding it to one you play in.
 

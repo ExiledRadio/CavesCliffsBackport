@@ -708,8 +708,8 @@ public final class ModConfig {
     public static final class Height {
         @Config.RequiresMcRestart
         @Config.Comment({"The Caves & Cliffs world type: an overworld from y -64 to 319, as in 1.18. Other world types and",
-                "dimensions join it through height.otherWorldTypes and height.dimensions; every world created before keeps",
-                "y 0 to 255 for good.",
+                "dimensions join it through height.otherWorldTypes and height.dimensions; older Default worlds are",
+                "upgraded to it as they open, unless height.upgradeOldWorlds is off.",
                 "The range itself is fixed at y -64 to 319: a chunk keeps vanilla's 16 sections for y 0 to 255 where every",
                 "1.12 mod expects them, and adds 4 above and 4 below in a 24-section layout that the save, the network, the",
                 "lighting and the renderers (and their patches for Alfheim, Phosphor, Celeritas, Nothirium, OptiFine) are",
@@ -723,7 +723,8 @@ public final class ModConfig {
         public boolean enabled = true;
 
         @Config.Comment({"Create World starts on the Caves & Cliffs world type, and a new server with no level-type in",
-                "server.properties creates its world with it. Default stays in the list as the 1.12 terrain."})
+                "server.properties creates its world with it. Default stays in the list: it starts with the 1.12",
+                "terrain, and is upgraded the next time the world opens unless height.upgradeOldWorlds is off."})
         @Config.LangKey("config.cavesandcliffsbackport.height.defaultWorldType")
         public boolean defaultWorldType = true;
 
@@ -740,7 +741,8 @@ public final class ModConfig {
                 "BIOMESOP, or vanilla's largeBiomes and amplified) whose new worlds also run from y -64 to 319.",
                 "Their own terrain stays from y 0 up; below it each chunk gets 1.18's deepslate, caves, aquifers, ores,",
                 "lush caves, dripstone caves and the deep dark, as 1.18 gave old worlds. Remove a name to keep its new",
-                "worlds at y 0 to 255. Existing worlds change only with /cavesandcliffs upgradeworld."})
+                "worlds at y 0 to 255. Existing worlds of these types are upgraded as they open (height.upgradeOldWorlds)",
+                "or with /cavesandcliffs upgradeworld."})
         @Config.LangKey("config.cavesandcliffsbackport.height.otherWorldTypes")
         public String[] otherWorldTypes = {"RTG", "OTG", "BIOMESOP"};
 

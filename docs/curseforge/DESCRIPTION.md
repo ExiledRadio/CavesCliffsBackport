@@ -33,7 +33,7 @@ Underground there are cheese, spaghetti and noodle caves, aquifers with their ow
 
 Generation runs on worker threads, ahead of where you're going. It is faster than vanilla 1.12's.
 
-Default is still under World Type, for 1.12's terrain, and a server keeps the type it names in server.properties. A config option turns the new default off. Existing worlds keep their 0-255 height. They still get the 1.17 blocks, ores, geodes and cave biomes in new chunks. New Default worlds get 1.18's caves under their 1.12 surface; a switch keeps 1.12's caves, and another makes a new Default world fully 1.18.
+Default is still under World Type, for 1.12's terrain, and a server keeps the type it names in server.properties. A config option turns the new default off. Default worlds start at 0-255 and are upgraded the next time they open, unless `height.upgradeOldWorlds` is off (see below). They still get the 1.17 blocks, ores, geodes and cave biomes in new chunks. New Default worlds get 1.18's caves under their 1.12 surface; a switch keeps 1.12's caves, and another makes a new Default world fully 1.18.
 
 Customize on Create World picks vanilla's Large Biomes or Amplified (seeds still match 1.18) and, with Biomes O' Plenty, how much of the world other mods' biomes take.
 
