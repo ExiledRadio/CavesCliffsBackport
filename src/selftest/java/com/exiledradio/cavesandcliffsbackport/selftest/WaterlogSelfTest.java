@@ -51,7 +51,8 @@ public final class WaterlogSelfTest implements SelfTest {
                 || path.startsWith("glow_lichen") || path.endsWith("lightning_rod") || path.equals("amethyst_cluster")
                 || path.endsWith("_amethyst_bud") || path.equals("hanging_roots") || path.equals("small_dripleaf")
                 || path.equals("big_dripleaf") || path.equals("big_dripleaf_stem") || path.equals("light")
-                || path.endsWith("_stairs") || path.endsWith("_slab") || path.endsWith("_wall");
+                || path.endsWith("_stairs") || path.endsWith("_slab") || path.endsWith("_wall")
+                || path.endsWith("azalea_leaves"); // 1.19: leaves hold water
     }
 
     @Override
