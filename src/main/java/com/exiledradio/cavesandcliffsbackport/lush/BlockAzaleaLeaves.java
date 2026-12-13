@@ -24,7 +24,7 @@ import java.util.Random;
  * azalea (5%, Fortune 6.25%, 8.3%, 10%) and sticks (2%, 1-2). Always drawn see-through: 1.12 switches only its
  * own two leaf blocks between fancy and fast.
  */
-public class BlockAzaleaLeaves extends BlockLeaves {
+public class BlockAzaleaLeaves extends BlockLeaves implements com.exiledradio.backportcore.waterlog.Waterloggable {
 
     private final boolean flowering;
 
@@ -112,5 +112,11 @@ public class BlockAzaleaLeaves extends BlockLeaves {
     @Override
     public List<ItemStack> onSheared(ItemStack item, IBlockAccess world, BlockPos pos, int fortune) {
         return Collections.singletonList(new ItemStack(this));
+    }
+
+    /** A full collision box: water neither runs out of waterlogged leaves nor in (26.3's canPassThroughWall). */
+    @Override
+    public Boolean waterFlowsThrough(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        return false;
     }
 }

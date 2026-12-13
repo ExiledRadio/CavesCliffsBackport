@@ -179,6 +179,13 @@ public final class LushSelfTest implements SelfTest {
         c.eq(60, Blocks.FIRE.getFlammability(LushContent.leaves), "azalea leaves burn");
         c.eq(0, Blocks.FIRE.getFlammability(LushContent.moss), "moss does not burn");
         c.ok(LushContent.leaves.isLeaves(LushContent.leaves.getDefaultState(), c.world, BlockPos.ORIGIN), "azalea leaves are leaves");
+        BlockPos wet = c.area().up(6);
+        for (Block leaf : new Block[] {LushContent.leaves, LushContent.floweringLeaves}) {
+            c.world.setBlockState(wet, Blocks.WATER.getDefaultState(), 2);
+            com.exiledradio.backportcore.waterlog.Waterlogging.placeKeepingWater(c.world, wet, leaf.getDefaultState(), 2);
+            c.ok(com.exiledradio.backportcore.waterlog.Waterlogging.hasWaterSource(c.world, wet), leaf.getRegistryName() + " holds water");
+            com.exiledradio.backportcore.waterlog.Waterlogging.placeDry(c.world, wet, Blocks.AIR.getDefaultState(), 2);
+        }
     }
 
     private void moss(Check c) {

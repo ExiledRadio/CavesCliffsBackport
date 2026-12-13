@@ -1,3 +1,7 @@
+# Next version
+
+*   Fixed: azalea leaves and flowering azalea leaves can be waterlogged.
+
 # 1.4.6
 
 *   Works with Pulsar Lighting Engine (0.7.6 and later): Pulsar lights the whole height of Caves & Cliffs worlds, y -64 to 319. Fixed a crash when a mob checked the light below y 0, such as Alex's Mobs' cockroach spawning ("Index -2 out of bounds for length 24").
