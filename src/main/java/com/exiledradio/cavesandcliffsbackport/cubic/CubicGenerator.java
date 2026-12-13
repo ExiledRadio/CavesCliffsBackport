@@ -86,6 +86,7 @@ public final class CubicGenerator implements ICubeGenerator {
         this.world = world;
         this.generator = generator;
         this.states = generator.states();
+        generator.structuresAfterDecoration();
         CavesAndCliffsBackport.LOGGER.info("1.18 terrain in Cubic Chunks' cubes for {}, y {} to {}.",
                 world.getWorldInfo().getWorldName(), CubicSupport.MIN_Y, CubicSupport.MAX_Y - 1);
     }

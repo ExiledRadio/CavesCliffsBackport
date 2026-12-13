@@ -376,6 +376,20 @@ public final class Decorator {
         }
     }
 
+    /**
+     * Places the structures of a decoration step, before the step's features (ChunkGenerator.applyBiomeDecoration).
+     * Called for every step of every chunk decorated whole, on the thread that decorates it.
+     */
+    public interface StructureStep {
+        void step(Region region, int cx, int cz, int step, long decorationSeed);
+    }
+
+    private StructureStep structures;
+
+    public void structures(StructureStep structures) {
+        this.structures = structures;
+    }
+
     /** The decorator running on this thread, for the trees that ask its gate ({@link Trees.Handed}). */
     static final ThreadLocal<Decorator> CURRENT = new ThreadLocal<Decorator>();
 
@@ -481,7 +495,12 @@ public final class Decorator {
         // Per kind: 1 allowed, 0 denied, -1 not asked yet.
         int[] gate = this.gateAnswers;
         Arrays.fill(gate, treeGate == null ? 1 : -1);
+        // Not the part below y 0 that an old chunk gets: its structures stand already.
+        StructureStep structures = region.writeTop == Integer.MAX_VALUE ? this.structures : null;
         for (int k = 0; k < STEPS; k++) {
+            if (structures != null) {
+                structures.step(region, cx, cz, k, decorationSeed);
+            }
             Placed[] list = features[k];
             Arrays.fill(chosen, 0, list.length, false);
             for (int b = 0; b < present.length; b++) {

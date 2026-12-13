@@ -88,9 +88,9 @@ public final class BlockCodes {
     private static String[] states = new String[256];
     private static int count;
     /** Per code: the F_* bits (Material properties, fluid, leaves). */
-    private static short[] flags = new short[256];
+    private static final short[] flags = new short[1 << 16];
     /** Per code: its block's index (states of one block share it). */
-    private static int[] blockOf = new int[256];
+    private static final int[] blockOf = new int[1 << 16];
     private static final Map<String, Integer> BLOCKS = new HashMap<>();
 
     public static final int F_NOT_AIR = 1;
@@ -141,21 +141,38 @@ public final class BlockCodes {
         }
         if (count == states.length) {
             states = java.util.Arrays.copyOf(states, count * 2);
-            flags = java.util.Arrays.copyOf(flags, count * 2);
-            blockOf = java.util.Arrays.copyOf(blockOf, count * 2);
         }
         states[count] = state;
         flags[count] = (short) materialFlags(state);
         int bi = state.indexOf('[');
-        String block = bi < 0 ? state : state.substring(0, bi);
-        Integer b = BLOCKS.get(block);
-        if (b == null) {
-            b = BLOCKS.size();
-            BLOCKS.put(block, b);
-        }
-        blockOf[count] = b;
+        blockOf[count] = block(bi < 0 ? state : state.substring(0, bi));
         BY_STATE.put(state, count);
         return count++;
+    }
+
+    private static int block(String name) {
+        Integer b = BLOCKS.get(name);
+        if (b == null) {
+            b = BLOCKS.size();
+            BLOCKS.put(name, b);
+        }
+        return b;
+    }
+
+    /**
+     * The codes from here up are not 1.18.2's: they are 1.12 blocks that data packs' structures placed
+     * ({@code StructureBlocks}), whose world says what each one is.
+     */
+    public static final int RESERVED = 0x4000;
+    /** How many there are (0xFFFF stays free: UpgradeTerrain's "not asked yet"). */
+    public static final int MAX_RESERVED = 0xFFFF - RESERVED;
+    private static final String[] RESERVED_NAMES = new String[MAX_RESERVED];
+
+    /** Gives a reserved code its block: a name no 1.18.2 block has, and its F_* bits. */
+    public static synchronized void reserve(int code, String name, int bits) {
+        RESERVED_NAMES[code - RESERVED] = name;
+        flags[code] = (short) bits;
+        blockOf[code] = block(name);
     }
 
     // Material of the blocks that are not like stone (solid, blocks motion, not replaceable, not liquid).
@@ -277,6 +294,9 @@ public final class BlockCodes {
 
     /** The code's state: block path, then properties sorted by name ("grass_block[snowy=false]"). */
     public static String state(int code) {
+        if (code >= RESERVED && code - RESERVED < MAX_RESERVED && RESERVED_NAMES[code - RESERVED] != null) {
+            return RESERVED_NAMES[code - RESERVED];
+        }
         return code >= 0 && code < count ? states[code] : "code " + code;
     }
 

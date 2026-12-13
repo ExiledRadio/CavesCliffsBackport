@@ -466,9 +466,8 @@ public final class FluidUpdates {
             }
             BlockPos at = pos.toImmutable();
             if (keptWater(world, at, state)) {
-                // postProcessGeneration ticks the block's fluid state, then gives the block its shape. Fluidlogged
-                // API runs the flowing water's tick on the water kept at the position (FluidState.of(state)).
-                Blocks.FLOWING_WATER.updateTick(world, at, Blocks.FLOWING_WATER.getDefaultState(), world.rand);
+                // postProcessGeneration ticks the block's fluid state, then gives the block its shape.
+                tickKept(world, at);
                 ticked++;
                 if (k >= own) {
                     openedTicked++;
@@ -503,6 +502,11 @@ public final class FluidUpdates {
             }
         }
         applied++;
+    }
+
+    /** The tick of water kept in a block: it flows out and the block stays. */
+    public static void tickKept(World world, BlockPos at) {
+        Waterlogging.flow(world, at);
     }
 
     /** A small set of ints (open addressing; 0 is a valid key, kept apart). */

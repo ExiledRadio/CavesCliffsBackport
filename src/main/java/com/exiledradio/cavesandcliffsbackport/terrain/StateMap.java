@@ -47,6 +47,9 @@ public final class StateMap {
     /** Trails &amp; Tales' suspicious sand: its tile gets the desert well table (the only feature that places it). */
     public static final int SUSPICIOUS = 64;
 
+    /** A data pack structure's block with tile entity data ({@link StructureBlocks#tile}). */
+    public static final int PACK = 128;
+
     private IBlockState[] states = new IBlockState[0];
     /** The states that resolved to nothing (air or water instead), for the self-test. */
     public final List<String> unresolved = new ArrayList<>();
@@ -284,7 +287,18 @@ public final class StateMap {
         if (code >= states.length || states[code] == null) {
             resolve(code);
         }
-        return flags[code];
+        return flags[code] & 255;
+    }
+
+    /** Sets a reserved code's block ({@link BlockCodes#RESERVED}). */
+    void put(int code, IBlockState state, int f) {
+        if (code >= states.length) {
+            int n = Math.max(code + 1, Math.min(1 << 16, states.length * 2));
+            states = java.util.Arrays.copyOf(states, n);
+            flags = java.util.Arrays.copyOf(flags, n);
+        }
+        states[code] = state;
+        flags[code] = (byte) f;
     }
 
     /** Resolves every code the core has registered so far (the generator does this once, up front). */
