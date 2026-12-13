@@ -126,6 +126,15 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
      */
     private final boolean modernVegetation;
 
+    /** Data packs' structures, built as each chunk is decorated; null where they are built after. */
+    @Nullable
+    private StructureBlocks packBlocks;
+
+    /** For a Cubic Chunks world, whose structures are built cube by cube. */
+    public void structuresAfterDecoration() {
+        this.pipeline.structures(null);
+    }
+
     /** Time spent writing finished chunks into 1.12 chunks, for the benchmark. */
     public long writeNanos;
     public long chunks;
@@ -245,6 +254,12 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
                 final UpgradeTerrain u = this.upgrade;
                 this.store.upgrading = u::upgrades;
             }
+            if (this.features && !hybrid) {
+                // Before the store's chunks and journal are read: they hold these codes.
+                this.packBlocks = StructureBlocks.open((net.minecraft.world.WorldServer) world, this.states,
+                        new java.io.File(dir, CavesAndCliffsBackport.MOD_ID + "_terrain"));
+                this.pipeline.structures(this.packBlocks);
+            }
             this.store.loadState();
             this.pipeline.setStore(this.store);
             this.store.open(this.pipeline);
@@ -341,6 +356,9 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
             store.close();
         }
         pipeline.shutdown();
+        if (packBlocks != null) {
+            packBlocks.close();
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -832,6 +850,11 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
                 net.minecraft.tileentity.TileEntity sand = suspicious(map.state(code), pos);
                 if (sand != null) {
                     out.tile(pos, sand);
+                }
+            } else if ((lastFlags & StateMap.PACK) != 0) {
+                net.minecraft.tileentity.TileEntity tile = this.packBlocks == null ? null : this.packBlocks.tile(code, pos);
+                if (tile != null) {
+                    out.tile(pos, tile);
                 }
             } else if ((lastFlags & StateMap.HEART) != 0) {
                 net.minecraft.tileentity.TileEntity heart = naturalHeart(map.state(code));

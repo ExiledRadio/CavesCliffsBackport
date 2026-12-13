@@ -196,6 +196,9 @@ final class Vegetation {
     }
 
     private static int kind(int code) {
+        if (code >= RESERVED) {
+            return 0;
+        }
         int[] k = kinds;
         if (code >= k.length) {
             buildKinds();

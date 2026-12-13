@@ -582,6 +582,10 @@ public final class Pipeline {
         decorator.rules(version);
     }
 
+    public void structures(Decorator.StructureStep structures) {
+        decorator.structures(structures);
+    }
+
     public void treeGate(Decorator.TreeGate gate) {
         decorator.treeGate(gate);
     }

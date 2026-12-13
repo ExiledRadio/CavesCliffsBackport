@@ -326,6 +326,11 @@ public final class Region {
         }
     }
 
+    /** Whether the column is in the chunks held. */
+    public boolean canRead(int x, int z) {
+        return Math.abs((x >> 4) - centerX) <= READ && Math.abs((z >> 4) - centerZ) <= READ;
+    }
+
     /** WorldGenRegion.ensureCanWrite: within one chunk of the center. */
     public boolean canWrite(int x, int z) {
         return Math.abs((x >> 4) - centerX) <= 1 && Math.abs((z >> 4) - centerZ) <= 1;

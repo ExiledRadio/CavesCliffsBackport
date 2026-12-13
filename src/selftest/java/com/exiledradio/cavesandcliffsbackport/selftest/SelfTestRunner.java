@@ -98,6 +98,8 @@ public final class SelfTestRunner {
             new GenScanSelfTest(),
             new LichenCensusSelfTest(),
             new StructSnowSelfTest(),
+            new StructureOrderSelfTest("structorder1"),
+            new StructureOrderSelfTest("structorder2"),
             new SpawnLightSelfTest(),
             new ChangesSelfTest(),
             new SmallChangesSelfTest(),
