@@ -5,6 +5,7 @@ import com.exiledradio.backportcore.structure.ScatteredStructure;
 import com.exiledradio.backportcore.structure.StructureSteps;
 import com.exiledradio.backportcore.waterlog.Waterlogging;
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
+import com.exiledradio.cavesandcliffsbackport.terrain.FluidUpdates;
 import com.exiledradio.cavesandcliffsbackport.terrain.ModernTerrain;
 
 import net.minecraft.block.material.Material;
@@ -76,6 +77,20 @@ public final class StructureOrderSelfTest implements SelfTest, SelfTest.ByNameOn
             check.ok(old[1] > 100 && now[1] * 4 < old[1], "few leaves and logs in huts (" + now[1] + ", built after the trees " + old[1] + ")");
             check.ok(now[3] * 10 <= old[3], "trunks in huts (" + now[3] + ", built after the trees " + old[3] + ")");
             check.eq(0, now[4], "roof columns that should have snow and have none");
+            if (Waterlogging.isAvailable()) {
+                // A city's waterlogged stairs where the aquifer marked its water: the tick took the stairs away.
+                BlockPos at = new BlockPos(3300, 200, 3300);
+                world.setBlockState(at.down(), Blocks.STONE.getDefaultState(), 2);
+                Waterlogging.placeWithWater(world, at, Blocks.STONE_STAIRS.getDefaultState(), 2 | 16);
+                FluidUpdates.tickKept(world, at);
+                check.ok(world.getBlockState(at).getBlock() == Blocks.STONE_STAIRS && Waterlogging.hasWaterSource(world, at),
+                        "waterlogged stairs keep their block when their water flows (" + world.getBlockState(at) + ")");
+                int out = 0;
+                for (net.minecraft.util.EnumFacing side : net.minecraft.util.EnumFacing.HORIZONTALS) {
+                    out += world.getBlockState(at.offset(side)).getMaterial() == Material.WATER ? 1 : 0;
+                }
+                check.ok(out > 0, "and it flows out (" + out + " sides)");
+            }
             area(world, 300, 300, 312, 325);
         } else {
             // From 311: the first run's last chunks are populated now, with the ones beside them.
