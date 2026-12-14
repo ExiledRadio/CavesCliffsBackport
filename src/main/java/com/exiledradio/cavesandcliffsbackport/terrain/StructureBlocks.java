@@ -173,7 +173,7 @@ final class StructureBlocks implements Decorator.StructureStep {
         entries.add(e);
         codes.putIfAbsent(e, code);
         BlockCodes.reserve(code, "pack/" + e.state.getBlock().getRegistryName().getPath(), flags(e));
-        int f = (e.water ? StateMap.WATER : 0) | (e.tile != null ? StateMap.PACK : 0);
+        int f = (e.water ? StateMap.WATER : 0) | (e.tile != null || e.state.getBlock().hasTileEntity(e.state) ? StateMap.PACK : 0);
         map.put(code, e.state, f);
         return code;
     }
@@ -204,7 +204,8 @@ final class StructureBlocks implements Decorator.StructureStep {
         if (!water && tile == null) {
             if (ownCount != BlockCodes.count()) {
                 for (int c = ownCount; c < BlockCodes.count(); c++) {
-                    if ((map.flags(c) & ~StateMap.TILE) == 0) {
+                    // Not a TILE one: the terrain makes no tile entity for those (a bed, a chest), and a structure's needs it.
+                    if (map.flags(c) == 0) {
                         own.putIfAbsent(map.state(c), c);
                     }
                 }

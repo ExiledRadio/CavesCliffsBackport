@@ -1,5 +1,7 @@
 # Next version
 
+*   Fixed: red beds and empty chests in data packs' structures were invisible until used. New chunks only.
+*   Glow item frames can be invisible or fixed, as in current Java. Needs Backport Core 1.9.0.
 *   Fixed: azalea leaves and flowering azalea leaves can be waterlogged.
 *   **The ground matches 26.3 block for block**: the 1.18 terrain is computed with 26.x's number precision. Before, about one column in 70,000 was a block higher or lower than in 26.3, enough to change a village built on it. New worlds only: existing worlds keep their terrain, also in new chunks.
 *   **Map mods** show the whole height of Caves & Cliffs worlds, y -64 to 319: Xaero's Minimap and World Map, JourneyMap (5.x and 6.x), VoxelMap and MapWriter. Cave maps below y 0 were black or missing, and ground above y 255 was drawn wrong. Ordinary worlds are mapped as before.
