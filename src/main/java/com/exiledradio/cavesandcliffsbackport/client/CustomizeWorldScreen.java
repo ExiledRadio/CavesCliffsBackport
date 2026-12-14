@@ -1,5 +1,9 @@
 package com.exiledradio.cavesandcliffsbackport.client;
 
+import com.exiledradio.backportcore.CoreConfig;
+import com.exiledradio.backportcore.datapack.NewWorldPacks;
+import com.exiledradio.backportcore.datapack.PackRepository;
+import com.exiledradio.backportcore.datapack.client.NewWorldPacksClient;
 import com.exiledradio.backportcore.settings.BackportSettings;
 import com.exiledradio.backportcore.settings.BiomeWeightsPage;
 import com.exiledradio.backportcore.settings.Family;
@@ -32,7 +36,8 @@ import java.util.Map;
 /**
  * Create World's Customize screen for the Caves &amp; Cliffs world type, in the family's settings look (Backport Core's
  * settings screen): the vanilla preset (Normal, Large Biomes, Amplified), the modded biomes' share, region size and
- * mods when a mod with overworld biomes is installed, and a way to Core's Biome Weights page. What it sets goes into the
+ * mods when a mod with overworld biomes is installed, the data packs with biomes (their on/off is the one of Core's Data
+ * Packs screen), and a way to Core's Biome Weights page. What it sets goes into the
  * world's generator options ({@link WorldOptions}), so each world keeps its own. There is deliberately no temperature,
  * rainfall or land size slider: any of those would change what a seed makes, and seeds match vanilla's.
  */
@@ -53,6 +58,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
     private static final int ID_CANCEL = 2;
     private static final int ID_RESET = 3;
     private static final int ID_WEIGHTS = 4;
+    private static final int ID_PACKS = 5;
     private static final int ID_PRESET = 10;
     private static final int ID_MOD = 100;
 
@@ -62,6 +68,12 @@ public final class CustomizeWorldScreen extends GuiScreen {
     private final Map<String, Integer> mods;
     private final List<String> modIds = new ArrayList<String>();
     private final int color;
+    /** The new world's data packs, or null where Core offers none. */
+    private final NewWorldPacks packs;
+    /** Packs switched here and not yet kept: Done keeps them, Cancel does not. */
+    private final Map<String, Boolean> switched = new java.util.HashMap<String, Boolean>();
+    /** Packs whose files were still being read when the rows were made. */
+    private boolean reading;
 
     private int panelX;
     private int panelW;
@@ -91,6 +103,7 @@ public final class CustomizeWorldScreen extends GuiScreen {
         this.modIds.addAll(found.keySet());
         Family.Member m = Family.get(CavesAndCliffsBackport.MOD_ID);
         this.color = m != null ? m.color : 0xA678F0;
+        this.packs = NewWorldPacksClient.available() && CoreConfig.dataPacks.worldGeneration ? NewWorldPacksClient.packs(parent) : null;
     }
 
     /** WorldType.onCustomizeButton. */
@@ -175,12 +188,49 @@ public final class CustomizeWorldScreen extends GuiScreen {
                 y = add(new ModRow(this.modIds.get(i), ID_MOD + i), y);
             }
         }
+        this.reading = false;
+        if (this.packs != null) {
+            y = add(new Header("cavesandcliffsbackport.customize.packs", "cavesandcliffsbackport.customize.packs.sub"), y);
+            List<PackRepository.Pack> all = new ArrayList<PackRepository.Pack>(this.packs.selected());
+            all.addAll(this.packs.available());
+            all.sort((a, b) -> NewWorldPacks.name(a).compareToIgnoreCase(NewWorldPacks.name(b)));
+            for (PackRepository.Pack p : all) {
+                NewWorldPacks.Biomes biomes = this.packs.biomes(p);
+                if (biomes == null) {
+                    this.reading = true;
+                } else if (!biomes.isEmpty()) {
+                    y = add(new PackRow(p, biomes), y);
+                }
+            }
+            y = add(new PacksRow(), y);
+        }
         if (BackportSettings.page(BiomeWeightsPage.ID) != null) {
             y = add(new Header("cavesandcliffsbackport.customize.weights", "cavesandcliffsbackport.customize.weights.sub"), y);
             y = add(new WeightsRow(), y);
         }
         this.contentHeight = y;
         this.scroll = MathHelper.clamp(this.scroll, 0, Math.max(0, this.contentHeight - (this.listBottom - this.listTop)));
+    }
+
+    @Override
+    public void updateScreen() {
+        super.updateScreen();
+        if (this.reading) {
+            rebuild();
+        }
+    }
+
+    /** Keeps what was switched here in the new world's choice of packs. */
+    private void keepPacks() {
+        for (Map.Entry<String, Boolean> e : this.switched.entrySet()) {
+            PackRepository.Pack p = this.packs.find(e.getKey());
+            if (p != null && e.getValue()) {
+                this.packs.select(p);
+            } else if (p != null) {
+                this.packs.unselect(p);
+            }
+        }
+        this.switched.clear();
     }
 
     private int add(Row r, int y) {
@@ -263,11 +313,13 @@ public final class CustomizeWorldScreen extends GuiScreen {
     protected void actionPerformed(GuiButton button) throws IOException {
         if (button.id == ID_DONE) {
             this.parent.chunkProviderSettingsJson = this.options.write();
+            keepPacks();
             this.mc.displayGuiScreen(this.parent);
         } else if (button.id == ID_CANCEL) {
             this.mc.displayGuiScreen(this.parent);
         } else if (button.id == ID_RESET) {
             this.options = WorldOptions.DEFAULT;
+            this.switched.clear();
             rebuild();
         }
     }
@@ -587,6 +639,98 @@ public final class CustomizeWorldScreen extends GuiScreen {
         @Override
         String info() {
             return I18n.format("cavesandcliffsbackport.customize.mod.info");
+        }
+    }
+
+    /** One data pack with biomes, with the switch Core's Data Packs screen has for it. */
+    final class PackRow extends Row {
+        final PackRepository.Pack pack;
+        final NewWorldPacks.Biomes biomes;
+        final GuiButton toggle = new GuiButton(ID_PACKS, 0, 0, 44, 20, "");
+        final String names;
+
+        PackRow(PackRepository.Pack pack, NewWorldPacks.Biomes biomes) {
+            this.pack = pack;
+            this.biomes = biomes;
+            this.h = 24;
+            StringBuilder b = new StringBuilder();
+            for (List<String> ids : java.util.Arrays.asList(biomes.added, biomes.changed)) {
+                for (String id : ids) {
+                    b.append(b.length() == 0 ? "" : ", ").append(id);
+                }
+            }
+            this.names = b.toString();
+        }
+
+        boolean on() {
+            Boolean now = switched.get(this.pack.id);
+            return now != null ? now : packs.selected().contains(this.pack);
+        }
+
+        @Override
+        void draw(int x, int y, int w, int mouseX, int mouseY, boolean hover, float partialTicks) {
+            if (hover) {
+                Gui.drawRect(x, y + 1, x + w, y + this.h - 1, ROW_HOVER);
+            }
+            Gui.drawRect(x + 8, y, x + 9, y + this.h, LINE);
+            this.toggle.x = x + w - 70;
+            this.toggle.y = y + 2;
+            this.toggle.displayString = I18n.format(on() ? "options.on" : "options.off");
+            this.toggle.drawButton(mc, mouseX, mouseY, partialTicks);
+            int nameW = this.toggle.x - x - 20;
+            fontRenderer.drawString(trim(NewWorldPacks.name(this.pack), nameW), x + 14, y + 3, on() ? TEXT : MUTED);
+            String count = this.biomes.added.isEmpty() ? "" : I18n.format("cavesandcliffsbackport.customize.packs.new", this.biomes.added.size());
+            if (!this.biomes.changed.isEmpty()) {
+                count += (count.isEmpty() ? "" : ", ") + I18n.format("cavesandcliffsbackport.customize.packs.changed", this.biomes.changed.size());
+            }
+            fontRenderer.drawString(trim(count, nameW), x + 14, y + 13, DIM);
+        }
+
+        @Override
+        void click(int mouseX, int mouseY) {
+            if (this.toggle.mousePressed(mc, mouseX, mouseY)) {
+                playClick();
+                switched.put(this.pack.id, !on());
+            }
+        }
+
+        @Override
+        String info() {
+            // On the switch what it does, elsewhere the pack's biomes by name.
+            return this.toggle.isMouseOver() ? I18n.format("cavesandcliffsbackport.customize.packs.info")
+                    : trim(this.names, 2 * (panelW - 12) - 60);
+        }
+    }
+
+    /** Opens Core's Data Packs screen, where packs are added and ordered. */
+    final class PacksRow extends Row {
+        final GuiButton open = new GuiButton(ID_PACKS, 0, 0, 150, 20, "");
+
+        PacksRow() {
+            this.h = 26;
+        }
+
+        @Override
+        void draw(int x, int y, int w, int mouseX, int mouseY, boolean hover, float partialTicks) {
+            this.open.x = x + 6;
+            this.open.y = y + 3;
+            this.open.width = Math.min(180, w - 12);
+            this.open.displayString = I18n.format("cavesandcliffsbackport.customize.packs.open");
+            this.open.drawButton(mc, mouseX, mouseY, partialTicks);
+        }
+
+        @Override
+        void click(int mouseX, int mouseY) {
+            if (this.open.mousePressed(mc, mouseX, mouseY)) {
+                playClick();
+                keepPacks();
+                NewWorldPacksClient.open(parent, CustomizeWorldScreen.this);
+            }
+        }
+
+        @Override
+        String info() {
+            return I18n.format("cavesandcliffsbackport.customize.packs.open.info");
         }
     }
 
