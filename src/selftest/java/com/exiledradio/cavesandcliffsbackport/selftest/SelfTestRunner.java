@@ -114,6 +114,7 @@ public final class SelfTestRunner {
             new FloatingPlantsSelfTest(),
             new FlatSelfTest(),
             new ModCompatSelfTest(),
+            new MapModsSelfTest(),
             new CubicSelfTest("cubic"),
             new CubicSelfTest("cubicreload"),
             new CubicSelfTest("cubicref"),
