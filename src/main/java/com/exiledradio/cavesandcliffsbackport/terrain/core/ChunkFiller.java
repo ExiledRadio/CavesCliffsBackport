@@ -142,8 +142,11 @@ public final class ChunkFiller {
 
     /** Sloped cheese and what is known from it for one column of corners (xi, zi of the chunk's 5 x 5). */
     private void prepareCornerColumn(int xi, int zi) {
-        OverworldNoise noise = this.noise;
-        double jaggedMax = noise.jaggedMax();
+        prepareCornerColumn(xi, zi, 0);
+    }
+
+    /** Only the corners from index {@code from} up; {@link #deepen} adds the rest, for a column asked from the top. */
+    private void prepareCornerColumn(int xi, int zi, int from) {
         int x = baseX + xi * 4;
         int z = baseZ + zi * 4;
         columns.get(x, z, column);
@@ -153,8 +156,16 @@ public final class ChunkFiller {
         columnOffset[xi * 5 + zi] = offset;
         columnFactor[xi * 5 + zi] = factor;
         columnJaggedness[xi * 5 + zi] = jaggedness;
+        cornerValues(xi, zi, from, CORNERS_Y, offset, factor, jaggedness);
+    }
+
+    private void cornerValues(int xi, int zi, int from, int to, double offset, double factor, double jaggedness) {
+        OverworldNoise noise = this.noise;
+        double jaggedMax = noise.jaggedMax();
+        int x = baseX + xi * 4;
+        int z = baseZ + zi * 4;
         int at = corner(xi, zi, 0);
-        for (int yi = 0; yi < CORNERS_Y; yi++) {
+        for (int yi = from; yi < to; yi++) {
             int y = MIN_Y + yi * 8;
             done[at + yi] = 0;
             // From y -40 up the bottom slide leaves the density alone, and the top slide only pulls it
@@ -197,7 +208,7 @@ public final class ChunkFiller {
      * computed (fill's blocks there are the same cell by cell).
      */
     public void baseColumn(int x, int z, char[] out) {
-        int local = startColumn(x, z);
+        int local = startColumn(x, z, 0);
         for (int yi = CELLS_Y - 1; yi >= 0; yi--) {
             fillCellAt(columnXi, columnZi, yi, columnScratch);
         }
@@ -210,10 +221,13 @@ public final class ChunkFiller {
      * nor fluid), or -64 if there is none. Fills cells from the top only until the answer is known.
      */
     public int baseHeight(int x, int z, boolean oceanFloor) {
-        int local = startColumn(x, z);
+        int local = startColumn(x, z, TOP_CORNERS);
         char[] b = columnScratch;
         int at = local * HEIGHT;
         for (int yi = CELLS_Y - 1; yi >= 0; yi--) {
+            if (yi < columnFrom) {
+                deepen(yi);
+            }
             fillCellAt(columnXi, columnZi, yi, b);
             for (int i = yi * 8 + 7; i >= yi * 8; i--) {
                 int code = b[at + i];
@@ -229,7 +243,7 @@ public final class ChunkFiller {
     private int columnZi;
 
     /** Sets up the cell column holding x, z; returns the column's index in the chunk (local x * 16 + local z). */
-    private int startColumn(int x, int z) {
+    private int startColumn(int x, int z, int from) {
         caves = CaveSettings.current();
         if (columnScratch == null) {
             columnScratch = new char[16 * 16 * HEIGHT];
@@ -244,10 +258,28 @@ public final class ChunkFiller {
         columnZi = (z & 15) >> 2;
         for (int xi = columnXi; xi <= columnXi + 1; xi++) {
             for (int zi = columnZi; zi <= columnZi + 1; zi++) {
-                prepareCornerColumn(xi, zi);
+                prepareCornerColumn(xi, zi, from);
             }
         }
+        columnFrom = from;
         return (x & 15) * 16 + (z & 15);
+    }
+
+    /** {@link #baseHeight} starts with the corners from y 128 up (nearly all plain sky), then goes down four at a time. */
+    private static final int TOP_CORNERS = (128 - MIN_Y) / 8;
+    /** The lowest corner of the column asked for that has its values. */
+    private int columnFrom;
+
+    /** Gives the asked column's corners their values down to index {@code yi} and a few under it. */
+    private void deepen(int yi) {
+        int from = Math.max(0, yi - 3);
+        for (int xi = columnXi; xi <= columnXi + 1; xi++) {
+            for (int zi = columnZi; zi <= columnZi + 1; zi++) {
+                int c = xi * 5 + zi;
+                cornerValues(xi, zi, from, columnFrom, columnOffset[c], columnFactor[c], columnJaggedness[c]);
+            }
+        }
+        columnFrom = from;
     }
 
     /** Makes sure the given function group is computed at the cell's 8 corners and loads it into cell[]. */
