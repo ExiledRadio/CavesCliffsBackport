@@ -89,6 +89,13 @@ public final class Check {
         int x = 20000 + 48 * this.nextArea++;
         int z = 20000;
         BlockPos corner = new BlockPos(x, 100, z);
+        // A chunk is decorated once its neighbors exist: load one more each way first, or trees and farms grow back into
+        // the cleared area.
+        for (int cx = (x - 8 >> 4) - 1; cx <= (x + 39 >> 4) + 1; cx++) {
+            for (int cz = (z - 8 >> 4) - 1; cz <= (z + 39 >> 4) + 1; cz++) {
+                this.world.getChunkProvider().provideChunk(cx, cz);
+            }
+        }
         // Clears the whole 48-block cell around it, so a test that strays a few blocks outside its 32x32 area
         // cannot leave blocks behind for a later run's neighboring test.
         for (int dx = -8; dx < 40; dx++) {
