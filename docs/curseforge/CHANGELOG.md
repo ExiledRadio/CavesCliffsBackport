@@ -1,5 +1,7 @@
 # Next version
 
+*   Fixed: red beds and empty chests in data packs' structures were invisible until used. New chunks only.
+*   Glow item frames can be invisible or fixed, as in current Java. Needs Backport Core 1.9.0.
 *   Fixed: azalea leaves and flowering azalea leaves can be waterlogged.
 
 # 1.4.6
