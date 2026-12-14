@@ -1,21 +1,22 @@
-# Next version
+# 1.5.0
 
-*   **Fixed a server crash (StackOverflowError) in worlds with 1.18's caves under 1.12's terrain**: a large lava lake under water turned to obsidian in one endless chain, as soon as anything near it changed. Lava right under water is now obsidian from the start in new chunks, as in current Java, and lakes in existing chunks harden safely.
-*   Fixed: red beds and empty chests in data packs' structures were invisible until used. New chunks only.
-*   Glow item frames can be invisible or fixed, as in current Java. Needs Backport Core 1.9.0.
-*   Fixed: azalea leaves and flowering azalea leaves can be waterlogged.
-*   **The ground matches 26.3 block for block**: the 1.18 terrain is computed with 26.x's number precision. Before, about one column in 70,000 was a block higher or lower than in 26.3, enough to change a village built on it. New worlds only: existing worlds keep their terrain, also in new chunks.
-*   **Map mods** show the whole height of Caves & Cliffs worlds, y -64 to 319: Xaero's Minimap (23.4.0 to 26.6.0) and World Map (1.30.0 to 1.47.0), JourneyMap (5.5.2 to 6.0.12), VoxelMap (1.9.27 to 1.17.1) and MapWriter (2.8.17 and 2.8.18). Cave maps below y 0 were black or missing, and ground above y 255 was drawn wrong. Ordinary worlds are mapped as before.
-*   Places mapped with an older version are corrected when you visit them again.
-
-# 1.4.6
-
-*   **Data packs' structures** (with Backport Core 1.9.0) are built as 26.x builds them in Caves & Cliffs worlds: before the trees, plants and snow of their chunk. No more trees and leaves inside houses, and snow lies on their roofs. New chunks only.
-*   Trees turn the dirt paths of data packs' structures under their leaves into dirt, as in current Java (with Backport Core 1.9.0). New chunks only.
-*   Waterlogged blocks in underground lakes, such as an ancient city's stairs, no longer turn into plain water when the lake starts to flow (worlds without Fluidlogged API). New chunks only.
-*   Works with Pulsar Lighting Engine (0.7.6 and later): Pulsar lights the whole height of Caves & Cliffs worlds, y -64 to 319. Fixed a crash when a mob checked the light below y 0, such as Alex's Mobs' cockroach spawning ("Index -2 out of bounds for length 24").
-*   Works with the shader mods Actinium (beta 0.1.x) and AUSM (1.0.9): Actinium draws the whole height of Caves & Cliffs worlds, y -64 to 319, and AUSM rebuilds the right sections of a chunk when it loads.
-*   **Botania**: its mystical flowers and glimmering mushrooms generate again in the vanilla biomes of Caves & Cliffs worlds (none did, so Botania could not be started there). New chunks only. Below y 0, flowers keep the spreader or pool they were bound to, the Eye of the Flügel teleports to a spot it was bound to, Luminizers carry ender pearls and show their path, the Lens of the Bore with warp sends drops to its spreader, and glimmering mushrooms stay put (also above y 255). The Orechid turns deepslate into deepslate ores, as in Botania for 1.18 and later. Raw ores keep their ore dictionary names with Botania installed (it never needed them off); an existing config keeps "botania" in deepslate.rawOreOreNames until it is removed there.
+*   **The ground matches 26.3 block for block** in 1.18 terrain. About one column in 70,000 was a block too high or too low, enough to change a village built on it. New worlds only: existing worlds keep their terrain, also in new chunks.
+*   **Map mods** show the whole height, y -64 to 319: Xaero's Minimap (23.4.0 to 26.6.0) and World Map (1.30.0 to 1.47.0), JourneyMap (5.5.2 to 6.0.12), VoxelMap (1.9.27 to 1.17.1) and MapWriter (2.8.17 and 2.8.18). Cave maps below y 0 were black or missing. Places you mapped before are corrected when you visit them again.
+*   **Data packs' dimensions** can reach from y -64 to 319.
+*   **Data packs' structures** are built before the trees, plants and snow of their chunk, as in current Java. No trees or leaves inside houses, and snow lies on their roofs. New chunks only.
+*   Works with Pulsar Lighting Engine (0.7.6 and later) from y -64 to 319. Fixed a crash when a mob checked the light below y 0, such as Alex's Mobs' cockroach ("Index -2 out of bounds for length 24").
+*   Works with the shader mods Actinium (beta 0.1.x) and AUSM (1.0.9) from y -64 to 319.
+*   **Botania**: mystical flowers and glimmering mushrooms generate in the vanilla biomes of Caves & Cliffs worlds. There were none, so Botania could not be started there. New chunks only.
+*   Botania below y 0: flowers stay bound to their spreader or pool, glimmering mushrooms stay put, and the Eye of the Flügel, Luminizers and the Lens of the Bore work. The Orechid turns deepslate into deepslate ores.
+*   Raw ores keep their ore dictionary names with Botania installed. An existing config keeps `botania` in `deepslate.rawOreOreNames` until you remove it.
+*   **Recurrent Complex**: structures that sit on bedrock, such as RLCraft's underground towns and dungeons, generate at the world's bottom, y -64, instead of just above y 0. New chunks only.
+*   **Fixed a server crash** (StackOverflowError) in worlds with 1.18's caves under 1.12's terrain: a large lava lake under water turned to obsidian in one endless chain.
+*   The Customize World screen lists the data packs that add biomes, and turns them on or off. A pack with its own Overworld is used instead of mods' biomes.
+*   Glow item frames can be invisible or fixed, as in current Java.
+*   Resource packs that replace only `spyglass.json` change the spyglass in your hand again.
+*   Fixed: azalea leaves and flowering azalea leaves could not be waterlogged.
+*   Fixed: waterlogged blocks in underground lakes, such as an ancient city's stairs, turned into plain water when the lake started to flow (worlds without Fluidlogged API). New chunks only.
+*   Needs Backport Core 1.9.0 or later.
 
 # 1.4.5
 
