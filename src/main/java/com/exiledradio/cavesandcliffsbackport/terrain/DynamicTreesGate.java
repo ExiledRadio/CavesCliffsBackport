@@ -131,7 +131,9 @@ final class DynamicTreesGate implements Decorator.TreeGate {
                 BlockPos pos = (BlockPos) t[0];
                 java.util.Random r = new java.util.Random(this.world.getSeed() ^ pos.toLong());
                 if (t.length < 3) {
-                    DynamicTrees.grow(this.world, pos, r, (String) t[1]);
+                    String species = (String) t[1];
+                    com.exiledradio.backportcore.structure.TreePaths.during(this.world, pos,
+                            () -> DynamicTrees.grow(this.world, pos, r, species));
                 } else if (LushCaveGenerator.growDynamicAzalea(this.world, pos, r)) {
                     // A root system's tree grew: its rooted dirt down to the cave and hanging roots, inside the
                     // populating chunk's 32x32 window (the tree's spot is in its middle 16x16).

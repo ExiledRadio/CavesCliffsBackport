@@ -5,6 +5,7 @@
 # 1.4.6
 
 *   **Data packs' structures** (with Backport Core 1.9.0) are built as 26.x builds them in Caves & Cliffs worlds: before the trees, plants and snow of their chunk. No more trees and leaves inside houses, and snow lies on their roofs. New chunks only.
+*   Trees turn the dirt paths of data packs' structures under their leaves into dirt, as in current Java (with Backport Core 1.9.0). New chunks only.
 *   Waterlogged blocks in underground lakes, such as an ancient city's stairs, no longer turn into plain water when the lake starts to flow (worlds without Fluidlogged API). New chunks only.
 *   Works with Pulsar Lighting Engine (0.7.6 and later): Pulsar lights the whole height of Caves & Cliffs worlds, y -64 to 319. Fixed a crash when a mob checked the light below y 0, such as Alex's Mobs' cockroach spawning ("Index -2 out of bounds for length 24").
 *   Works with the shader mods Actinium (beta 0.1.x) and AUSM (1.0.9): Actinium draws the whole height of Caves & Cliffs worlds, y -64 to 319, and AUSM rebuilds the right sections of a chunk when it loads.
