@@ -132,12 +132,19 @@ public final class HeightHooks {
             boolean other = !ours && com.exiledradio.cavesandcliffsbackport.upgrade.WorldUpgrade.of(world) == null
                     && com.exiledradio.cavesandcliffsbackport.upgrade.WorldUpgrade.hybridType(info.getTerrainType())
                     && !hasRegions(dir);
-            min = ours || other ? HeightLayout.EXTENDED_MIN_Y : 0;
-            max = ours || other ? HeightLayout.EXTENDED_MAX_Y : 256;
+            boolean pack = PackHeights.wants(0) && !hasRegions(dir);
+            other &= !pack;
+            min = ours || other || pack ? HeightLayout.EXTENDED_MIN_Y : 0;
+            max = ours || other || pack ? HeightLayout.EXTENDED_MAX_Y : 256;
             NBTTagCompound tag = new NBTTagCompound();
             tag.setInteger("MinY", min);
             tag.setInteger("MaxY", max);
+            if (pack) {
+                // Made by a data pack, and extended for it: stays so whatever the world type says.
+                tag.setBoolean("Pack", true);
+            }
             write(file, tag);
+            saved = tag;
             if (other) {
                 com.exiledradio.cavesandcliffsbackport.upgrade.WorldUpgrade.startHybrid(world, dir);
             }
@@ -146,7 +153,7 @@ public final class HeightHooks {
                 com.exiledradio.cavesandcliffsbackport.upgrade.WorldUpgrade.of(world);
         boolean hybrid = up != null && up.hybrid();
         boolean extended = min == HeightLayout.EXTENDED_MIN_Y && max == HeightLayout.EXTENDED_MAX_Y;
-        if (extended && (ours || hybrid)) {
+        if (extended && (ours || hybrid || saved.getBoolean("Pack"))) {
             extend(world);
             if (Heights.isExtended(world)) {
                 CavesAndCliffsBackport.LOGGER.info("Extended height: this world runs from y {} to {}.", min, max - 1);

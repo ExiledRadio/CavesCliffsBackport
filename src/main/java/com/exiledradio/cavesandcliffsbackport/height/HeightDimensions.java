@@ -110,7 +110,8 @@ public final class HeightDimensions {
         File dimDir = dimensionDirectory(world.provider, saveDir);
         File file = new File(new File(dimDir, "data"), HeightHooks.DATA_FILE);
         NBTTagCompound saved = HeightHooks.readData(file);
-        boolean listed = isListed(dim);
+        boolean pack = PackHeights.wants(dim);
+        boolean listed = isListed(dim) || pack;
         String name = name(world.provider);
         boolean extended;
         if (saved != null && saved.hasKey("MinY") && saved.hasKey("MaxY")) {
@@ -134,8 +135,8 @@ public final class HeightDimensions {
             String refusal = refusal(world, dimDir);
             extended = refusal == null;
             if (!extended) {
-                CavesAndCliffsBackport.LOGGER.warn("Extended height: {} is in height.dimensions but keeps y 0 to 255: {}.",
-                        name, refusal);
+                CavesAndCliffsBackport.LOGGER.warn("Extended height: {} is in {} but keeps y 0 to 255: {}.",
+                        name, pack ? "a data pack" : "height.dimensions", refusal);
             }
             NBTTagCompound tag = new NBTTagCompound();
             tag.setInteger("MinY", extended ? HeightLayout.EXTENDED_MIN_Y : 0);
@@ -155,8 +156,9 @@ public final class HeightDimensions {
             EXTENDED.add(dim);
         }
         // Once a session: other mods' dimensions unload when empty and load again on every visit.
-        infoOnce("runs " + dim, "Extended height: {} runs from y {} to {} (its own terrain from y 0 to 255, "
-                + "empty below and above).", name, Heights.minY(world), Heights.topY(world));
+        infoOnce("runs " + dim, pack ? "Extended height: {} runs from y {} to {}, for its data pack."
+                : "Extended height: {} runs from y {} to {} (its own terrain from y 0 to 255, empty below and above).",
+                name, Heights.minY(world), Heights.topY(world));
         HeightDimensionsPacket.broadcast();
     }
 
@@ -225,7 +227,13 @@ public final class HeightDimensions {
             ids.addAll(EXTENDED);
         }
         if (HeightContent.allowed()) {
-            for (int dim : listed()) {
+            Set<Integer> maybe = new LinkedHashSet<Integer>(listed());
+            for (int dim : DimensionManager.getStaticDimensionIDs()) {
+                if (dim != 0 && PackHeights.wants(dim)) {
+                    maybe.add(dim);
+                }
+            }
+            for (int dim : maybe) {
                 if (DimensionManager.getWorld(dim) == null && willBeExtended(dim)) {
                     ids.add(dim);
                 }
