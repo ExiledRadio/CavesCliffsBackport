@@ -306,6 +306,11 @@ public final class BlockCodes {
         return c == null ? -1 : c;
     }
 
+    public static boolean isDirtPath(int code) {
+        // No 1.18 feature makes a path: a structure's is a reserved code, named for 1.12.2's block.
+        return code >= RESERVED && "pack/grass_path".equals(name(code)) || "dirt_path".equals(name(code));
+    }
+
     /** The code's block (state() without properties). */
     public static String name(int code) {
         String s = state(code);

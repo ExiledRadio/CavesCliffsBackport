@@ -3,6 +3,7 @@ package com.exiledradio.cavesandcliffsbackport.selftest;
 import com.exiledradio.backportcore.structure.DataStructures;
 import com.exiledradio.backportcore.structure.ScatteredStructure;
 import com.exiledradio.backportcore.structure.StructureSteps;
+import com.exiledradio.backportcore.structure.TreePaths;
 import com.exiledradio.backportcore.waterlog.Waterlogging;
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.terrain.FluidUpdates;
@@ -11,6 +12,7 @@ import com.exiledradio.cavesandcliffsbackport.terrain.ModernTerrain;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItemFrame;
+import net.minecraft.init.Biomes;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -21,7 +23,9 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 /**
  * Data packs' structures in the 1.18 terrain are built in their decoration step, as 26.4 builds them ({@code sh
@@ -62,6 +66,22 @@ public final class StructureOrderSelfTest implements SelfTest, SelfTest.ByNameOn
         if (phase.equals("structorder1")) {
             area(world, 200, 200, 225, 225);
             int[] now = survey(check, world, huts, 200, 200, 225, 225, true);
+            // Squares of path among a jungle's bushes, whose leaves lie on the ground.
+            BlockPos jungle = world.getBiomeProvider().findBiomePosition(0, 0, 6000, Collections.singletonList(Biomes.JUNGLE), new Random(1));
+            if (!check.ok(jungle != null, "a jungle within 6,000 blocks")) {
+                return;
+            }
+            int jx = jungle.getX() >> 4;
+            int jz = jungle.getZ() >> 4;
+            area(world, jx - 8, jz - 8, jx + 8, jz + 8);
+            // What the trees marked is done once a chunk and those around it are populated.
+            FluidUpdates.run(world);
+            int[] paths = walks(world, jx - 8, jz - 8, jx + 8, jz + 8);
+            CavesAndCliffsBackport.LOGGER.info("STRUCTORDER right under a tree's leaves or logs: {} paths, {} dirt; {} other paths",
+                    paths[0], paths[1], paths[2]);
+            // A path under a crown that hung in from a chunk done before it stays a path, as in 26.4.
+            check.ok(paths[1] > 40 && paths[0] * 2 < paths[1] && paths[2] > 100,
+                    "a tree makes the path under it dirt (" + paths[1] + " did, " + paths[0] + " not, " + paths[2] + " in the open)");
             StructureSteps.setEarly(false);
             int[] old;
             try {
@@ -98,6 +118,42 @@ public final class StructureOrderSelfTest implements SelfTest, SelfTest.ByNameOn
             int[] now = survey(check, world, huts, 300, 300, 325, 325, true);
             check.ok(now[5] > 0, "huts across the two runs' border (" + now[5] + ")");
         }
+    }
+
+    /** @return in the squares of path: paths right under a tree, dirt right under one, other paths */
+    private static int[] walks(WorldServer world, int x0, int z0, int x1, int z1) {
+        int[] out = new int[3];
+        DataStructures.Generator walks = (DataStructures.Generator) ScatteredStructure.of(world, "ccst_order:a_walk");
+        for (int cx = x0 + 2; cx <= x1 - 2; cx++) {
+            for (int cz = z0 + 2; cz <= z1 - 2; cz++) {
+                DataStructures.Start start = walks.startAt(world, cx, cz);
+                if (start == null || start.pieces().isEmpty()) {
+                    continue;
+                }
+                StructureBoundingBox b = start.pieces().get(0).getBoundingBox();
+                for (int x = b.minX; x <= b.maxX; x++) {
+                    for (int z = b.minZ; z <= b.maxZ; z++) {
+                        for (int y = world.getHeight(x, z); y > 40; y--) {
+                            BlockPos at = new BlockPos(x, y, z);
+                            IBlockState st = world.getBlockState(at);
+                            boolean under = TreePaths.tree(world.getBlockState(at.up()));
+                            if (st.getBlock() == Blocks.GRASS_PATH) {
+                                out[under ? 0 : 2]++;
+                                break;
+                            }
+                            if (st.getBlock() == Blocks.DIRT) {
+                                out[1] += under && world.getBlockState(at.up()).getMaterial() == Material.LEAVES ? 1 : 0;
+                                break;
+                            }
+                            if (st.getMaterial().blocksMovement() && !TreePaths.tree(st)) {
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     /** @return huts, wood and leaves in them, huts with any, trunks, uncovered columns, huts across x chunk 313 */

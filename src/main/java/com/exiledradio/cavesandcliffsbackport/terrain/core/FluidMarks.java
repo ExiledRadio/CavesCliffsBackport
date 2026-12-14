@@ -60,6 +60,9 @@ public final class FluidMarks {
                 keep = exposed(blocks, north, south, west, east, lx, lz, i, code == BlockCodes.LAVA);
             } else if (Marks.kind(e) == Marks.TICK) {
                 keep = false;
+            } else if (BlockCodes.isDirtPath(code)) {
+                // A tree grew over it (Trees.updateShape).
+                keep = true;
             } else if ((f & BlockCodes.F_POST) != 0 || (f & BlockCodes.F_BLOCKS_MOTION) == 0) {
                 keep = !BlockCodes.isAir(code);
             } else {

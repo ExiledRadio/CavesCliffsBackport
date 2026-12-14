@@ -2800,6 +2800,11 @@ final class Trees {
         if (pale >= 0) {
             return pale;
         }
+        if (dir == 1 && (flags(neighbor) & F_SOLID) != 0 && isDirtPath(state)) {
+            // PathBlock: a solid block over it schedules the tick that makes it dirt, once the chunk is in the world.
+            level.mark(x, y, z, Marks.POST);
+            return state;
+        }
         if (dir == 1) {
             // SnowyDirtBlock: snowy follows the block above.
             boolean snow = sameBlock(neighbor, SurfaceFeatures.SNOW) || neighbor == SNOW_BLOCK || neighbor == POWDER_SNOW;

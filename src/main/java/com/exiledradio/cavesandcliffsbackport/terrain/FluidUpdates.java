@@ -4,6 +4,8 @@ import com.exiledradio.backportcore.waterlog.Waterlogging;
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.FluidMarks;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.Marks;
+import com.exiledradio.backportcore.structure.TreePaths;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBush;
 import net.minecraft.block.BlockDynamicLiquid;
@@ -478,7 +480,10 @@ public final class FluidUpdates {
             if (Marks.kind(e) != Marks.POST || state.getMaterial() == Material.AIR) {
                 continue;
             }
-            if (block instanceof BlockBush) {
+            if (block == Blocks.GRASS_PATH) {
+                // A tree grew over the path: its tick makes it dirt. No updates: they would turn the next covered path.
+                TreePaths.turn(world, at);
+            } else if (block instanceof BlockBush) {
                 if (!((BlockBush) block).canBlockStay(world, at, state)) {
                     world.setBlockState(at, Blocks.AIR.getDefaultState(), 2);
                 }

@@ -83,6 +83,21 @@ def main():
         "worldgen/structure_set/huts.json": {"placement": {"type": "minecraft:random_spread", "salt": 7, "separation": 1, "spacing": 3},
                                              "structures": [{"structure": NS + ":hut", "weight": 1}]},
     }
+    # A 9 x 9 square of dirt path in the ground, built before the huts (registry order: a_walk, hut).
+    walk = {"DataVersion": 4671, "size": [9, 1, 9], "palette": [{"Name": "minecraft:dirt_path"}], "entities": [],
+            "blocks": [{"pos": [x, 0, z], "state": 0} for x in range(9) for z in range(9)]}
+    buf = io.BytesIO()
+    buf.write(b"\x0a")
+    text(buf, "")
+    payload(buf, walk)
+    files["structure/a_walk.nbt"] = gzip.compress(buf.getvalue(), mtime=0)
+    files["worldgen/template_pool/a_walk.json"] = {"fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {
+        "element_type": "minecraft:single_pool_element", "location": NS + ":a_walk", "projection": "terrain_matching",
+        "processors": {"processors": []}}}]}
+    files["worldgen/structure/a_walk.json"] = dict(files["worldgen/structure/hut.json"], start_pool=NS + ":a_walk")
+    files["worldgen/structure_set/a_walks.json"] = {
+        "placement": {"type": "minecraft:random_spread", "salt": 8, "separation": 1, "spacing": 2},
+        "structures": [{"structure": NS + ":a_walk", "weight": 1}]}
     for name, content in files.items():
         path = os.path.join(data, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)

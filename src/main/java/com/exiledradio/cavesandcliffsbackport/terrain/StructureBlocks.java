@@ -5,6 +5,7 @@ import com.exiledradio.backportcore.structure.StructureSteps;
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.BlockCodes;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.Decorator;
+import com.exiledradio.cavesandcliffsbackport.terrain.core.Marks;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.Pipeline;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.Region;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.XoroRandom;
@@ -305,6 +306,11 @@ final class StructureBlocks implements Decorator.StructureStep {
         Target(Region region, long decorationSeed) {
             this.region = region;
             this.decorationSeed = decorationSeed;
+        }
+
+        @Override
+        public void treeOverPath(int x, int y, int z) {
+            region.mark(x, y, z, Marks.POST);
         }
 
         @Override
