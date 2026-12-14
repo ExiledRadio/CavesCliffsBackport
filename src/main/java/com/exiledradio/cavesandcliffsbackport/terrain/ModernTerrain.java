@@ -48,10 +48,10 @@ public final class ModernTerrain {
     /** The world's own settings (its generator options: the Customize screen's preset and modded biomes). */
     final WorldOptions options;
 
-    private ModernTerrain(long seed, int editions, WorldOptions options) {
+    private ModernTerrain(long seed, int editions, WorldOptions options, boolean floatTerrain) {
         this.editions = editions;
         this.options = options;
-        this.noise = new OverworldNoise(seed, editions, options.preset);
+        this.noise = new OverworldNoise(seed, editions, options.preset, floatTerrain);
         this.climate = weightedClimate(this.noise, editions);
         this.map = new BiomeMap();
         this.map.modded(ModdedBiomes.create(seed, this.noise, this.climate, options));
@@ -118,7 +118,7 @@ public final class ModernTerrain {
             if (editions < 0) {
                 return null;
             }
-            t = new ModernTerrain(world.getSeed(), editions, options(world));
+            t = new ModernTerrain(world.getSeed(), editions, options(world), floatTerrain(world.getSaveHandler().getWorldDirectory()));
             WORLDS.put(world, t);
         }
         return t;
@@ -215,6 +215,30 @@ public final class ModernTerrain {
     // ---------------------------------------------------------------------------------------------
     // The choice, saved
 
+    /**
+     * The saved key for the terrain's arithmetic: "26.3" for its floats ({@link OverworldNoise}); no key in a world made
+     * before them, which keeps 1.18.2's doubles, so its new chunks still join its old ones block for block.
+     */
+    private static final String NOISE = "Noise";
+    private static final String NOISE_263 = "26.3";
+
+    /** Whether the world saved in dir computes its terrain in 26.3's floats; after {@link #decide} made its choice. */
+    public static boolean floatTerrain(@Nullable File dir) {
+        if (dir == null) {
+            return true;
+        }
+        File file = new File(new File(dir, "data"), DATA_FILE);
+        if (!file.isFile()) {
+            return true;
+        }
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+            return NOISE_263.equals(CompressedStreamTools.readCompressed(in).getString(NOISE));
+        } catch (java.io.IOException e) {
+            CavesAndCliffsBackport.LOGGER.error("Could not read {}; this world's terrain is computed as 1.18.2's.", file, e);
+            return false;
+        }
+    }
+
     private static final String DATA_FILE = CavesAndCliffsBackport.MOD_ID + "_terrain.dat";
 
     /**
@@ -226,6 +250,7 @@ public final class ModernTerrain {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setString("Terrain", "1.18");
         tag.setString("Biomes", Editions.name(installedEditions()));
+        tag.setString(NOISE, NOISE_263);
         file.getParentFile().mkdirs();
         try (java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
             CompressedStreamTools.writeCompressed(tag, out);
@@ -350,6 +375,7 @@ public final class ModernTerrain {
             tag.setString("Terrain", old ? "1.12" : "1.18");
             if (!old) {
                 tag.setString("Biomes", Editions.name(editions));
+                tag.setString(NOISE, NOISE_263);
                 if (editions != Editions.NONE) {
                     CavesAndCliffsBackport.LOGGER.info("1.18 terrain with {}'s biomes (the installed backports have their "
                             + "blocks).", Editions.name(editions));

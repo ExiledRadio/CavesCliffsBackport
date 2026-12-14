@@ -78,6 +78,8 @@ public final class ChunkFiller {
     public ChunkFiller(OverworldNoise noise, ColumnCache columns) {
         this.noise = noise;
         this.columns = columns;
+        this.floats = noise.floats != null;
+        this.interpolated = floats ? new float[F_NOODLE_B + 1][4 * 4 * 8] : null;
         this.surface = columns::preliminarySurfaceLevel;
         this.aquifer = new Aquifer(noise, columns);
     }
@@ -266,7 +268,11 @@ public final class ChunkFiller {
                             ? noise.slopedCheese(x, y, z, columnOffset[column], columnFactor[column], columnJaggedness[column])
                             : sloped[c];
                         double main = noise.mainDensity(x, y, z, v, caves);
-                        corners[F_MAIN][c] = blender == null ? main : blender.blendDensity(x, y, z, main);
+                        if (blender != null) {
+                            main = blender.blendDensity(x, y, z, main);
+                        }
+                        // 26.3 scales the corners, 1.18.2 the interpolated value (OverworldNoise.finalDensity).
+                        corners[F_MAIN][c] = floats ? (double) ((float) main * 0.64F) : main;
                         break;
                     }
                     case DONE_NOODLE_TOGGLE:
@@ -307,6 +313,65 @@ public final class ChunkFiller {
                 load(F_VEIN_B);
                 break;
         }
+    }
+
+    /** 26.3's float terrain ({@link OverworldNoise#floats}); interpolated holds the cell's values, per function. */
+    private final boolean floats;
+    private final float[][] interpolated;
+
+    /**
+     * 26.3's InterpolatedFunction over the cell, into interpolated[f] at (dx * 4 + dz) * 8 + dy: Z, then X, then up the
+     * column by adding one step at a time.
+     */
+    private void interpolate(int f) {
+        double[] c = cell;
+        int o = f * 8;
+        float[] out = interpolated[f];
+        float v000 = (float) c[o];
+        float v100 = (float) c[o + 1];
+        float v010 = (float) c[o + 2];
+        float v110 = (float) c[o + 3];
+        float v001 = (float) c[o + 4];
+        float v101 = (float) c[o + 5];
+        float v011 = (float) c[o + 6];
+        float v111 = (float) c[o + 7];
+        for (int dz = 0; dz < 4; dz++) {
+            float tz = (float) dz * 0.25F;
+            float v00 = v000 + tz * (v001 - v000);
+            float v01 = v010 + tz * (v011 - v010);
+            float v10 = v100 + tz * (v101 - v100);
+            float v11 = v110 + tz * (v111 - v110);
+            for (int dx = 0; dx < 4; dx++) {
+                float tx = (float) dx * 0.25F;
+                float low = v00 + tx * (v10 - v00);
+                float high = v01 + tx * (v11 - v01);
+                float step = (high - low) * 0.125F;
+                float value = low;
+                int at = (dx * 4 + dz) * 8;
+                for (int dy = 0; dy < 8; dy++) {
+                    out[at + dy] = value;
+                    value += step;
+                }
+            }
+        }
+    }
+
+    /** Everything densityF reads for the cell. */
+    private void interpolate(boolean noodles) {
+        interpolate(F_MAIN);
+        if (noodles) {
+            interpolate(F_NOODLE);
+            interpolate(F_NOODLE_THICKNESS);
+            interpolate(F_NOODLE_A);
+            interpolate(F_NOODLE_B);
+        }
+    }
+
+    /** final_density at a block of the cell (at: its index in interpolated), in 26.3's floats. */
+    private double densityF(int at, boolean noodles) {
+        float noodle = noodles ? FloatTerrain.noodleDensity(interpolated[F_NOODLE][at], interpolated[F_NOODLE_THICKNESS][at],
+            interpolated[F_NOODLE_A][at], interpolated[F_NOODLE_B][at]) : 64.0F;
+        return (double) FloatTerrain.finalDensity(interpolated[F_MAIN][at], noodle);
     }
 
     private void load(int f) {
@@ -436,6 +501,10 @@ public final class ChunkFiller {
             }
         }
         emptyNoodlesPending = empty;
+        boolean floats = this.floats;
+        if (floats && !empty) {
+            interpolate(noodles);
+        }
         boolean emptyVeinsChecked = false;
         double c0 = c[0];
         double c1 = c[1];
@@ -472,11 +541,16 @@ public final class ChunkFiller {
                                 if (noodles) {
                                     need(DONE_NOODLE);
                                 }
+                                if (floats) {
+                                    interpolate(noodles);
+                                }
                             }
-                            code = aquifer.full(x, y, z, density(b0 + tz * (b1 - b0), noodles, tx, ty, tz));
+                            code = aquifer.full(x, y, z, floats ? densityF((dx * 4 + dz) * 8 + dy, noodles)
+                                : density(b0 + tz * (b1 - b0), noodles, tx, ty, tz));
                         }
                     } else {
-                        code = aquifer.computeSubstance(x, y, z, density(b0 + tz * (b1 - b0), noodles, tx, ty, tz));
+                        code = aquifer.computeSubstance(x, y, z, floats ? densityF((dx * 4 + dz) * 8 + dy, noodles)
+                            : density(b0 + tz * (b1 - b0), noodles, tx, ty, tz));
                     }
                     if (code < 0) {
                         if (empty && inVeinRange && !emptyVeinsChecked) {
@@ -527,6 +601,10 @@ public final class ChunkFiller {
         double c5 = c[5];
         double c6 = c[6];
         double c7 = c[7];
+        boolean floats = this.floats;
+        if (floats) {
+            interpolate(noodles);
+        }
         Beardifier beard = this.beard;
         boolean plateau = beard.hasPlateau();
         for (int dx = 0; dx < 4; dx++) {
@@ -544,7 +622,8 @@ public final class ChunkFiller {
                 for (int dz = 0; dz < 4; dz++) {
                     int z = cellZ + dz;
                     double tz = (double) dz / 4.0D;
-                    double d = density(b0 + tz * (b1 - b0), noodles, tx, ty, tz);
+                    double d = floats ? densityF((dx * 4 + dz) * 8 + dy, noodles)
+                        : density(b0 + tz * (b1 - b0), noodles, tx, ty, tz);
                     int code;
                     if (plateau) {
                         double levelled = beard.level(x, y, z, d, surface);
@@ -560,7 +639,7 @@ public final class ChunkFiller {
                             code = AIR;
                         }
                     } else {
-                        d += beard.compute(x, y, z);
+                        d = floats ? (double) ((float) d + (float) beard.compute(x, y, z)) : d + beard.compute(x, y, z);
                         code = aquifer.computeSubstance(x, y, z, d);
                     }
                     if (code < 0) {
@@ -647,6 +726,8 @@ public final class ChunkFiller {
 
         /** 1.19's aquifer ({@link Editions#newerAquifers}). */
         private final boolean newer;
+        /** 26.3's arithmetic ({@link OverworldNoise#floats}). */
+        private final boolean floats;
         /** The neighbors computeFluid reads, in its version's order. */
         private final int[][] sampling;
         /** The chunk's first quart, for NoiseChunk's flat caches (1.19's deep dark test reads two of them). */
@@ -658,6 +739,7 @@ public final class ChunkFiller {
         Aquifer(OverworldNoise noise, ColumnCache columns) {
             this.noise = noise;
             this.columns = columns;
+            this.floats = noise.floats != null;
             this.newer = Editions.newerAquifers(noise.editions);
             this.sampling = Editions.from120(noise.editions) ? SURFACE_SAMPLING_OFFSETS_IN_CHUNKS_120
                     : SURFACE_SAMPLING_OFFSETS_IN_CHUNKS;
@@ -1126,7 +1208,7 @@ public final class ChunkFiller {
             int j2 = Math.floorDiv(y, 40);
             int k2 = Math.floorDiv(z, 16);
             int l2 = j2 * 40 + 20;
-            double d0 = noise.spread(i2, j2, k2) * 10.0D;
+            double d0 = noise.spread10(i2, j2, k2);
             int j3 = floor(d0 / 3.0D) * 3;
             int k3 = l2 + j3;
             int l3 = Math.min(minSurface, k3);
@@ -1151,6 +1233,17 @@ public final class ChunkFiller {
             int qx = (x >> 2) - firstQuartX;
             int qz = (z >> 2) - firstQuartZ;
             double[] c = deepDarkColumn;
+            if (floats) {
+                // 26.3 reads both at the block itself. Where the quart's erosion is well clear of the region's, so is
+                // the block's: it changes by hundredths at most over 3 blocks.
+                columns.get(x, z, c);
+                if (c[OverworldNoise.COL_EROSION] > -0.15D) {
+                    return false;
+                }
+                noise.column(x, z, c, 0, deepDarkPoint);
+                return -0.225F - (float) c[OverworldNoise.COL_EROSION] > 0.0F
+                        && (float) noise.depthAt(y, c[OverworldNoise.COL_OFFSET]) - 0.9F > 0.0F;
+            }
             if (qx >= 0 && qz >= 0 && qx <= 4 && qz <= 4) {
                 columns.get(x, z, c);
             } else {
