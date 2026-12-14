@@ -104,6 +104,7 @@ public final class SelfTestRunner {
             new SpawnLightSelfTest(),
             new ChangesSelfTest(),
             new SmallChangesSelfTest(),
+            new LavaChainSelfTest(),
             new ConfigMigrationSelfTest(),
             new AutoUpgradeSelfTest(),
             new OreHeightsSelfTest(),

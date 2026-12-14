@@ -414,7 +414,9 @@ public final class CaveOverride {
                     } else if (now == BlockCodes.WATER) {
                         state = Blocks.WATER.getDefaultState();
                     } else if (now == BlockCodes.LAVA) {
-                        state = Blocks.LAVA.getDefaultState();
+                        // Under water: 26.x makes the same lava and hardens it as soon as the chunk ticks.
+                        state = y < 255 && b[base + y + 1] == BlockCodes.WATER ? Blocks.OBSIDIAN.getDefaultState()
+                            : Blocks.LAVA.getDefaultState();
                     } else if (now == BlockCodes.GRASS_BLOCK) {
                         // The dirt under a carver's new opening, under the column's grass: the biome's top block, as
                         // 1.12's MapGenCaves does.

@@ -236,6 +236,20 @@ final class CaveOverrideSelfTest implements SelfTest {
         c.eq(0L, m[2], "override on: no original water, lava or ice changes");
         c.eq(0L, m[3], "override on: no new opening touches a different original fluid");
         c.ok(m[5] > 0, "override on: some caves open at the surface (" + m[5] + ")");
+        int wet = 0, hard = 0;
+        for (ChunkPrimer p : modern.after) {
+            for (int i = 0; i < 256; i++) {
+                for (int y = 1; y < 20; y++) {
+                    if (p.getBlockState(i & 15, y + 1, i >> 4).getBlock() == Blocks.WATER) {
+                        Block below = p.getBlockState(i & 15, y, i >> 4).getBlock();
+                        wet += below == Blocks.LAVA ? 1 : 0;
+                        hard += below == Blocks.OBSIDIAN ? 1 : 0;
+                    }
+                }
+            }
+        }
+        c.eq(0, wet, "override on: no lava right under water");
+        CavesAndCliffsBackport.LOGGER.info("SELFTEST caveoverride: {} obsidian under water", hard);
         Result ravines = carve(c, new CaveWeights.OldRavines());
         c.eq(0L, tally(ravines)[1], "override on: 1.12 ravines carve nothing (1.18 canyons run with the caves)");
     }

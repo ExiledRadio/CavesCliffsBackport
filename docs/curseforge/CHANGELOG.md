@@ -1,5 +1,6 @@
 # Next version
 
+*   **Fixed a server crash (StackOverflowError) in worlds with 1.18's caves under 1.12's terrain**: a large lava lake under water turned to obsidian in one endless chain, as soon as anything near it changed. Lava right under water is now obsidian from the start in new chunks, as in current Java, and lakes in existing chunks harden safely.
 *   Fixed: red beds and empty chests in data packs' structures were invisible until used. New chunks only.
 *   Glow item frames can be invisible or fixed, as in current Java. Needs Backport Core 1.9.0.
 *   Fixed: azalea leaves and flowering azalea leaves can be waterlogged.
