@@ -3,7 +3,11 @@ package com.exiledradio.cavesandcliffsbackport.selftest;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.NextTickListEntry;
 import net.minecraft.world.WorldServer;
+import net.minecraft.world.gen.structure.StructureBoundingBox;
+
+import java.util.List;
 
 /** Water pools for the underwater tests. */
 final class Pools {
@@ -33,8 +37,21 @@ final class Pools {
         return corner.add(1, -1, 1);
     }
 
-    /** Runs every pending block tick now, a few rounds, so chains of 1-tick updates finish. */
+    /**
+     * Runs the test areas' pending block ticks now, a few rounds, so chains of 1-tick updates finish. The natural caves
+     * below are left out: their ticks are dropped, as a water cave over a lava lake can turn to obsidian in one long
+     * chain of neighbor updates and overflow the stack.
+     */
     static void settle(WorldServer world) {
+        StructureBoundingBox everywhere = new StructureBoundingBox(-30000000, -30000000, 30000000, 30000000);
+        List<NextTickListEntry> waiting = world.getPendingBlockUpdates(everywhere, true);
+        if (waiting != null) {
+            for (NextTickListEntry tick : waiting) {
+                if (tick.position.getY() >= 90) {
+                    world.scheduleBlockUpdate(tick.position, tick.getBlock(), 1, tick.priority);
+                }
+            }
+        }
         for (int i = 0; i < 40; i++) {
             world.tickUpdates(true);
         }
