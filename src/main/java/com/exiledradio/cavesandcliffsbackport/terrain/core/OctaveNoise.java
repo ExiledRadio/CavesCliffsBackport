@@ -115,6 +115,11 @@ public final class OctaveNoise {
         return sum;
     }
 
+    /** The octave of amplitude index i (lowest frequency first), or null. */
+    ImprovedNoise level(int i) {
+        return levels[i];
+    }
+
     /** PerlinNoise.getOctaveNoise: octaves counted from the highest frequency down. */
     public ImprovedNoise octave(int fromTop) {
         return levels[levels.length - 1 - fromTop];

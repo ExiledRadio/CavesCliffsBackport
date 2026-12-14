@@ -94,7 +94,18 @@ public final class OverworldNoise {
         this(seed, editions, Presets.NORMAL);
     }
 
+    /**
+     * 26.3's float arithmetic for the terrain, its aquifers and the biomes' climate ({@link FloatTerrain}), or null for
+     * 1.18.2's doubles. A world keeps the one it was made with, so no chunk of an older world changes.
+     */
+    final FloatTerrain floats;
+
     public OverworldNoise(long seed, int editions, int preset) {
+        this(seed, editions, preset, false);
+    }
+
+    public OverworldNoise(long seed, int editions, int preset, boolean floatTerrain) {
+        this.floats = floatTerrain ? new FloatTerrain(this, preset == Presets.AMPLIFIED) : null;
         this.seed = seed;
         this.editions = editions;
         this.preset = preset;
@@ -144,12 +155,16 @@ public final class OverworldNoise {
         noodleRidgeA = noise(positional, "noodle_ridge_a", -7, 1);
         noodleRidgeB = noise(positional, "noodle_ridge_b", -7, 1);
         base3d = new BlendedNoise(positional.fromHashOf("minecraft:terrain"));
+        if (floatTerrain) {
+            base3d.withFloats();
+        }
         aquiferRandom = positional.fromHashOf("minecraft:aquifer").forkPositional();
         oreRandom = positional.fromHashOf("minecraft:ore").forkPositional();
     }
 
-    private static DoubleNoise noise(Xoroshiro.Positional positional, String name, int firstOctave, double... amplitudes) {
-        return new DoubleNoise(positional.fromHashOf("minecraft:" + name), firstOctave, amplitudes);
+    private DoubleNoise noise(Xoroshiro.Positional positional, String name, int firstOctave, double... amplitudes) {
+        DoubleNoise n = new DoubleNoise(positional.fromHashOf("minecraft:" + name), firstOctave, amplitudes);
+        return floats == null ? n : n.withFloats(firstOctave, amplitudes);
     }
 
     public DoubleNoise temperatureNoise() {
@@ -182,14 +197,23 @@ public final class OverworldNoise {
     // ---- per column (2D) ----
 
     public double shiftX(int x, int z) {
+        if (floats != null) {
+            return (double) floats.shiftX(x, z);
+        }
         return shift.getValue((double) x * 0.25D, 0.0D, (double) z * 0.25D) * 4.0D;
     }
 
     public double shiftZ(int x, int z) {
+        if (floats != null) {
+            return (double) floats.shiftZ(x, z);
+        }
         return shift.getValue((double) z * 0.25D, (double) x * 0.25D, 0.0D) * 4.0D;
     }
 
     public double shifted(DoubleNoise noise, int x, int z, double shiftX, double shiftZ) {
+        if (floats != null) {
+            return (double) FloatTerrain.shifted(noise, x, z, shiftX, shiftZ);
+        }
         return noise.getValue((double) x * 0.25D + shiftX, 0.0D, (double) z * 0.25D + shiftZ);
     }
 
@@ -212,7 +236,15 @@ public final class OverworldNoise {
         double splineOffset;
         double splineFactor;
         double splineJaggedness;
-        if (editions == Editions.NONE) {
+        if (floats != null) {
+            point[Spline.RIDGES] = FloatTerrain.ridgesFolded((float) r);
+            splineOffset = (double) (-0.50375F + shaper.offsetSpline(point));
+            splineFactor = (double) shaper.factor(point);
+            splineJaggedness = (double) shaper.jaggedness(point);
+            offset = splineOffset;
+            factor = splineFactor;
+            jaggedness = splineJaggedness;
+        } else if (editions == Editions.NONE) {
             point[Spline.RIDGES] = TerrainShaper.peaksAndValleys((float) r);
             // lerp(blendAlpha = 1, blendValue, spline) leaves the spline value, plus a positive zero.
             splineOffset = clamp((double) shaper.offset(point), -0.81D, 2.5D);
@@ -258,6 +290,14 @@ public final class OverworldNoise {
         double so = col[at + COL_SPLINE_OFFSET];
         double sf = col[at + COL_SPLINE_FACTOR];
         double sj = col[at + COL_SPLINE_JAGGEDNESS];
+        if (floats != null) {
+            float a = (float) alpha;
+            float o = (float) blendOffset;
+            col[at + COL_OFFSET] = (double) (o + a * ((float) so - o));
+            col[at + COL_FACTOR] = (double) (10.0F + a * ((float) sf - 10.0F));
+            col[at + COL_JAGGEDNESS] = (double) (a * (float) sj);
+            return;
+        }
         double rest = alpha * -1.0D + 1.0D;
         col[at + COL_OFFSET] = blendOffset * rest + so * alpha;
         if (editions == Editions.NONE) {
@@ -288,6 +328,11 @@ public final class OverworldNoise {
         return clampedMap((double) y, -64.0D, 320.0D, 1.5D, -1.5D) + offset;
     }
 
+    /** depth as this world computes it: 26.3's floats, or {@link #depth}. */
+    public double depthAt(int y, double offset) {
+        return floats != null ? (double) FloatTerrain.depth(y, (float) offset) : depth(y, offset);
+    }
+
     /** initial_density_without_jaggedness. */
     public static double initialDensity(int y, double offset, double factor) {
         double d = depth(y, offset);
@@ -302,6 +347,9 @@ public final class OverworldNoise {
 
     /** The same with this world's preset's slides. */
     public int preliminarySurface(double offset, double factor) {
+        if (floats != null) {
+            return floats.preliminarySurface((float) offset, (float) factor);
+        }
         return preliminarySurfaceLevel(offset, factor, topSlideOffset, bottomSlideTarget);
     }
 
@@ -342,6 +390,9 @@ public final class OverworldNoise {
 
     /** overworld/sloped_cheese. */
     public double slopedCheese(int x, int y, int z, double offset, double factor, double jaggedness) {
+        if (floats != null) {
+            return (double) floats.slopedCheese(x, y, z, (float) offset, (float) factor, (float) jaggedness);
+        }
         double jag;
         if (jaggedness == 0.0D) {
             jag = 0.0D;
@@ -472,13 +523,16 @@ public final class OverworldNoise {
      * How much a closed noise cave kind adds to its density term (docs/CAVE_WEIGHTS.md): every term it is added to
      * stays above -1, so +2 makes it stone.
      */
-    private static final double CLOSE = 2.0D;
+    static final double CLOSE = 2.0D;
 
     /**
      * mainDensity with the given cave settings: each noise cave kind's term gets CLOSE times how closed the kind is
      * at y. With vanilla settings nothing is added.
      */
     public double mainDensity(int x, int y, int z, double sloped, CaveSettings caves) {
+        if (floats != null) {
+            return (double) floats.mainDensity(x, y, z, (float) sloped, caves);
+        }
         boolean vanilla = caves.noiseVanilla();
         double closeSpaghetti = vanilla ? 0.0D : CLOSE * caves.closed(CaveSettings.SPAGHETTI, y);
         double roughness = roughness(x, y, z);
@@ -557,6 +611,9 @@ public final class OverworldNoise {
     }
 
     public double noodleToggle(int x, int y, int z) {
+        if (floats != null && yInside(y, -60.0D, 321.0D)) {
+            return (double) floats.noodleToggle(x, y, z);
+        }
         return yInside(y, -60.0D, 321.0D) ? noodle.getValue((double) x, (double) y, (double) z) : -1.0D;
     }
 
@@ -571,17 +628,26 @@ public final class OverworldNoise {
     }
 
     public double noodleThickness(int x, int y, int z) {
+        if (floats != null && yInside(y, -60.0D, 321.0D)) {
+            return (double) floats.noodleThickness(x, y, z);
+        }
         return yInside(y, -60.0D, 321.0D)
             ? noodleThickness.getValue((double) x, (double) y, (double) z) * NOODLE_THICKNESS_SCALE + NOODLE_THICKNESS_OFFSET
             : 0.0D;
     }
 
     public double noodleRidgeA(int x, int y, int z) {
+        if (floats != null && yInside(y, -60.0D, 321.0D)) {
+            return (double) FloatTerrain.noodleRidge(noodleRidgeA, x, y, z);
+        }
         return yInside(y, -60.0D, 321.0D) ? noodleRidgeA.getValue((double) x * 2.6666666666666665D,
             (double) y * 2.6666666666666665D, (double) z * 2.6666666666666665D) : 0.0D;
     }
 
     public double noodleRidgeB(int x, int y, int z) {
+        if (floats != null && yInside(y, -60.0D, 321.0D)) {
+            return (double) FloatTerrain.noodleRidge(noodleRidgeB, x, y, z);
+        }
         return yInside(y, -60.0D, 321.0D) ? noodleRidgeB.getValue((double) x * 2.6666666666666665D,
             (double) y * 2.6666666666666665D, (double) z * 2.6666666666666665D) : 0.0D;
     }
@@ -625,11 +691,25 @@ public final class OverworldNoise {
     }
 
     public double barrier(int x, int y, int z) {
+        if (floats != null) {
+            return (double) aquiferBarrier.floats.get((double) x, (double) y * 0.5D, (double) z);
+        }
         return aquiferBarrier.getValue((double) x, (double) y * 0.5D, (double) z);
     }
 
     public double floodedness(int x, int y, int z) {
+        if (floats != null) {
+            return (double) aquiferFloodedness.floats.get((double) x, (double) y * 0.67D, (double) z);
+        }
         return aquiferFloodedness.getValue((double) x, (double) y * 0.67D, (double) z);
+    }
+
+    /** The aquifer's spread noise times 10. */
+    public double spread10(int x, int y, int z) {
+        if (floats != null) {
+            return (double) (aquiferSpread.floats.get((double) x, (double) y * 0.7142857142857143D, (double) z) * 10.0F);
+        }
+        return spread(x, y, z) * 10.0D;
     }
 
     public double spread(int x, int y, int z) {
@@ -637,6 +717,9 @@ public final class OverworldNoise {
     }
 
     public double lava(int x, int y, int z) {
+        if (floats != null) {
+            return (double) aquiferLava.floats.get((double) x, (double) y, (double) z);
+        }
         return aquiferLava.getValue((double) x, (double) y, (double) z);
     }
 }

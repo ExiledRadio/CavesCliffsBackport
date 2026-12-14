@@ -32,6 +32,30 @@ public final class BlendedNoise {
         maxValue = min.maxBrokenValue(yScale);
     }
 
+    private FloatNoise minFloats;
+    private FloatNoise maxFloats;
+    private FloatNoise mainFloats;
+
+    /** Makes {@link #computeF} available. */
+    void withFloats() {
+        double smear = 684.412D * 0.125D * 8.0D;
+        minFloats = FloatNoise.blended(minLimit, smear, (double) 0.99998474F);
+        maxFloats = FloatNoise.blended(maxLimit, smear, (double) 0.99998474F);
+        mainFloats = FloatNoise.blended(main, smear / 160.0D, 12.75D);
+    }
+
+    /** 26.3's BlendedNoise(0.25, 0.125, 80, 160, 8) at a noise corner (x and z multiples of 4, y of 8). */
+    float computeF(int x, int y, int z) {
+        double xz = 684.412D * 0.25D;
+        double ys = 684.412D * 0.125D;
+        float choice = mainFloats.at(x, y, z, xz / 80.0D, ys / 160.0D) + 0.5F;
+        if (choice >= 1.0F) {
+            return maxFloats.at(x, y, z, xz, ys);
+        }
+        float a = minFloats.at(x, y, z, xz, ys);
+        return choice <= 0.0F ? a : a + choice * (maxFloats.at(x, y, z, xz, ys) - a);
+    }
+
     public double maxValue() {
         return maxValue;
     }

@@ -67,6 +67,7 @@ public final class SelfTestRunner {
             new DepthAiSelfTest(),
             new TerrainSelfTest(),
             new PresetsSelfTest(),
+            new FloatTerrainSelfTest(),
             new TerrainGapsSelfTest(),
             new TerrainOceanSelfTest(),
             new TerrainFluidSelfTest(),

@@ -212,7 +212,7 @@ public final class ClimateWeights {
                         climate[at + 3] = Climate.quantize((float) column[OverworldNoise.COL_EROSION]);
                         climate[at + 4] = Climate.quantize((float) column[OverworldNoise.COL_RIDGES]);
                         for (int y = 0; y < YS.length; y++) {
-                            depths[i][y] = Climate.quantize((float) OverworldNoise.depth(YS[y], column[OverworldNoise.COL_OFFSET]));
+                            depths[i][y] = Climate.quantize((float) noise.depthAt(YS[y], column[OverworldNoise.COL_OFFSET]));
                         }
                         i++;
                     }

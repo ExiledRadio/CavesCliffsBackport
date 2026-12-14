@@ -95,6 +95,80 @@ public final class ImprovedNoise {
     private static final double[] GY = {1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 1, -1};
     private static final double[] GZ = {0, 0, 0, 0, 1, 1, -1, -1, 1, 1, -1, -1, 0, 1, 0, -1};
 
+    private static final float[] GXF = floats(GX);
+    private static final float[] GYF = floats(GY);
+    private static final float[] GZF = floats(GZ);
+
+    private static float[] floats(double[] from) {
+        float[] to = new float[from.length];
+        for (int i = 0; i < to.length; i++) {
+            to[i] = (float) from[i];
+        }
+        return to;
+    }
+
+    /** 26.3's PerlinNoise.get: the point's place in its cell is found in double, everything after it is float. */
+    float noiseF(double x, double y, double z) {
+        double d0 = x + xo;
+        double d1 = y + yo;
+        double d2 = z + zo;
+        int i = floor(d0);
+        int j = floor(d1);
+        int k = floor(d2);
+        float fy = (float) (d1 - (double) j);
+        return sampleAndLerpF(i, j, k, (float) (d0 - (double) i), fy, (float) (d2 - (double) k), fy);
+    }
+
+    /** 26.3's SmearedPerlinNoise.get (the blended terrain noise's): y snapped to steps of smearY, yMax the snap's limit. */
+    float noiseF(double x, double y, double z, double smearY, double yMax) {
+        double d0 = x + xo;
+        double d1 = y + yo;
+        double d2 = z + zo;
+        int i = floor(d0);
+        int j = floor(d1);
+        int k = floor(d2);
+        double fy = d1 - (double) j;
+        double limit = yMax >= 0.0D && yMax < fy ? yMax : fy;
+        double snap = (double) floor(limit / smearY + (double) 1.0E-7F) * smearY;
+        return sampleAndLerpF(i, j, k, (float) (d0 - (double) i), (float) (fy - snap), (float) (d2 - (double) k), (float) fy);
+    }
+
+    private static float gradF(int hash, float x, float y, float z) {
+        int h = hash & 15;
+        return GXF[h] * x + GYF[h] * y + GZF[h] * z;
+    }
+
+    private float sampleAndLerpF(int x, int y, int z, float fx, float fy, float fz, float fySmooth) {
+        int[] p = this.p;
+        int xi = x & 255;
+        int yi = y & 255;
+        int zi = z & 255;
+        int i = p[xi];
+        int j = p[xi + 1];
+        int k = p[i + yi];
+        int l = p[i + yi + 1];
+        int i1 = p[j + yi];
+        int j1 = p[j + yi + 1];
+        float d0 = gradF(p[k + zi], fx, fy, fz);
+        float d1 = gradF(p[i1 + zi], fx - 1.0F, fy, fz);
+        float d2 = gradF(p[l + zi], fx, fy - 1.0F, fz);
+        float d3 = gradF(p[j1 + zi], fx - 1.0F, fy - 1.0F, fz);
+        float d4 = gradF(p[k + zi + 1], fx, fy, fz - 1.0F);
+        float d5 = gradF(p[i1 + zi + 1], fx - 1.0F, fy, fz - 1.0F);
+        float d6 = gradF(p[l + zi + 1], fx, fy - 1.0F, fz - 1.0F);
+        float d7 = gradF(p[j1 + zi + 1], fx - 1.0F, fy - 1.0F, fz - 1.0F);
+        float sx = fx * fx * fx * (fx * (fx * 6.0F - 15.0F) + 10.0F);
+        float sy = fySmooth * fySmooth * fySmooth * (fySmooth * (fySmooth * 6.0F - 15.0F) + 10.0F);
+        float sz = fz * fz * fz * (fz * (fz * 6.0F - 15.0F) + 10.0F);
+        float a = d0 + sx * (d1 - d0);
+        float b = d2 + sx * (d3 - d2);
+        float c = d4 + sx * (d5 - d4);
+        float d = d6 + sx * (d7 - d6);
+        float ab = a + sy * (b - a);
+        float cd = c + sy * (d - c);
+        return ab + sz * (cd - ab);
+    }
+
     private static double grad(int hash, double x, double y, double z) {
         int h = hash & 15;
         return GX[h] * x + GY[h] * y + GZ[h] * z;
