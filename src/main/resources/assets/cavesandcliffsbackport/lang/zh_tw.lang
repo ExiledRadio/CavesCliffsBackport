@@ -685,3 +685,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=經驗球合併
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=大小相同的經驗球會合併為一個（1.17），並逐一給予其中的經驗；經驗球也不再跟隨已死亡的玩家。
 config.cavesandcliffsbackport.changes.snowSpawns=雪上的兔子與狼
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=兔子可在草地、雪、雪塊與沙子上生成，狼可在草地、雪與雪塊上生成（1.18）。
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=骨粉播撒聲
+subtitles.cavesandcliffsbackport.item.dye.use=染色

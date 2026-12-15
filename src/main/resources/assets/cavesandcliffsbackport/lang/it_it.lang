@@ -685,3 +685,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=Unione delle sfere di esper
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=Le sfere di esperienza della stessa grandezza si uniscono in una sola (1.17), che cede la sua esperienza una sfera alla volta, e le sfere smettono di seguire i giocatori morti.
 config.cavesandcliffsbackport.changes.snowSpawns=Conigli e lupi sulla neve
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=I conigli compaiono su blocchi d'erba, neve, blocchi di neve e sabbia, i lupi su blocchi d'erba, neve e blocchi di neve (1.18).
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=Farina di ossa fruscia
+subtitles.cavesandcliffsbackport.item.dye.use=Colorante tinge

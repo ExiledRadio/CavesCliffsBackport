@@ -685,3 +685,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=Fusion des orbes d'expérie
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=Les orbes d'expérience de même taille fusionnent en un seul (1.17), qui donne son expérience un orbe à la fois, et les orbes ne suivent plus les joueurs morts.
 config.cavesandcliffsbackport.changes.snowSpawns=Lapins et loups sur la neige
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=Les lapins apparaissent sur les blocs d'herbe, la neige, les blocs de neige et le sable, les loups sur les blocs d'herbe, la neige et les blocs de neige (1.18).
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=Poudre d'os utilisée
+subtitles.cavesandcliffsbackport.item.dye.use=Teinture qui teint

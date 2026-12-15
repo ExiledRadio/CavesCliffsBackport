@@ -684,3 +684,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=Experience orb merging
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=Experience orbs of the same size merge into one (1.17), which gives its experience one orb at a time, and orbs stop following players who have died.
 config.cavesandcliffsbackport.changes.snowSpawns=Rabbits and wolves on snow
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=Rabbits spawn on grass blocks, snow, snow blocks and sand, wolves on grass blocks, snow and snow blocks (1.18).
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=Bone Meal crinkles
+subtitles.cavesandcliffsbackport.item.dye.use=Dye stains
