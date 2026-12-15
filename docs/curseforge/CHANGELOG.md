@@ -7,7 +7,6 @@
 *   **The ground matches 26.3 block for block**: the 1.18 terrain is computed with 26.x's number precision. Before, about one column in 70,000 was a block higher or lower than in 26.3, enough to change a village built on it. New worlds only: existing worlds keep their terrain, also in new chunks.
 *   **Map mods** show the whole height of Caves & Cliffs worlds, y -64 to 319: Xaero's Minimap (23.4.0 to 26.6.0) and World Map (1.30.0 to 1.47.0), JourneyMap (5.5.2 to 6.0.12), VoxelMap (1.9.27 to 1.17.1) and MapWriter (2.8.17 and 2.8.18). Cave maps below y 0 were black or missing, and ground above y 255 was drawn wrong. Ordinary worlds are mapped as before.
 *   Places mapped with an older version are corrected when you visit them again.
-*   **1.17 and 1.18's sounds**: thunder is heard up to 256 blocks away, or up to your view distance if that is shorter, instead of everywhere in the world. Bone meal and dyeing a sheep have a sound. Dropped items and experience follow the Ambient slider, and a cured zombie villager the Hostile one. Needs Backport Core 1.9.0. Switch: Newer Sounds, in Core's Look and Feel settings (on).
 
 # 1.4.6
 
