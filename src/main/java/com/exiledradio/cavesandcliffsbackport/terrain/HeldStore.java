@@ -70,7 +70,8 @@ final class HeldStore implements Pipeline.Store {
     /** The decoration journal. */
     final Journal journal;
     /** Records found on disk when the world loaded, replayed by {@link #recover} (then null). */
-    private List<byte[]> pendingRecords;
+    /** Records on disk to replay ({@link #recover}), counted when opened; 0 when there are none. */
+    private int pendingRecords;
     /** The game's region files of this world's chunks. */
     private final File chunkRegions;
     /**
@@ -102,17 +103,21 @@ final class HeldStore implements Pipeline.Store {
      * entry there may be. Once, after {@link #loadState} and before the first chunk is finished.
      */
     void open(Pipeline pipeline) {
+        // Counted and numbered here, read again one at a time by recover(): a long session can leave 100 MB of them.
+        long[] seen = {0, 0};
         try {
-            pendingRecords = journal.read();
+            journal.read(r -> {
+                seen[0]++;
+                seen[1] = Math.max(seen[1], Journal.last(java.util.Collections.singletonList(r)));
+            });
         } catch (IOException e) {
             CavesAndCliffsBackport.LOGGER.error("Could not read the terrain journal in {}.", dir, e);
-            pendingRecords = new ArrayList<>();
         }
+        pendingRecords = (int) seen[0];
         // Every segment on disk is replayed, then deleted, by recover().
         oldest = journal.segment();
-        pipeline.setLog(journal, Math.max(savedLsn, Journal.last(pendingRecords)));
-        if (pendingRecords.isEmpty()) {
-            pendingRecords = null;
+        pipeline.setLog(journal, Math.max(savedLsn, seen[1]));
+        if (pendingRecords == 0) {
             journal.deleteBelow(oldest);
         }
     }
@@ -122,13 +127,14 @@ final class HeldStore implements Pipeline.Store {
      * deletes the old segments. Once, before the first chunk is finished or the world saved; nothing without records.
      */
     void recover(Pipeline pipeline) {
-        List<byte[]> records = pendingRecords;
-        if (records == null) {
+        int records = pendingRecords;
+        if (records == 0) {
             return;
         }
-        pendingRecords = null;
+        pendingRecords = 0;
         long t = System.nanoTime();
-        int applied = pipeline.replay(records);
+        int below = oldest;
+        int applied = pipeline.replay(each -> journal.read(each, below));
         headers.clear();
         int dropped = pipeline.dropSettled(this::durable);
         int saved = pipeline.saveHeld();
@@ -137,7 +143,7 @@ final class HeldStore implements Pipeline.Store {
         journal.deleteBelow(oldest);
         CavesAndCliffsBackport.LOGGER.info("1.18 terrain of {}: the last session did not stop cleanly; {} of {} "
                 + "decoration journal records replayed onto the chunks held ahead of the explored area ({} written, {} "
-                + "settled) in {} ms.", world.getWorldInfo().getWorldName(), applied, records.size(), saved, dropped,
+                + "settled) in {} ms.", world.getWorldInfo().getWorldName(), applied, records, saved, dropped,
                 (System.nanoTime() - t) / 1000000L);
     }
 

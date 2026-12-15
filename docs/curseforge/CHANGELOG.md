@@ -1,3 +1,7 @@
+# 1.5.1
+
+*   Less memory when a world that did not stop cleanly is opened again: the 1.18 terrain journal is replayed record by record instead of read in whole first (a 2-hour flight left 128 MB).
+
 # 1.5.0
 
 *   **The ground matches 26.3 block for block** in 1.18 terrain. About one column in 70,000 was a block too high or too low, enough to change a village built on it. New worlds only: existing worlds keep their terrain, also in new chunks.

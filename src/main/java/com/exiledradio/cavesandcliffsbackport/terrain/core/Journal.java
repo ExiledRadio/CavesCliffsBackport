@@ -96,8 +96,19 @@ public final class Journal implements Pipeline.Log {
      */
     public List<byte[]> read() throws IOException {
         List<byte[]> records = new ArrayList<>();
+        read(records::add);
+        return records;
+    }
+
+    /** {@link #read()} one record at a time, oldest first, keeping none. */
+    public void read(Consumer<byte[]> each) throws IOException {
+        read(each, Integer.MAX_VALUE);
+    }
+
+    /** {@link #read(Consumer)} of the segments numbered below {@code below} only (those on disk when it opened). */
+    public void read(Consumer<byte[]> each, int below) throws IOException {
         CRC32 sum = new CRC32();
-        for (File f : segments().values()) {
+        for (File f : segments().headMap(below).values()) {
             try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(f), 1 << 16))) {
                 while (true) {
                     int length;
@@ -108,22 +119,21 @@ public final class Journal implements Pipeline.Log {
                     }
                     int expected = in.readInt();
                     if (length < HEADER * 4 || length > (1 << 28)) {
-                        return records;
+                        return;
                     }
                     byte[] b = new byte[length];
                     in.readFully(b);
                     sum.reset();
                     sum.update(b, 0, length);
                     if ((int) sum.getValue() != expected) {
-                        return records;
+                        return;
                     }
-                    records.add(b);
+                    each.accept(b);
                 }
             } catch (EOFException e) {
-                return records;
+                return;
             }
         }
-        return records;
     }
 
     /** The highest record number in records ({@link #read}), or 0. */

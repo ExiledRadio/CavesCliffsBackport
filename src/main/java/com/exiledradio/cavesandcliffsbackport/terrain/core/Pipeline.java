@@ -1123,13 +1123,27 @@ public final class Pipeline {
      * @return how many records changed at least one chunk
      */
     public synchronized int replay(List<byte[]> records) {
-        int applied = 0;
-        int ahead = 0;
+        return replay(each -> records.forEach(each));
+    }
+
+    /** Where {@link #replay} reads records from, oldest first: {@link Journal#read(java.util.function.Consumer)}. */
+    public interface Records {
+        void each(java.util.function.Consumer<byte[]> record) throws java.io.IOException;
+    }
+
+    /**
+     * {@link #replay(List)} reading the records as they come instead of all of them first (1.5.1: a 2-hour flight
+     * left 128 MB of records). The same 16 records are queued ahead of the one applied, in the same order.
+     *
+     * @return how many records changed at least one chunk
+     */
+    public synchronized int replay(Records records) {
         java.util.ArrayDeque<int[]> unpacked = new java.util.ArrayDeque<>();
-        for (int r = 0; r < records.size(); r++) {
-            // Queue the fills of the next records' chunks, so the workers make them while this thread applies.
-            for (; ahead < records.size() && ahead < r + 16; ahead++) {
-                int[] q = Journal.unpack(records.get(ahead));
+        int[] applied = {0};
+        try {
+            records.each(record -> {
+                // Queue the fills of the next records' chunks, so the workers make them while this thread applies.
+                int[] q = Journal.unpack(record);
                 unpacked.add(q);
                 int at = 7;
                 for (int d = q[6]; d > 0; d--) {
@@ -1140,65 +1154,78 @@ public final class Pipeline {
                     }
                     at += 3 + q[at + 2];
                 }
-            }
-            int[] q = unpacked.poll();
-            long n = (long) q[0] << 32 | (q[1] & 0xFFFFFFFFL);
-            long base = (++sequence) << 16;
-            touched.clear();
-            int at = 7;
-            for (int d = q[6]; d > 0; d--) {
-                int cx = q[at];
-                int cz = q[at + 1];
-                int ops = q[at + 2];
-                at += 3;
-                Proto[] chunks = new Proto[Region.CHUNKS];
-                for (int dx = -1; dx <= 1; dx++) {
-                    for (int dz = -1; dz <= 1; dz++) {
-                        chunks[(dx + Region.READ) * Region.SIDE + dz + Region.READ] = replayed(cx + dx, cz + dz, n, base);
-                    }
+                if (unpacked.size() == 16 && applyRecord(unpacked.poll())) {
+                    applied[0]++;
                 }
-                for (int i = 0; i < ops; i += 2) {
-                    int op = q[at + i];
-                    int k = Region.opChunk(op);
-                    Proto p = chunks[k];
-                    if (p == null) {
-                        // Only the 3x3 is written; should a write land further out, it goes where it went.
-                        p = chunks[k] = replayed(cx + k / Region.SIDE - Region.READ, cz + k % Region.SIDE - Region.READ,
-                                n, base);
-                    }
-                    if (p.lsn < n) {
-                        Region.apply(op, q[at + i + 1], p.blocks, p.heights, p.marks);
-                    }
-                }
-                at += ops;
-                Proto center = chunks[Region.READ * Region.SIDE + Region.READ];
-                if (center.lsn < n) {
-                    center.decorated = true;
-                }
-            }
-            if (q[4] != 0) {
-                Proto c = replayed(q[2], q[3], n, base);
-                if (c.lsn < n) {
-                    c.finished = true;
-                }
-            }
-            if (!touched.isEmpty()) {
-                applied++;
-            }
-            for (Proto p : touched) {
-                p.lsn = n;
-            }
-            touched.clear();
-            lsn = Math.max(lsn, n);
-            int lichen = q[5];
-            int[] order = new int[6];
-            for (int i = 0; i < 6; i++) {
-                order[i] = lichen >> (3 * i) & 7;
-            }
-            setLichenOrder(order);
-            trim();
+            });
+        } catch (java.io.IOException e) {
+            // The journal is a prefix of what was decorated: what was read is applied below, as a cut-short record is.
+            com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport.LOGGER.error("The terrain journal could not be read to the end.", e);
         }
-        return applied;
+        while (!unpacked.isEmpty()) {
+            if (applyRecord(unpacked.poll())) {
+                applied[0]++;
+            }
+        }
+        return applied[0];
+    }
+
+    /** One record of {@link #replay}: @return true if it changed a chunk */
+    private boolean applyRecord(int[] q) {
+        long n = (long) q[0] << 32 | (q[1] & 0xFFFFFFFFL);
+        long base = (++sequence) << 16;
+        touched.clear();
+        int at = 7;
+        for (int d = q[6]; d > 0; d--) {
+            int cx = q[at];
+            int cz = q[at + 1];
+            int ops = q[at + 2];
+            at += 3;
+            Proto[] chunks = new Proto[Region.CHUNKS];
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    chunks[(dx + Region.READ) * Region.SIDE + dz + Region.READ] = replayed(cx + dx, cz + dz, n, base);
+                }
+            }
+            for (int i = 0; i < ops; i += 2) {
+                int op = q[at + i];
+                int k = Region.opChunk(op);
+                Proto p = chunks[k];
+                if (p == null) {
+                    // Only the 3x3 is written; should a write land further out, it goes where it went.
+                    p = chunks[k] = replayed(cx + k / Region.SIDE - Region.READ, cz + k % Region.SIDE - Region.READ,
+                            n, base);
+                }
+                if (p.lsn < n) {
+                    Region.apply(op, q[at + i + 1], p.blocks, p.heights, p.marks);
+                }
+            }
+            at += ops;
+            Proto center = chunks[Region.READ * Region.SIDE + Region.READ];
+            if (center.lsn < n) {
+                center.decorated = true;
+            }
+        }
+        if (q[4] != 0) {
+            Proto c = replayed(q[2], q[3], n, base);
+            if (c.lsn < n) {
+                c.finished = true;
+            }
+        }
+        boolean changed = !touched.isEmpty();
+        for (Proto p : touched) {
+            p.lsn = n;
+        }
+        touched.clear();
+        lsn = Math.max(lsn, n);
+        int lichen = q[5];
+        int[] order = new int[6];
+        for (int i = 0; i < 6; i++) {
+            order[i] = lichen >> (3 * i) & 7;
+        }
+        setLichenOrder(order);
+        trim();
+        return changed;
     }
 
     /** A chunk record n changes, filled; marked changed (and touched) if the record is newer than it. */
