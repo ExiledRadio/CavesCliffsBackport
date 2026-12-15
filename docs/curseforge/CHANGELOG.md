@@ -16,6 +16,7 @@
 *   Resource packs that replace only `spyglass.json` change the spyglass in your hand again.
 *   Fixed: azalea leaves and flowering azalea leaves could not be waterlogged.
 *   Fixed: waterlogged blocks in underground lakes, such as an ancient city's stairs, turned into plain water when the lake started to flow (worlds without Fluidlogged API). New chunks only.
+*   1.17 and 1.18's sounds: thunder is heard up to 256 blocks away (or your view distance, if shorter) instead of everywhere. Bone meal and dyeing a sheep make a sound. Dropped items and experience follow the Ambient slider, and a cured zombie villager the Hostile one. Setting: Core's Newer Sounds (on).
 *   Needs Backport Core 1.9.0 or later.
 
 # 1.4.5
