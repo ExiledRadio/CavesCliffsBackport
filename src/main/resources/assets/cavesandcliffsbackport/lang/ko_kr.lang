@@ -685,3 +685,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=경험치 구슬 합치기
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=같은 크기의 경험치 구슬이 하나로 합쳐지고(1.17) 경험치를 한 개씩 주며, 구슬이 죽은 플레이어를 더 이상 따라가지 않습니다.
 config.cavesandcliffsbackport.changes.snowSpawns=눈 위의 토끼와 늑대
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=토끼는 잔디 블록, 눈, 눈 블록, 모래 위에, 늑대는 잔디 블록, 눈, 눈 블록 위에 생성됩니다(1.18).
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=뼛가루가 바스락거림
+subtitles.cavesandcliffsbackport.item.dye.use=염료를 묻힘

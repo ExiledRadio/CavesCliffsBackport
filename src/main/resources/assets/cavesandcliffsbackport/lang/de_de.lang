@@ -685,3 +685,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=Erfahrungskugeln vereinen
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=Erfahrungskugeln gleicher Größe verschmelzen zu einer (1.17), die ihre Erfahrung Kugel für Kugel abgibt, und Kugeln folgen keinen gestorbenen Spielern mehr.
 config.cavesandcliffsbackport.changes.snowSpawns=Kaninchen und Wölfe auf Schnee
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=Kaninchen erscheinen auf Grasblöcken, Schnee, Schneeblöcken und Sand, Wölfe auf Grasblöcken, Schnee und Schneeblöcken (1.18).
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=Knochenmehl rieselt
+subtitles.cavesandcliffsbackport.item.dye.use=Farbstoff färbt

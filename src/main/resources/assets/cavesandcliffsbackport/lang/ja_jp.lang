@@ -685,3 +685,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=経験値オーブの統合
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=同じ大きさの経験値オーブは 1 つにまとまり（1.17）、経験値を 1 個分ずつ渡します。また、オーブは死亡したプレイヤーを追わなくなります。
 config.cavesandcliffsbackport.changes.snowSpawns=雪の上のウサギとオオカミ
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=ウサギは草ブロック、雪、雪ブロック、砂の上に、オオカミは草ブロック、雪、雪ブロックの上にスポーンします（1.18）。
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=骨粉が使用される
+subtitles.cavesandcliffsbackport.item.dye.use=染料で染色する

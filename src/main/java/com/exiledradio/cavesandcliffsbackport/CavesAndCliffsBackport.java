@@ -68,6 +68,7 @@ public final class CavesAndCliffsBackport {
         // placement).
         com.exiledradio.backportcore.creative.CreativePlacement.placeSpawnEggs(MOD_ID);
         NetworkHandler.init();
+        com.exiledradio.cavesandcliffsbackport.changes.VanillaSounds.preInit();
         // CraftTweaker's mods.backport.CopperWax and RawOreMachines (Core's docs/CRAFTTWEAKER.md).
         com.exiledradio.backportcore.tweak.RecipeTweaks.register(com.exiledradio.backportcore.tweak.RecipeTweaks.COPPER_WAX,
                 MOD_ID, null);

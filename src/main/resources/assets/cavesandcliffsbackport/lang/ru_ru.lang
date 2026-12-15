@@ -685,3 +685,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=Слияние сфер о�
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=Сферы опыта одного размера сливаются в одну (1.17), которая отдаёт опыт по одной сфере, и сферы больше не следуют за погибшими игроками.
 config.cavesandcliffsbackport.changes.snowSpawns=Кролики и волки на снегу
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=Кролики появляются на блоках дёрна, снегу, снежных блоках и песке, волки — на блоках дёрна, снегу и снежных блоках (1.18).
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=Шуршание костной муки
+subtitles.cavesandcliffsbackport.item.dye.use=Краситель нанесён

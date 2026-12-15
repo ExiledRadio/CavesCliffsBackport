@@ -685,3 +685,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=Fusión de orbes de experie
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=Los orbes de experiencia del mismo tamaño se fusionan en uno (1.17), que da su experiencia orbe a orbe, y los orbes dejan de seguir a los jugadores muertos.
 config.cavesandcliffsbackport.changes.snowSpawns=Conejos y lobos en la nieve
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=Los conejos aparecen sobre bloques de césped, nieve, bloques de nieve y arena, y los lobos sobre bloques de césped, nieve y bloques de nieve (1.18).
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=Polvo de hueso cruje
+subtitles.cavesandcliffsbackport.item.dye.use=Tinte mancha

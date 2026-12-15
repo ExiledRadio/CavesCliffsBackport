@@ -685,3 +685,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=Tecrübe kürelerini birle�
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=Aynı büyüklükteki tecrübe küreleri tek bir kürede birleşir (1.17), bu küre tecrübesini birer birer verir ve küreler ölen oyuncuları artık izlemez.
 config.cavesandcliffsbackport.changes.snowSpawns=Karda tavşanlar ve kurtlar
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=Tavşanlar çimen bloklarında, karda, kar bloklarında ve kumda, kurtlar çimen bloklarında, karda ve kar bloklarında doğar (1.18).
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=Kemik Tozu hışırdadı
+subtitles.cavesandcliffsbackport.item.dye.use=Boya lekedi

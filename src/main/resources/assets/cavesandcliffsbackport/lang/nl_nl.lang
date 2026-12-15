@@ -685,3 +685,7 @@ config.cavesandcliffsbackport.changes.experienceOrbs=Ervaringsbollen samenvoegen
 config.cavesandcliffsbackport.changes.experienceOrbs.tooltip=Ervaringsbollen van dezelfde grootte smelten samen tot één (1.17), die zijn ervaring bol voor bol afgeeft, en bollen volgen geen gestorven spelers meer.
 config.cavesandcliffsbackport.changes.snowSpawns=Konijnen en wolven op sneeuw
 config.cavesandcliffsbackport.changes.snowSpawns.tooltip=Konijnen verschijnen op grasblokken, sneeuw, sneeuwblokken en zand, wolven op grasblokken, sneeuw en sneeuwblokken (1.18).
+
+# --- sounds ---
+subtitles.cavesandcliffsbackport.item.bone_meal.use=Beendermeel kreukelt
+subtitles.cavesandcliffsbackport.item.dye.use=Kleurstof verft
