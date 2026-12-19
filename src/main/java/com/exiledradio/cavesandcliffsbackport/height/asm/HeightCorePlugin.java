@@ -26,7 +26,11 @@ import java.util.Map;
  */
 @IFMLLoadingPlugin.Name("Caves & Cliffs Backport Height")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
-@IFMLLoadingPlugin.TransformerExclusions("com.exiledradio.cavesandcliffsbackport.height.asm.")
+// ExperimentalSwitches: WorldPatch asks it. Loaded through the transformers while Mixin was running ours for a class's
+// metadata, it made ours "re-entrant", and Mixin then left it out for the rest of the session: no patch of another
+// mod's mixin class was made (EagleMixins' radiation crashed the server above y 192 in Dregora).
+@IFMLLoadingPlugin.TransformerExclusions({"com.exiledradio.cavesandcliffsbackport.height.asm.",
+        "com.exiledradio.cavesandcliffsbackport.ExperimentalSwitches"})
 @IFMLLoadingPlugin.SortingIndex(1500)
 public final class HeightCorePlugin implements IFMLLoadingPlugin {
 
