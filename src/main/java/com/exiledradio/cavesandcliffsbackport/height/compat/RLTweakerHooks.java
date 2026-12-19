@@ -6,7 +6,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
 /**
- * RLTweaker 0.7.x in a world with 1.18's height (patch in {@code height.asm.ModCompatPatches}). Its
+ * RLTweaker (0.5.x and 0.7.x) and AIReducer in a world with 1.18's height (patch in {@code height.asm.ModCompatPatches}). Its
  * {@code reducedSearchSize} and {@code lessCollisions} replace the world's entity searches for items and players with
  * {@code WorldRadiusUtil}, which walks a chunk's entity lists itself and picks a list by {@code y >> 4}: in a world from
  * y -64 its lists start at section -4, so it read the list 64 blocks below the one the entity is in. No player found an

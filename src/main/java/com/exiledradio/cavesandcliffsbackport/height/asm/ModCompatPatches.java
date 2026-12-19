@@ -531,10 +531,17 @@ final class ModCompatPatches {
      * {@code lessCollisions}): its two chunk walks pick an entity list by {@code y >> 4} and skip a search below y 0 or
      * above the lists' count times 16. Each index is lowered by the world's lowest section and both bounds by its bottom
      * ({@code height.compat.RLTweakerHooks}), so items and players are found again in a world from y -64.
+     *
+     * <p>RLTweaker 0.5.x (RLCraft 2.9.x) and AIReducer 0.3.x have an older copy of the class: its methods are not
+     * static, and it clamps the list index to the lists instead of checking the bounds. Only the index is lowered there.
      */
-    static final class RLTweakerRadiusPatch extends ModPatch {
+    static class RLTweakerRadiusPatch extends ModPatch {
         RLTweakerRadiusPatch() {
-            super("com.charles445.rltweaker.util.WorldRadiusUtil", "RLTweakerRadius");
+            this("com.charles445.rltweaker.util.WorldRadiusUtil", "RLTweakerRadius");
+        }
+
+        RLTweakerRadiusPatch(String target, String label) {
+            super(target, label);
         }
 
         @Override
@@ -545,7 +552,17 @@ final class ModCompatPatches {
                     {"getEntitiesWithinAABBForEntity", chunk + "Lnet/minecraft/entity/Entity;" + rest}};
             for (String[] t : targets) {
                 MethodNode m = method(node, t[0], t[0], t[1]);
-                if (!site(t[0], m != null && (m.access & Opcodes.ACC_STATIC) != 0)) {
+                if (!site(t[0], m != null)) {
+                    continue;
+                }
+                if ((m.access & Opcodes.ACC_STATIC) == 0) {
+                    for (AbstractInsnNode n : expect(t[0] + ".clampedIndex", m, 2, op(Opcodes.DDIV),
+                            invoke(Opcodes.INVOKESTATIC, "floor", "func_76128_c", "(D)I"), istore(-1))) {
+                        m.instructions.insert(at(n, 1), list(new VarInsnNode(Opcodes.ALOAD, 1),
+                                new MethodInsnNode(Opcodes.INVOKESTATIC, RLTWEAKER_HOOKS, "minSection",
+                                        "(Lnet/minecraft/world/chunk/Chunk;)I", false),
+                                new org.objectweb.asm.tree.InsnNode(Opcodes.ISUB)));
+                    }
                     continue;
                 }
                 for (AbstractInsnNode n : expect(t[0] + ".index", m, 2,
@@ -572,6 +589,13 @@ final class ModCompatPatches {
         }
     }
 
+    /** AIReducer's copy of RLTweaker's entity search (mobs looking for targets). */
+    static final class AIReducerRadiusPatch extends RLTweakerRadiusPatch {
+        AIReducerRadiusPatch() {
+            super("com.charles445.aireducer.util.WorldRadiusUtil", "AIReducerRadius");
+        }
+    }
+
     /**
      * RLTweaker 0.7.x {@code com.charles445.rltweaker.hook.HookWorld.getCollisionBoxes} ({@code
      * patchFasterBlockCollision}, in place of {@code World.getCollisionBoxes}): it reads blocks between y 0 and 255 only
@@ -588,6 +612,9 @@ final class ModCompatPatches {
         @Override
         protected void apply(ClassNode node) {
             String desc = "(" + WORLD_DESC + "Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/AxisAlignedBB;ZLjava/util/List;)Z";
+            if (Asm.method(node, "getCollisionBoxes", "getCollisionBoxes", desc) == null) {
+                return; // 0.5.x: no such option
+            }
             MethodNode m = method(node, "getCollisionBoxes", "getCollisionBoxes", desc);
             if (!site("getCollisionBoxes", m != null && (m.access & Opcodes.ACC_STATIC) != 0)) {
                 return;
