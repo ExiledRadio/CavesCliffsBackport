@@ -9,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
@@ -25,8 +26,12 @@ import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.client.model.ModelLoaderRegistry;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.oredict.OreDictionary;
+
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
 
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
@@ -64,6 +69,7 @@ public final class RawOreClient {
     /** Licensed art, by the mod whose ore it is, in order of preference when several mods' ores drop one raw ore. */
     static final String[] LICENSED = {"mekanism", "techreborn", "forestry", "galacticraftcore", "iceandfire"};
 
+    static final String PACK_NAME = CavesAndCliffsBackport.MOD_ID + ":raw_ores";
     static final String ITEMS = "item/raw_ores/";
     static final String BLOCKS = "block/raw_ores/";
 
@@ -166,6 +172,74 @@ public final class RawOreClient {
         if (!SOURCES.isEmpty()) {
             CavesAndCliffsBackport.LOGGER.info("Raw ores: textures {}", SOURCES);
         }
+    }
+
+    /**
+     * Some mods name their ores and ingots only in init, after the first texture load, and nothing loads textures again
+     * before the main menu: their raw ores had raw iron's colors until the player reloaded the resources (Extended
+     * Items and Ores). Once, on the first client tick (all mods are loaded then), those are drawn into the atlas where
+     * they lie.
+     */
+    @SubscribeEvent
+    public void firstTick(TickEvent.ClientTickEvent event) {
+        if (lateDone || event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        lateDone = true;
+        Minecraft mc = Minecraft.getMinecraft();
+        IResourceManager rm = mc.getResourceManager();
+        BufferedImage itemShape = read(rm, new ResourceLocation(CavesAndCliffsBackport.MOD_ID, "textures/item/raw_iron.png"));
+        BufferedImage blockShape = read(rm, new ResourceLocation(CavesAndCliffsBackport.MOD_ID, "textures/block/raw_iron_block.png"));
+        BufferedImage stone = read(rm, new ResourceLocation("minecraft", "textures/blocks/stone.png"));
+        Map<String, String> late = new LinkedHashMap<String, String>();
+        for (ModdedRawOres.Metal m : ModdedRawOres.metals()) {
+            if (m.own() || m.block() == null || !m.active() || SOURCES.containsKey(m.name)) {
+                continue;
+            }
+            int[] palette = palette(mc, rm, m, stone);
+            if (palette != null) {
+                redraw(mc, rm, new ResourceLocation(CavesAndCliffsBackport.MOD_ID, ITEMS + m.path), itemShape, palette);
+                redraw(mc, rm, new ResourceLocation(CavesAndCliffsBackport.MOD_ID, BLOCKS + m.path + "_block"), blockShape, palette);
+            }
+            late.put(m.name, palette != null ? lastPaletteSource : "raw iron's colors");
+        }
+        SOURCES.putAll(late);
+        if (!late.isEmpty()) {
+            CavesAndCliffsBackport.LOGGER.info("Raw ores: textures of late named ores {}", late);
+        }
+    }
+
+    private static boolean lateDone;
+
+    private static void redraw(Minecraft mc, IResourceManager rm, ResourceLocation tex, @Nullable BufferedImage shape, int[] palette) {
+        TextureAtlasSprite sprite = mc.getTextureMapBlocks().getAtlasSprite(tex.toString());
+        if (shape == null || sprite == mc.getTextureMapBlocks().getMissingSprite()
+                || sprite.getIconWidth() != shape.getWidth() || sprite.getIconHeight() != shape.getHeight()) {
+            return;
+        }
+        try (IResource r = rm.getResource(file(tex))) {
+            if (!PACK_NAME.equals(r.getResourcePackName())) {
+                return; // a resource pack's own texture
+            }
+        } catch (IOException | RuntimeException e) {
+            return;
+        }
+        BufferedImage img = recolor(shape, palette);
+        put(file(tex), img);
+        int w = img.getWidth();
+        int h = img.getHeight();
+        mc.getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+        int levels = GL11.glGetTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL);
+        if (levels < 0 || levels > 4) {
+            levels = 0; // never set: an atlas without mipmaps
+        }
+        int[][] data = new int[levels + 1][];
+        data[0] = img.getRGB(0, 0, w, h, null, 0, w);
+        data = net.minecraft.client.renderer.texture.TextureUtil.generateMipmapData(levels, w, data);
+        if (sprite.getFrameCount() > 0) {
+            sprite.setFramesTextureData(new ArrayList<int[][]>(Collections.singletonList(data)));
+        }
+        com.exiledradio.backportcore.render.client.AtlasPadding.atlasUpload(data, w, h, sprite.getOriginX(), sprite.getOriginY(), false, false, sprite);
     }
 
     private static String lastPaletteSource = "none";
@@ -518,7 +592,7 @@ public final class RawOreClient {
 
         @Override
         public String getPackName() {
-            return CavesAndCliffsBackport.MOD_ID + ":raw_ores";
+            return PACK_NAME;
         }
     }
 }

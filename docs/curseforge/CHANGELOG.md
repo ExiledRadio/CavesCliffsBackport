@@ -3,6 +3,7 @@
 *   Less memory when a world that did not stop cleanly is opened again: the 1.18 terrain journal is replayed record by record instead of read in whole first (a 2-hour flight left 128 MB).
 *   Fixed: in RLCraft 2.9 and packs built on it, dropped items could not be picked up in worlds from y -64. RLTweaker 0.5's entity search (and AIReducer's, which mobs look for targets with) now counts from the world's bottom, as 0.7's already did.
 *   Fixed: in Dregora packs the game could crash when a mob, item or player was above y 192. An earlier fix was skipped there.
+*   Fixed: some mods' raw ores all looked like raw iron until resources were reloaded (Extended Items and Ores' tin, tungsten and others).
 
 # 1.5.0
 
