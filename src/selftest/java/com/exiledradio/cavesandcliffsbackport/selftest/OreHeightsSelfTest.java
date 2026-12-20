@@ -32,7 +32,9 @@ import java.util.Random;
  *       at 10: the check is answered at the target), 40 at 16, 100 at 100; an end brick and a Nether ore at 20 stay;
  *       an ore whose target is air is not placed anywhere; an ore set without a check lands in tuff; a list of
  *       positions checked first and set after (as Bedrock Ores does), passing only at their targets: none of the
- *       non-ores is set, while one that passes where it is is.</li>
+ *       non-ores is set, while one that passes where it is is; blocks written straight into the chunk's storage
+ *       after the check (The Titans Port's way): an ore over water at 44 (stone at its target) ends at 24 with the
+ *       water left, one over an air target is not placed, and a non-ore passing only at its target is undone.</li>
  *   <li>{@link Veins}: an 8 by 8 chunk area, four one-block "veins" per chunk at random y 0-63 through the stone
  *       check: in a Caves &amp; Cliffs world the area holds about twice as many in y -64 to 63 (the second run), none
  *       left in 0-63 above their target; in a Default world as many as were placed, at their own heights.</li>
@@ -128,6 +130,13 @@ public final class OreHeightsSelfTest implements SelfTest {
             check.eq(Blocks.STONE.getDefaultState(), world.getBlockState(at(11, 30, 11)), "nor at 30");
             check.eq(ore, world.getBlockState(at(13, 36, 13)), "ore set at 50 without a check lands in tuff at 36");
             listChecked(check, world, true);
+            check.eq(ore, world.getBlockState(at(1, 24, 17)), "an ore written into the storage at 44 over water is at 24");
+            check.ok(world.getBlockState(at(1, 44, 17)) != ore, "and not left in the water at 44");
+            check.ok(world.getBlockState(at(3, 46, 17)) != ore, "an ore written into the storage over an air target is not left at 46");
+            check.eq(Blocks.AIR.getDefaultState(), world.getBlockState(at(3, 28, 17)), "nor set at its target");
+            check.ok(world.getBlockState(at(5, 12, 17)) != notOre, "a non-ore written into the storage, passing only at its target, is undone");
+            check.eq(Blocks.STONE.getDefaultState(), world.getBlockState(at(5, -40, 17)), "and nothing is set at its target");
+            check.ok(OreHeights.swept >= 3, "writes past setBlockState put right: " + OreHeights.swept);
         } else {
             check.eq(Blocks.AIR.getDefaultState(), world.getBlockState(at(1, 10, 1)), "Default: ore at y 10 over air is not placed");
             check.eq(ore, world.getBlockState(at(3, 40, 3)), "Default: ore at y 40 stays at 40");
@@ -136,6 +145,7 @@ public final class OreHeightsSelfTest implements SelfTest {
             check.eq(ore, world.getBlockState(at(11, 30, 11)), "Default: ore at 30 is placed at 30");
             check.eq(ore, world.getBlockState(at(13, 50, 13)), "Default: ore set at 50 stays at 50");
             listChecked(check, world, false);
+            check.ok(world.getBlockState(at(1, 44, 17)) != ore, "Default: water fails the stone check, so no ore is written into it");
         }
     }
 
@@ -288,6 +298,31 @@ public final class OreHeightsSelfTest implements SelfTest {
             }
             for (BlockPos p : passed) {
                 world.setBlockState(p, notOre, 2);
+            }
+            // The Titans Port's vein code: the check, then a write into the chunk's storage, not World.setBlockState.
+            IBlockState water = Blocks.WATER.getDefaultState();
+            world.setBlockState(at(1, 44, 17), water, 2);
+            world.setBlockState(at(1, 24, 17), stone, 2);
+            direct(world, at(1, 44, 17), ore);
+            world.setBlockState(at(3, 46, 17), water, 2);
+            world.setBlockState(at(3, 28, 17), air, 2);
+            direct(world, at(3, 46, 17), ore);
+            world.setBlockState(at(5, 12, 17), water, 2);
+            world.setBlockState(at(5, -40, 17), stone, 2);
+            direct(world, at(5, 12, 17), notOre);
+        }
+
+        /** Water passes the check only for a stone target; set the block in the section as the Titans Port does. */
+        private static void direct(World world, BlockPos p, IBlockState state) {
+            IBlockState here = world.getBlockState(p);
+            if (!here.getBlock().isReplaceableOreGen(here, world, p, BlockMatcher.forBlock(Blocks.STONE))) {
+                return;
+            }
+            net.minecraft.world.chunk.Chunk chunk = world.getChunk(p);
+            net.minecraft.world.chunk.storage.ExtendedBlockStorage sec = chunk.getBlockStorageArray()[p.getY() >> 4];
+            if (sec != net.minecraft.world.chunk.Chunk.NULL_BLOCK_STORAGE) {
+                sec.set(p.getX() & 15, p.getY() & 15, p.getZ() & 15, state);
+                chunk.markDirty();
             }
         }
     }

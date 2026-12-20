@@ -4,6 +4,7 @@
 *   Fixed: in RLCraft 2.9 and packs built on it, dropped items could not be picked up in worlds from y -64. RLTweaker 0.5's entity search (and AIReducer's, which mobs look for targets with) now counts from the world's bottom, as 0.7's already did.
 *   Fixed: in Dregora packs the game could crash when a mob, item or player was above y 192. An earlier fix was skipped there.
 *   Fixed: some mods' raw ores all looked like raw iron until resources were reloaded (Extended Items and Ores' tin, tungsten and others).
+*   Fixed: some mods' ores floated in oceans and rivers in 1.18 terrain (The Titans Port). Ores a mod writes straight into the chunk now move down to their 1.18 height like any other.
 
 # 1.5.0
 

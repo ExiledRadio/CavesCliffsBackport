@@ -6,6 +6,8 @@ import com.exiledradio.cavesandcliffsbackport.common.Owners;
 import com.exiledradio.cavesandcliffsbackport.height.Heights;
 import com.exiledradio.cavesandcliffsbackport.terrain.ModernGenerator;
 import com.google.common.base.Predicate;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -91,6 +93,12 @@ public final class OreHeights {
          * these is dropped.
          */
         LongOpenHashSet onlyThere = new LongOpenHashSet();
+        /**
+         * The block each stone check of this generator run found, by position. A generator may write a block straight
+         * into the chunk's storage, past {@code World.setBlockState} (The Titans Port's vein code does for a chunk not
+         * yet populated): {@link #sweep} finds those writes by what changed and gives them what setBlockState would.
+         */
+        Long2ObjectOpenHashMap<IBlockState> checkedStates = new Long2ObjectOpenHashMap<IBlockState>();
         /** The last {@link #setBlockPos} moved an ore: {@link #placedState} picks the block. */
         boolean placing;
     }
@@ -121,6 +129,8 @@ public final class OreHeights {
 
     /** For the self-test and the census: ores moved and placed by the second run since start. */
     public static long movedOres, secondRunOres, droppedOres;
+    /** For the self-test: blocks written past setBlockState that {@link #sweep} put right. */
+    public static long swept;
 
     private OreHeights() {
     }
@@ -159,6 +169,8 @@ public final class OreHeights {
         // A generator may populate another chunk (a nested run): that run gets a set of its own.
         LongOpenHashSet onlyThereBefore = r.onlyThere;
         r.onlyThere = new LongOpenHashSet();
+        Long2ObjectOpenHashMap<IBlockState> checkedBefore = r.checkedStates;
+        r.checkedStates = new Long2ObjectOpenHashMap<IBlockState>();
         try {
             for (IWorldGenerator generator : generators) {
                 fmlRandom.setSeed(chunkSeed);
@@ -169,6 +181,7 @@ public final class OreHeights {
                 }
                 begin(r, world, 1, generator, chunkX, chunkZ);
                 generator.generate(fmlRandom, chunkX, chunkZ, world, chunkGenerator, chunkProvider);
+                sweep(r, world);
                 if (r.moved) {
                     ORE_GENERATORS.add(generator);
                 }
@@ -182,6 +195,7 @@ public final class OreHeights {
                 begin(r, world, 2, generator, chunkX, chunkZ);
                 try {
                     generator.generate(fmlRandom, chunkX, chunkZ, world, chunkGenerator, chunkProvider);
+                    sweep(r, world);
                 } catch (RuntimeException | LinkageError e) {
                     BROKEN.add(generator);
                     CavesAndCliffsBackport.LOGGER.warn("Modded ore heights: {} threw when run a second time for chunk {}, {}; "
@@ -196,6 +210,7 @@ public final class OreHeights {
             r.minZ = minZBefore;
             r.moved = movedBefore;
             r.onlyThere = onlyThereBefore;
+            r.checkedStates = checkedBefore;
             r.checked = false;
             r.placing = false;
             RUNS.decrementAndGet();
@@ -209,8 +224,64 @@ public final class OreHeights {
         r.moved = false;
         r.checked = false;
         r.onlyThere.clear();
+        r.checkedStates.clear();
         r.minX = chunkX << 4;
         r.minZ = chunkZ << 4;
+    }
+
+    /**
+     * After a generator run: every checked position whose block changed was written past {@code World.setBlockState}
+     * (it sends each of its own writes elsewhere or drops them, so none of them lands at a checked position unmoved,
+     * except a non-ore of the first run whose check passed where it is). Each gets what {@link #setBlockPos} would have
+     * given it: an ore goes back to the block it replaced and is set at its remapped height if that is stone, else
+     * dropped; any other block goes back unless the first run's check passed where it is. Without this, an ore whose
+     * check passed only for its target (water over a deep ocean floor at y 40, stone at y 16) stayed in the water.
+     */
+    private static void sweep(Run r, World world) {
+        if (r.checkedStates.isEmpty()) {
+            return;
+        }
+        r.active = null;
+        try {
+            BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+            LongOpenHashSet placedHere = new LongOpenHashSet();
+            for (Long2ObjectMap.Entry<IBlockState> e : r.checkedStates.long2ObjectEntrySet()) {
+                long key = e.getLongKey();
+                if (placedHere.contains(key)) {
+                    continue;
+                }
+                at.setPos(BlockPos.fromLong(key));
+                IBlockState was = e.getValue();
+                IBlockState now = world.getBlockState(at);
+                if (now == was) {
+                    continue;
+                }
+                if (ModdedOres.isOre(now)) {
+                    world.setBlockState(at.toImmutable(), was, 2);
+                    r.moved = true;
+                    BlockPos to = target(at);
+                    if (stoneAt(r, world, to, null)) {
+                        world.setBlockState(to, placed(now, world.getBlockState(to)), 2);
+                        placedHere.add(to.toLong());
+                        if (r.pass == 2) {
+                            secondRunOres++;
+                        } else {
+                            movedOres++;
+                        }
+                        r.active = null;
+                    } else {
+                        droppedOres++;
+                    }
+                    swept++;
+                } else if (r.pass == 2 || r.onlyThere.contains(key)) {
+                    world.setBlockState(at.toImmutable(), was, 2);
+                    swept++;
+                }
+            }
+        } finally {
+            r.checkedStates.clear();
+            r.active = world;
+        }
     }
 
     /** A Caves &amp; Cliffs overworld with 1.18 terrain, extended to -64, with the setting on. */
@@ -292,7 +363,10 @@ public final class OreHeights {
                 movedOres++;
             }
             r.placing = true;
-            return target(pos);
+            BlockPos to = target(pos);
+            // What lands there now is this run's own placement, not a write to find.
+            r.checkedStates.remove(to.toLong());
+            return to;
         }
         if (r.pass == 2) {
             return DROP;
@@ -360,6 +434,9 @@ public final class OreHeights {
         r.checkedPos = pos.toLong();
         r.checkedHere = here;
         r.checkedThere = there;
+        if (!r.checkedStates.containsKey(r.checkedPos)) {
+            r.checkedStates.put(r.checkedPos, state);
+        }
         if (there && !here) {
             r.onlyThere.add(r.checkedPos);
         } else if (here) {
