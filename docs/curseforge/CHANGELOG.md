@@ -1,3 +1,8 @@
+# 1.5.2
+
+*   **The Lost Cities** (2.0.22): a new world type, Lost Cities (Caves & Cliffs), builds Lost Cities' cities, highways and railways on the 1.18 terrain from y -64 to 319. Away from them the world is a Caves & Cliffs world of that seed; only glow lichen spots can differ.
+*   Lost Cities' own world types (Lost Cities, Lost Cities (BoP)) run from y -64 to 319, as OTG and RTG worlds do: Lost Cities' terrain from y 0 up, and 1.18's deepslate, caves and ores below it. Existing Lost Cities worlds can be upgraded with /cavesandcliffs upgradeworld. A config that still has the default list gets them added to height.otherWorldTypes.
+
 # 1.5.1
 
 *   Less memory when a world that did not stop cleanly is opened again: the 1.18 terrain journal is replayed record by record instead of read in whole first (a 2-hour flight left 128 MB).

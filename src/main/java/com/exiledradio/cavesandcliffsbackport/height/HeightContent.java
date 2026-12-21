@@ -59,6 +59,15 @@ public final class HeightContent {
         return worldType;
     }
 
+    /**
+     * Whether worlds of this type are made by the 1.18 generator from y -64 to 319: the Caves &amp; Cliffs type, and
+     * Lost Cities' cities over it ({@code compat.lostcities}, {@code lc_cavescliffs}).
+     */
+    public static boolean isModernType(@Nullable WorldType type) {
+        return type != null && (type == worldType
+                || com.exiledradio.cavesandcliffsbackport.compat.lostcities.LostCitiesCompat.isType(type));
+    }
+
     public static void preInit(boolean client) {
         String clientTest = System.getProperty(CavesAndCliffsBackport.MOD_ID + ".clienttest");
         if (client && ("height".equals(clientTest) || "startup".equals(clientTest))) {

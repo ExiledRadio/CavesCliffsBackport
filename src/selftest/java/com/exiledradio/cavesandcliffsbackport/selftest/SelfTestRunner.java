@@ -87,6 +87,8 @@ public final class SelfTestRunner {
             new HybridSelfTest("hybridreload"),
             new HybridSelfTest("hybridold1"),
             new HybridSelfTest("hybridold2"),
+            new LostCitiesSelfTest("lcworld"),
+            new LostCitiesSelfTest("lcplain"),
             new HeightDimensionsSelfTest("heightdims1"),
             new HeightDimensionsSelfTest("heightdims2"),
             new LightEngineSelfTest("alfheimlight1"),

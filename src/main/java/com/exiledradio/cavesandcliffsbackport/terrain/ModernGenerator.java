@@ -97,6 +97,19 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
     private final char[] column = new char[OverworldNoise.HEIGHT];
     /** Waterlogged positions of generated chunks, placed once the chunk is in the world ({@link #placeWater}). */
     private final Map<Long, long[]> water = new HashMap<>();
+    /** Another mod's builder over the finished chunks (Lost Cities' cities, {@code compat.lostcities}), or null. */
+    private volatile ChunkOverlay overlay;
+
+    /** Sets the builder over this generator's finished chunks (one per world; set before the first chunk). */
+    public void overlay(@Nullable ChunkOverlay overlay) {
+        this.overlay = overlay;
+    }
+
+    /** The builder over this generator's finished chunks, or null. */
+    @Nullable
+    public ChunkOverlay overlay() {
+        return this.overlay;
+    }
     /** The aquifer's fluid-update flag, for the openings 1.12's population makes ({@link FluidUpdates}). */
     public com.exiledradio.cavesandcliffsbackport.terrain.core.FluidMarks fluidMarks() {
         return pipeline.fluidMarks();
@@ -404,6 +417,25 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
             }
         }
         moddedSurface(chunk, p);
+        ChunkOverlay o = this.overlay;
+        if (o != null) {
+            java.util.function.LongPredicate changed = o.chunkMade(chunk);
+            if (changed != null) {
+                synchronized (this.water) {
+                    long key = ChunkPos.asLong(chunk.x, chunk.z);
+                    long[] w = this.water.get(key);
+                    if (w != null) {
+                        // Water kept in a block the overlay replaced would land in its block.
+                        long[] kept = java.util.Arrays.stream(w).filter(pos -> !changed.test(pos)).toArray();
+                        if (kept.length == 0) {
+                            this.water.remove(key);
+                        } else {
+                            this.water.put(key, kept);
+                        }
+                    }
+                }
+            }
+        }
         chunk.generateSkylightMap();
         writeNanos += System.nanoTime() - t;
         chunks++;
@@ -949,13 +981,16 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
             // Dynamic Trees - Backport's cherries, mangroves and pale oaks where the 1.18 terrain put its own.
             this.dynamicTrees.growHanded(x, z, this.rand);
         }
+        ChunkOverlay o = this.overlay;
         if (this.features) {
+            // A chunk the overlay built over (a Lost Cities city): no surface structure lands in it.
+            boolean open = o == null || !o.blocksSurfaceStructures(x, z);
             this.mineshaft.generateStructure(this.world, this.rand, chunkpos);
-            village = this.villages.generateStructure(this.world, this.rand, chunkpos);
+            village = open && this.villages.generateStructure(this.world, this.rand, chunkpos);
             boolean stronghold = this.stronghold.generateStructure(this.world, this.rand, chunkpos);
-            boolean temple = this.temple.generateStructure(this.world, this.rand, chunkpos);
-            boolean monument = this.monument.generateStructure(this.world, this.rand, chunkpos);
-            boolean mansion = this.mansion.generateStructure(this.world, this.rand, chunkpos);
+            boolean temple = open && this.temple.generateStructure(this.world, this.rand, chunkpos);
+            boolean monument = open && this.monument.generateStructure(this.world, this.rand, chunkpos);
+            boolean mansion = open && this.mansion.generateStructure(this.world, this.rand, chunkpos);
             // 1.18's freeze_top_layer runs after the structures; the pipeline ran it with the chunk's features, before
             // these were built, so it snows again over the columns they cover (igloos, villages, mansions).
             if (village) {
@@ -978,6 +1013,9 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         ModDecoration.populate(this, this.world, x, z, village, this.modern, terrain.map.modded());
         if (TerrainGen.populate(this, this.world, this.rand, x, z, village, PopulateChunkEvent.Populate.EventType.ANIMALS)) {
             WorldEntitySpawner.performWorldGenSpawning(this.world, biome, i + 8, j + 8, 16, 16, this.rand);
+        }
+        if (o != null) {
+            o.populated(x, z);
         }
         ForgeEventFactory.onChunkPopulate(false, this, this.world, this.rand, x, z, village);
         BlockFalling.fallInstantly = false;

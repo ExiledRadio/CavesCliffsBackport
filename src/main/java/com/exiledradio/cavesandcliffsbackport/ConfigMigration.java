@@ -28,11 +28,14 @@ import java.util.Set;
  * <ul>
  *   <li>1.3.0: {@code height.otherWorldTypes} gains {@code BIOMESOP} (Biomes O' Plenty's world type) where it is still
  *       {@code RTG, OTG}.</li>
+ *   <li>1.5.2: it gains {@code LOSTCITIES} and {@code LOSTCITIES_BOP} (The Lost Cities' world types) where it is still
+ *       {@code RTG, OTG, BIOMESOP}.</li>
  * </ul>
  */
 public final class ConfigMigration {
 
     static final String BOP_WORLD_TYPE = "1.3.0 height.otherWorldTypes BIOMESOP";
+    static final String LOST_CITIES_WORLD_TYPES = "1.5.2 height.otherWorldTypes LOSTCITIES";
 
     private ConfigMigration() {
     }
@@ -47,26 +50,38 @@ public final class ConfigMigration {
     public static List<String> run(File config, File done) {
         List<String> changed = new ArrayList<>();
         Set<String> ran = readDone(done);
-        if (ran.contains(BOP_WORLD_TYPE)) {
-            return changed;
-        }
-        if (config.isFile()) {
-            try {
-                if (addBopWorldType(config)) {
-                    changed.add(BOP_WORLD_TYPE);
-                }
-            } catch (RuntimeException e) {
-                CavesAndCliffsBackport.LOGGER.warn("Settings: could not add BIOMESOP to height.otherWorldTypes", e);
-                return changed;
-            }
-        }
-        // A new game folder gets the new default from Forge; marking it here keeps a later removal.
-        ran.add(BOP_WORLD_TYPE);
+        // In order: each step's old default is the list the one before it leaves.
+        step(config, ran, changed, BOP_WORLD_TYPE, Arrays.asList("RTG", "OTG"), Arrays.asList("BIOMESOP"),
+                "Biomes O' Plenty's world type, the 1.3.0 default. Take it out to keep new Biomes O' Plenty worlds at "
+                        + "y 0 to 255.");
+        step(config, ran, changed, LOST_CITIES_WORLD_TYPES, Arrays.asList("RTG", "OTG", "BIOMESOP"),
+                Arrays.asList("LOSTCITIES", "LOSTCITIES_BOP"),
+                "The Lost Cities' world types, the 1.5.2 default. Take them out to keep new Lost Cities worlds at "
+                        + "y 0 to 255.");
         writeDone(done, ran);
         return changed;
     }
 
-    private static boolean addBopWorldType(File file) {
+    private static void step(File config, Set<String> ran, List<String> changed, String step, List<String> oldDefault,
+            List<String> added, String what) {
+        if (ran.contains(step)) {
+            return;
+        }
+        if (config.isFile()) {
+            try {
+                if (addWorldTypes(config, oldDefault, added, what)) {
+                    changed.add(step);
+                }
+            } catch (RuntimeException e) {
+                CavesAndCliffsBackport.LOGGER.warn("Settings: could not add {} to height.otherWorldTypes", added, e);
+                return;
+            }
+        }
+        // A new game folder gets the new default from Forge; marking it here keeps a later removal.
+        ran.add(step);
+    }
+
+    private static boolean addWorldTypes(File file, List<String> oldDefault, List<String> added, String what) {
         Configuration cfg = new Configuration(file);
         String category = "general.height";
         if (!cfg.hasCategory(category)) {
@@ -83,15 +98,14 @@ public final class ConfigMigration {
                 names.add(name.trim().toUpperCase(Locale.ROOT));
             }
         }
-        if (!names.equals(new LinkedHashSet<>(Arrays.asList("RTG", "OTG")))) {
+        if (!names.equals(new LinkedHashSet<>(oldDefault))) {
             return false;
         }
         List<String> values = new ArrayList<>(Arrays.asList(types.getStringList()));
-        values.add("BIOMESOP");
+        values.addAll(added);
         types.set(values.toArray(new String[0]));
         cfg.save();
-        CavesAndCliffsBackport.LOGGER.info("Settings: height.otherWorldTypes now lists BIOMESOP (Biomes O' Plenty's world "
-                + "type), the 1.3.0 default. Take it out to keep new Biomes O' Plenty worlds at y 0 to 255.");
+        CavesAndCliffsBackport.LOGGER.info("Settings: height.otherWorldTypes now lists {}: {}", String.join(", ", added), what);
         return true;
     }
 
