@@ -61,6 +61,8 @@ public final class SelfTestRunner {
             new ClimateWeightsSelfTest(),
             new CaveWeightsSelfTest(),
             new CaveOverrideSelfTest(),
+            new FlatBedrockSelfTest(),
+            new BedrockOresSelfTest(),
             new LookFeelSelfTest(),
             new WaterlogSelfTest(),
             new HeightSelfTest(),

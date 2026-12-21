@@ -112,6 +112,29 @@ public final class SurfaceBuilder {
     private int biome;
     /** In topMaterial (see there). */
     private boolean topMode;
+    /** The chunk being built has one flat layer of bedrock at y -64 ({@link #setFlatBedrock}); read once per chunk. */
+    private boolean flatBedrock;
+
+    /** Where the flat-bedrock setting comes from (the game side's config), or none: 1.18's bedrock floor. */
+    private static volatile java.util.function.BooleanSupplier flatBedrockSource;
+
+    /**
+     * Off (the default, or no source): 1.18's bedrock floor, bedrock at y -64 and less and less of it up to y -60. On:
+     * bedrock at y -64 only. Read as each chunk's surface is built, so chunks made earlier keep what they had.
+     */
+    public static void setFlatBedrock(java.util.function.BooleanSupplier source) {
+        flatBedrockSource = source;
+    }
+
+    private static boolean flatBedrockNow() {
+        java.util.function.BooleanSupplier s = flatBedrockSource;
+        return s != null && s.getAsBoolean();
+    }
+
+    /** SurfaceRuleData's bedrock floor: verticalGradient("bedrock_floor", bottom, aboveBottom(5)), or y -64 alone. */
+    private boolean bedrock(int y) {
+        return y <= -64 || !flatBedrock && y < -59 && gradient(bedrockFloor, y, -64, -59);
+    }
 
     public SurfaceBuilder(OverworldNoise noise, ColumnCache columns, BiomeSource biomes) {
         this.noise = noise;
@@ -211,6 +234,7 @@ public final class SurfaceBuilder {
      */
     public void build(int cx, int cz, char[] blocks) {
         this.blocks = blocks;
+        flatBedrock = flatBedrockNow();
         baseX = cx << 4;
         baseZ = cz << 4;
         for (int c = 0; c < 256; c++) {
@@ -261,6 +285,7 @@ public final class SurfaceBuilder {
         bx = x;
         bz = z;
         topMode = true;
+        flatBedrock = flatBedrockNow();
         try {
             beginZoomColumn();
             updateXZ();
@@ -268,7 +293,7 @@ public final class SurfaceBuilder {
             stoneDepthAbove = 1;
             waterHeight = fluidAbove ? y + 1 : Integer.MIN_VALUE;
             biome = -1;
-            if (y <= -64 || y < -59 && gradient(bedrockFloor, y, -64, -59)) {
+            if (bedrock(y)) {
                 return BEDROCK;
             }
             if (y >= minSurfaceLevel) {
@@ -393,7 +418,7 @@ public final class SurfaceBuilder {
         }
         for (int y = deepTop; y >= MIN_Y; --y) {
             if (b[at + y] == STONE) {
-                if (y <= -64 || y < -59 && gradient(bedrockFloor, y, -64, -59)) {
+                if (bedrock(y)) {
                     b[at + y] = BEDROCK;
                     continue;
                 }
@@ -418,7 +443,7 @@ public final class SurfaceBuilder {
 
     private int rule() {
         int y = this.y;
-        if (y <= -64 || y < -59 && gradient(bedrockFloor, y, -64, -59)) {
+        if (bedrock(y)) {
             return BEDROCK;
         }
         // abovePreliminarySurface holds here: buildColumn only asks at or above the min surface level.

@@ -49,6 +49,7 @@ public final class HeightTransformer implements IClassTransformer {
                 new ModCompatPatches.RLTweakerCollisionPatch(),
                 new ModCompatPatches.LycanitesRandomLocationPatch(),
                 new ModCompatPatches.RecurrentComplexBedrockPatch(),
+                new ModCompatPatches.BedrockOresVeinPatch(),
                 new ModCompatPatches.RecurrentComplexMovePatch(),
                 new ModCompatPatches.RecurrentComplexPlacerPatch(),
                 new ModCompatPatches.RecurrentComplexGeneratorPatch(),

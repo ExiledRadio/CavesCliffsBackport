@@ -1,5 +1,7 @@
 package com.exiledradio.cavesandcliffsbackport.height.asm;
 
+import java.util.List;
+
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -858,6 +860,55 @@ final class ModCompatPatches {
                     n -> n.getOpcode() == Opcodes.INVOKESTATIC && ((MethodInsnNode) n).name.equals("of"))) {
                 replace(m, n, rayWorld("minY"));
             }
+        }
+    }
+
+    /**
+     * Bedrock Ores 1.2.x {@code WorldGeneratorBedrockOre.generateImpl}: the scan for bedrock from {@code veinBaseY} down
+     * to y 0, and the highest bedrock found (starting at 0), all move down by {@code BedrockOresHooks.bottom}: the
+     * world's bottom in an extended overworld, else 0 (BO1).
+     */
+    static final class BedrockOresVeinPatch extends ModPatch {
+        private static final String HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/BedrockOresHooks";
+
+        BedrockOresVeinPatch() {
+            super("li.cil.bedrockores.common.world.WorldGeneratorBedrockOre", "BedrockOresVein");
+        }
+
+        private static InsnList bottom() {
+            return list(new VarInsnNode(Opcodes.ALOAD, 3),
+                    new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "bottom", "(" + WORLD_DESC + ")I", false));
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "generateImpl", "generateImpl", "(Ljava/util/Random;II" + WORLD_DESC + ")V");
+            // int y = Settings.veinBaseY; y >= 0; ...
+            List<AbstractInsnNode> start = expect("generateImpl.start", m, 1,
+                    own(Opcodes.GETSTATIC, "veinBaseY"), istore(-1), iload(-1), op(Opcodes.IFLT));
+            // if (y > maxY) maxY = y;
+            List<AbstractInsnNode> top = expect("generateImpl.top", m, 1, iload(-1), iload(-1), op(Opcodes.IF_ICMPLE),
+                    iload(-1), istore(-1));
+            if (start.isEmpty() || top.isEmpty()) {
+                return;
+            }
+            AbstractInsnNode base = start.get(0);
+            int y = ((VarInsnNode) next(base)).var;
+            if (((VarInsnNode) at(base, 2)).var != y || ((VarInsnNode) top.get(0)).var != y) {
+                site("generateImpl.vars", false);
+                return;
+            }
+            int maxY = ((VarInsnNode) next(top.get(0))).var;
+            List<AbstractInsnNode> init = expect("generateImpl.maxY", m, 1, icst(0), istore(maxY));
+            if (init.isEmpty()) {
+                return;
+            }
+            AbstractInsnNode floor = at(base, 3);
+            InsnList add = bottom();
+            add.add(new InsnNode(Opcodes.IADD));
+            m.instructions.insert(base, add);
+            compareWith(m, floor, bottom());
+            replace(m, init.get(0), bottom());
         }
     }
 
