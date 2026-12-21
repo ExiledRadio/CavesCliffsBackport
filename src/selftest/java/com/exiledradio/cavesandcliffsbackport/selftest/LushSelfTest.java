@@ -617,6 +617,35 @@ public final class LushSelfTest implements SelfTest {
         return null;
     }
 
+    /** The same lush spot with its ground at the surface: a tree or a roof over it does not make it a cave. */
+    private void cover(Check c, int x0, int z0, long seed) {
+        BlockPos lo = new BlockPos(x0 - 12, 14, z0 - 12), hi = new BlockPos(x0 + 27, 100, z0 + 27);
+        for (IBlockState roof : new IBlockState[] {Blocks.LEAVES.getDefaultState(), Blocks.LOG.getDefaultState(),
+                Blocks.PLANKS.getDefaultState(), Blocks.COBBLESTONE.getDefaultState(), Blocks.STONEBRICK.getDefaultState()}) {
+            c.fill(new BlockPos(x0 - 12, 8, z0 - 12), new BlockPos(x0 + 27, 12, z0 + 27), STONE);
+            c.fill(new BlockPos(x0 - 12, 13, z0 - 12), new BlockPos(x0 + 27, 13, z0 + 27), Blocks.GRASS.getDefaultState());
+            c.fill(lo, hi, AIR);
+            c.fill(new BlockPos(x0 - 12, 20, z0 - 12), new BlockPos(x0 + 27, 25, z0 + 27), roof);
+            heights(c, x0, z0);
+            c.eq(0, LushCaveGenerator.decorate(c.world, new Random(77), x0, z0, seed), "grass under " + roof.getBlock().getRegistryName() + " is no lush cave");
+            c.ok(!com.exiledradio.cavesandcliffsbackport.common.CaveRegions.underground(c.world, new BlockPos(x0 + 4, 14, z0 + 4)),
+                    "nor underground (axolotls, music)");
+        }
+        // Real ground over it, with a tree on top: a cave.
+        c.fill(new BlockPos(x0 - 12, 20, z0 - 12), new BlockPos(x0 + 27, 23, z0 + 27), Blocks.DIRT.getDefaultState());
+        c.fill(new BlockPos(x0 - 12, 24, z0 - 12), new BlockPos(x0 + 27, 30, z0 + 27), Blocks.LOG.getDefaultState());
+        heights(c, x0, z0);
+        c.ok(LushCaveGenerator.decorate(c.world, new Random(77), x0, z0, seed) > 200, "but four blocks of dirt make it one");
+    }
+
+    private static void heights(Check c, int x0, int z0) {
+        for (int x = x0 - 12; x <= x0 + 27; x += 13) {
+            for (int z = z0 - 12; z <= z0 + 27; z += 13) {
+                c.world.getChunk(new BlockPos(x, 0, z)).generateSkylightMap();
+            }
+        }
+    }
+
     private void caves(Check c) {
         long seed = c.world.getSeed();
         BlockPos spot = lushSpot(seed);
@@ -707,6 +736,7 @@ public final class LushSelfTest implements SelfTest {
         }
         log("lichen: {} of 2000 tries placed, {} blocks", placed, lichen);
         c.ok(placed > 0 && lichen >= placed / 2, "glow lichen generates in a cave: " + placed);
+        cover(c, x0, z0, seed);
 
         // Real chunks around another lush spot.
         int cx = (x0 >> 4) + 2, cz = z0 >> 4;

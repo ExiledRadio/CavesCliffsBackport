@@ -42,7 +42,8 @@ import java.util.Random;
  *       or snow with room above. An azalea tree goes there, and rooted dirt runs from it back down to the cave
  *       (20 tries a layer within 2 blocks), ending in hanging roots.</li>
  * </ul>
- * Underground means at least 4 below the column's highest block, so an open ravine floor is not a cave.
+ * Underground means under at least 4 blocks of natural ground ({@link CaveRegions#underground}): not an open ravine floor,
+ * nor the grass under a tree or a roof.
  *
  * <h2>Glow lichen</h2>
  * Everywhere underground, lush or not, 1.18.2's placed feature {@code glow_lichen} ({@link #lichen}): 104-157 tries a
@@ -93,7 +94,7 @@ public final class LushCaveGenerator implements IWorldGenerator {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int x = x0; x < x0 + 16; x++) {
             for (int z = z0; z < z0 + 16; z++) {
-                int top = Math.min(world.getHeight(x, z) - 4, 124);
+                int top = Math.min(CaveRegions.coverTop(world, x, z), 124);
                 boolean wasAir = false;
                 IBlockState below = world.getBlockState(m.setPos(x, 3, z));
                 for (int y = 4; y <= top; y++) {
@@ -157,7 +158,7 @@ public final class LushCaveGenerator implements IWorldGenerator {
                 continue;
             }
             BlockPos origin = m.down();
-            if (origin.getY() > world.getHeight(x, z) - CaveRegions.COVER || !LushRegions.isLush(seed, x, origin.getY(), z)) {
+            if (!CaveRegions.underground(world, origin) || !LushRegions.isLush(seed, x, origin.getY(), z)) {
                 continue;
             }
             if (rootedTree(world, random, origin, x0 - 8, z0 - 8)) {

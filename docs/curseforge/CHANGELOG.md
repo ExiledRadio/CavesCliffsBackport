@@ -5,6 +5,7 @@
 *   Fixed: in Dregora packs the game could crash when a mob, item or player was above y 192. An earlier fix was skipped there.
 *   Fixed: some mods' raw ores all looked like raw iron until resources were reloaded (Extended Items and Ores' tin, tungsten and others).
 *   Fixed: some mods' ores floated in oceans and rivers in 1.18 terrain (The Titans Port). Ores a mod writes straight into the chunk now move down to their 1.18 height like any other.
+*   Fixed: patches of lush caves on the surface, under trees and in or under structures. New chunks only; patches already there stay.
 *   Needs Backport Core 1.9.1 or later. The sounds are Mojang's files, so they are no longer in this jar: a chat message offers to download them from Mojang's servers.
 
 # 1.5.0

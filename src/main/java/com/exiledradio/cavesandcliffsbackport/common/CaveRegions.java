@@ -9,6 +9,11 @@ import java.security.NoSuchAlgorithmException;
 
 import com.exiledradio.cavesandcliffsbackport.ModConfig;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.block.state.pattern.BlockMatcher;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -40,8 +45,9 @@ import net.minecraft.world.WorldType;
  * vanilla since 1.15. Methods taking a {@code seed} take the world seed and hash it (one cached entry).
  *
  * <h2>Underground</h2>
- * A position is underground when it is at least {@link #COVER} blocks under the column's height map, which also
- * rules out anything open to the sky (a ravine's floor is its column's height).
+ * A position is underground when at least {@link #COVER} blocks of natural ground ({@link #ground}) lie over it, itself
+ * counted ({@link #coverTop}). The height map alone is not enough: it is the top of a tree or a roof, so the grass
+ * under one passed for a cave, and lush caves grew there.
  */
 public final class CaveRegions {
 
@@ -285,10 +291,50 @@ public final class CaveRegions {
         return in(world, Region.DRIPSTONE, x, y, z);
     }
 
-    /** @return whether a block is under at least {@link #COVER} blocks of its column; the chunk must be loaded */
+    /** @return whether a block is under the ground, not only under a tree or a roof; the chunk must be loaded */
     public static boolean underground(World world, BlockPos pos) {
-        return pos.getY() <= world.getHeight(pos.getX(), pos.getZ()) - COVER;
+        return pos.getY() <= world.getHeight(pos.getX(), pos.getZ()) - COVER
+                && pos.getY() <= coverTop(world, pos.getX(), pos.getZ());
     }
+
+    /**
+     * @return the highest y in a column that counts as underground: that of its {@link #COVER}th block of natural ground
+     * from the top, whatever stands on or between them. Far below any world where a column has no such ground.
+     */
+    public static int coverTop(World world, int x, int z) {
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        int bottom = com.exiledradio.backportcore.terrain.WorldHeights.minY(world);
+        int left = COVER;
+        for (int y = world.getHeight(x, z) - 1; y >= bottom; y--) {
+            if (ground(world, m.setPos(x, y, z)) && --left == 0) {
+                return y;
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    /** Ground a world is made of, of vanilla or a mod: no leaves, logs or water, nor what buildings are made of. */
+    private static boolean ground(World world, BlockPos pos) {
+        IBlockState s = world.getBlockState(pos);
+        Block b = s.getBlock();
+        Material mat = s.getMaterial();
+        if (mat != Material.ROCK && mat != Material.GROUND && mat != Material.GRASS && mat != Material.SAND
+                && mat != Material.CLAY || !s.isOpaqueCube()) {
+            return false;
+        }
+        if (b == Blocks.STONE || b == Blocks.DIRT || b == Blocks.GRASS || b == Blocks.SAND || b == Blocks.GRAVEL
+                || b == Blocks.HARDENED_CLAY || b == Blocks.STAINED_HARDENED_CLAY || b == Blocks.MYCELIUM || b == Blocks.CLAY) {
+            return true;
+        }
+        if (b.getRegistryName() != null && "minecraft".equals(b.getRegistryName().getNamespace())) {
+            return false;
+        }
+        // A mod's: soil by its material, stone if ores may generate in it.
+        return mat != Material.ROCK || b.isReplaceableOreGen(s, world, pos, STONE::test);
+    }
+
+    /** 1.12.2's own test for ores: natural stone of vanilla, which modded stones answer for too. */
+    private static final BlockMatcher STONE = BlockMatcher.forBlock(Blocks.STONE);
 
     private static boolean in(World world, Region kind, int x, int y, int z) {
         if (world.provider.getDimension() != 0 || world.getWorldType() == WorldType.FLAT) {
