@@ -208,7 +208,7 @@ public final class MusicSelfTest implements SelfTest {
             c.ok(o.has("stream") && o.get("stream").getAsBoolean(), event + ": " + name + " is streamed");
             ResourceLocation rl = new ResourceLocation(name);
             if (M.equals(rl.getNamespace())) {
-                c.ok(MusicSelfTest.class.getResource("/assets/" + M + "/sounds/" + rl.getPath() + ".ogg") != null, event + ": " + name + " is in the jar");
+                c.ok(soundListed(M + "/" + rl.getPath() + ".ogg"), event + ": " + name + " is one Core downloads");
             } else {
                 c.eq("minecraft", rl.getNamespace(), event + ": " + name + " is 1.12.2's own file");
             }
@@ -257,7 +257,7 @@ public final class MusicSelfTest implements SelfTest {
     private void tracks(Check c) throws Exception {
         // The built-in pack: an addition to minecraft:music.game, replacing nothing.
         JsonObject pack = json("/" + M + "_packs/game_music/assets/minecraft/sounds.json");
-        if (c.ok(pack != null, "the game music pack is in the jar")) {
+        if (c.ok(pack != null, "the game music pack is one Core downloads")) {
             c.eq(1, pack.entrySet().size(), "the pack touches one event");
             c.ok(!pack.getAsJsonObject("music.game").has("replace"), "the pack replaces nothing");
             c.eq(set("comforting_memories", "floating_dream", "left_to_bloom", "one_more_day"),
@@ -269,7 +269,7 @@ public final class MusicSelfTest implements SelfTest {
         }
         // 26.2: fingerspit's tracks in the eight biome lists (26.3's sounds.json), Game Drops Backport's files.
         JsonObject fs = json("/" + M + "_packs/fingerspit/assets/" + M + "/sounds.json");
-        if (c.ok(fs != null, "the 26.2 biome pack is in the jar")) {
+        if (c.ok(fs != null, "the 26.2 biome pack is one Core downloads")) {
             c.eq(8, fs.entrySet().size(), "26.2 adds to all eight music biomes");
             String[][] want = {{"lush_caves", "shores"}, {"dripstone_caves", "ebb", "nightly", "shores"}, {"meadow", "home"},
                     {"grove", "shores"}, {"snowy_slopes", "nightly"}, {"jagged_peaks", "ebb", "nightly"},
@@ -303,7 +303,7 @@ public final class MusicSelfTest implements SelfTest {
             ResourceLocation rl = new ResourceLocation(track[0]);
             names.add(rl.getPath().substring(rl.getPath().lastIndexOf('/') + 1));
             c.eq("1", track[1], track[0] + " weight");
-            c.ok(MusicSelfTest.class.getResource("/assets/" + rl.getNamespace() + "/sounds/" + rl.getPath() + ".ogg") != null, track[0] + " is in the jar");
+            c.ok(soundListed(rl.getNamespace() + "/" + rl.getPath() + ".ogg"), track[0] + " is one Core downloads");
         }
         c.eq(set("infinite_amethyst", "left_to_bloom", "one_more_day", "stand_tall", "wending"), names, "the tracks 1.18 added to the menu music");
         c.ok(Presentation.newest().isAtLeast("1.18"), "Core knows 1.18 is installed (its 1.18 music step runs)");
@@ -398,5 +398,19 @@ public final class MusicSelfTest implements SelfTest {
             MusicRegions.setLocator(MusicRegions.CAVES);
         }
         c.ok(Items.RECORD_13 != MusicContent.otherside, "sanity");
+    }
+
+    /** @return whether Backport Core downloads this file from Mojang ({@code namespace/path under sounds/}); it is in no jar since Core 1.9.1 */
+    private static boolean soundListed(String file) {
+        try (java.io.InputStream in = net.minecraftforge.fml.common.Loader.class.getClassLoader().getResourceAsStream("backportcore/mojang_sounds.txt")) {
+            for (String line : org.apache.commons.io.IOUtils.readLines(in, java.nio.charset.StandardCharsets.UTF_8)) {
+                if (line.endsWith(" " + file)) {
+                    return true;
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        return false;
     }
 }

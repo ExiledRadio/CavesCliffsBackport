@@ -78,7 +78,12 @@ public final class MusicClient {
 
     /** @return true when Game Drops Backport's fingerspit tracks are installed (26.2, which added them to the lists) */
     public static boolean fingerspitShipped() {
-        return MusicClient.class.getResource("/assets/gamedropsbackport/sounds/music/game/ebb.ogg") != null;
+        // By name in its sounds.json: the file itself may be one Core downloads.
+        try (java.io.InputStream in = MusicClient.class.getResourceAsStream("/assets/gamedropsbackport/sounds.json")) {
+            return in != null && org.apache.commons.io.IOUtils.toString(in, java.nio.charset.StandardCharsets.UTF_8).contains("music/game/ebb");
+        } catch (java.io.IOException e) {
+            return false;
+        }
     }
 
     private static void installGameMusic() {
