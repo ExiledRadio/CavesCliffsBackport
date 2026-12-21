@@ -70,6 +70,13 @@ public final class HeightContent {
                 CavesAndCliffsBackport.LOGGER.error("CLIENT SELFTEST DONE pass=0 fail=1: the test classes are not in this build.", e);
             }
         }
+        if (client && "deep".equals(clientTest)) {
+            try {
+                Class.forName("com.exiledradio.cavesandcliffsbackport.selftest.ClientDeepTest").getMethod("start").invoke(null);
+            } catch (ReflectiveOperationException e) {
+                CavesAndCliffsBackport.LOGGER.error("CLIENT SELFTEST DONE pass=0 fail=1: the test classes are not in this build.", e);
+            }
+        }
         // Roughly Enough IDs / Just Enough IDs: their palette in our section list, their int biomes (IdsCompat).
         IdsCompat.init();
         String why = decide(client);
