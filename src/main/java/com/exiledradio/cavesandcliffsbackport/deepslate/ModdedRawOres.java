@@ -69,7 +69,8 @@ public final class ModdedRawOres {
      */
     static final String[] KNOWN = {"Tin", "Silver", "Lead", "Aluminum", "Nickel", "Platinum", "Iridium", "Mithril",
             "Uranium", "Osmium", "Thorium", "Boron", "Lithium", "Magnesium", "Zinc", "Tungsten", "Titanium", "Cobalt",
-            "Bismuth", "Antimony", "Cadmium", "Manganese", "Chromium", "Yellorium", "Adamantine", "ColdIron", "Copper"};
+            "Bismuth", "Antimony", "Cadmium", "Manganese", "Chromium", "Yellorium", "Adamantine", "ColdIron", "Copper",
+            "Umbrium"};
 
     /** Other spellings of a metal's ore dictionary name: ore and ingot names that mean the same metal. */
     private static final Map<String, String> SAME = new LinkedHashMap<String, String>();

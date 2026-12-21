@@ -1,3 +1,9 @@
+# 1.5.2
+
+*   Other mods' ores (Ice and Fire, Biomes O' Plenty, NuclearCraft and others) reach the deepslate in OTG and RTG worlds from y -64 too, as they already did in Caves & Cliffs worlds: an ore a mod places between y 0 and 63 goes to its 1.18 height, in its deepslate form below the stone. New chunks only.
+*   Raw umbrium for Defiled Lands' umbrium ore.
+*   Fixed: below y 0, bone meal on moss only spread it over blocks at the moss's own height or higher, not down onto a lower cave floor. Glow lichen did not spread at all below y 0, and dripleaves could not grow up to the top of a world from y -64.
+
 # 1.5.1
 
 *   Less memory when a world that did not stop cleanly is opened again: the 1.18 terrain journal is replayed record by record instead of read in whole first (a 2-hour flight left 128 MB).

@@ -322,7 +322,7 @@ public class BlockGlowLichen extends BlockLushPlant implements IGrowable, IShear
     /** @return true if the space is air, a water source or lichen without that face, and the face has something to hold */
     public static boolean canAdd(World world, BlockPos pos, EnumFacing face) {
         IBlockState s = world.getBlockState(pos);
-        return pos.getY() > 0 && pos.getY() < 256 && open(s) && !has(faces(s), face) && supported(world, pos, face);
+        return !world.isOutsideBuildHeight(pos) && open(s) && !has(faces(s), face) && supported(world, pos, face);
     }
 
     /** Adds one face to whatever lichen is (or is not yet) at a position. */

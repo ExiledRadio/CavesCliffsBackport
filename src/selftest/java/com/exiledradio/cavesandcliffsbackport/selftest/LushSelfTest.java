@@ -52,6 +52,7 @@ public final class LushSelfTest implements SelfTest {
     public void run(Check c) {
         registration(c);
         moss(c);
+        mossOnDeepslate(c);
         azaleas(c);
         pots(c);
         roots(c);
@@ -228,6 +229,47 @@ public final class LushSelfTest implements SelfTest {
         c.eq(Blocks.AIR, c.world.getBlockState(p).getBlock(), "carpet breaks without one");
         c.eq(1, Drops.count(c.world, p, Item.getItemFromBlock(LushContent.mossCarpet)), "and drops itself");
         c.world.setBlockState(p.down(), STONE, 2);
+    }
+
+    /** Bone meal spreads moss over deepslate too (moss_replaceable holds base_stone_overworld), and below y 0. */
+    private void mossOnDeepslate(Check c) {
+        Block deep = com.exiledradio.cavesandcliffsbackport.common.Owners.ourBlock("deepslate");
+        if (deep == null) {
+            return;
+        }
+        BlockPos a = c.area();
+        int bottom = com.exiledradio.cavesandcliffsbackport.height.Heights.minY(c.world);
+        int[] ys = bottom <= -40 ? new int[] {a.getY(), -40} : new int[] {a.getY()};
+        for (int y : ys) {
+            for (IBlockState floor : new IBlockState[] {STONE, deep.getDefaultState()}) {
+                BlockPos o = new BlockPos(a.getX() + 10, y, a.getZ() + 10);
+                c.fill(o.add(-5, -2, -5), o.add(5, -1, 5), floor);
+                c.fill(o.add(-5, 0, -5), o.add(5, 3, 5), AIR);
+                BlockPos ground = o.down();
+                c.ok(com.exiledradio.cavesandcliffsbackport.lush.BlockGlowLichen.canAdd(c.world, o, net.minecraft.util.EnumFacing.DOWN),
+                        "glow lichen can spread onto " + floor.getBlock().getRegistryName() + " at y " + y);
+                c.world.setBlockState(ground, LushContent.moss.getDefaultState(), 2);
+                Random r = new Random(3);
+                for (int i = 0; i < 6; i++) {
+                    LushContent.moss.grow(c.world, r, ground, c.world.getBlockState(ground));
+                }
+                int moss = count(c, ground.add(-3, 0, -3), ground.add(3, 0, 3), LushContent.moss);
+                log("bone meal on {} at y {}: {} moss", floor.getBlock().getRegistryName(), y, moss);
+                c.ok(moss >= 20 && moss <= 45, "bone meal spreads moss over " + floor.getBlock().getRegistryName() + " at y " + y + ": " + moss);
+                c.fill(o.add(-5, -2, -5), o.add(5, 3, 5), AIR);
+                // On a step: the moss a block above the floor around it (a cave floor is rarely flat).
+                c.fill(o.add(-5, -3, -5), o.add(5, -2, 5), floor);
+                c.fill(o.add(-5, -1, -5), o.add(5, 3, 5), AIR);
+                c.world.setBlockState(ground, LushContent.moss.getDefaultState(), 2);
+                for (int i = 0; i < 6; i++) {
+                    LushContent.moss.grow(c.world, r, ground, c.world.getBlockState(ground));
+                }
+                int below = count(c, ground.add(-3, -1, -3), ground.add(3, -1, 3), LushContent.moss);
+                log("bone meal on a step of {} at y {}: {} moss below", floor.getBlock().getRegistryName(), y, below);
+                c.ok(below >= 15, "bone meal spreads moss down a step of " + floor.getBlock().getRegistryName() + " at y " + y + ": " + below);
+                c.fill(o.add(-5, -3, -5), o.add(5, 3, 5), AIR);
+            }
+        }
     }
 
     private void azaleas(Check c) {

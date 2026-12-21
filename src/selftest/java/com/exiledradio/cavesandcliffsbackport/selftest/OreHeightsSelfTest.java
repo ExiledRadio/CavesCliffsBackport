@@ -200,7 +200,7 @@ public final class OreHeightsSelfTest implements SelfTest {
             check.ok(m2 > m1 * 0.8 && m2 < m1 * 1.25, "second run places about as many (" + m2 + " vs " + m1 + ")");
             check.ok(Math.abs(found - (m1 + m2)) <= 3, "every placed vein is in the world: " + found + " vs " + (m1 + m2));
             // A vein only lands in rock: the share of rock at the targets' heights (even y, -64 to 62) bounds it.
-            int rock = 0, all = 0;
+            int rock = 0, all = 0, rockLow = 0;
             Block deep = deepslate.getBlock(), tuffBlock = tuff.getBlock();
             for (int x = BX * 16 + 8; x < (BX + N) * 16 + 8; x++) {
                 for (int z = BZ * 16 + 8; z < (BZ + N) * 16 + 8; z++) {
@@ -209,6 +209,9 @@ public final class OreHeightsSelfTest implements SelfTest {
                         all++;
                         if (b == Blocks.STONE || b == deep || b == tuffBlock || b == Blocks.PURPUR_PILLAR) {
                             rock++;
+                            if (y < 0) {
+                                rockLow++;
+                            }
                         }
                     }
                 }
@@ -221,7 +224,13 @@ public final class OreHeightsSelfTest implements SelfTest {
                     + m1 + " of " + chunks * VEINS + " vs rock share " + String.format("%.3f", share));
             check.ok(Math.abs(ratio - 2 * share) < 0.2, "veins in the low band doubled: " + found + " for " + chunks * VEINS
                     + " aimed (x" + String.format("%.2f", ratio) + ", rock share " + String.format("%.3f", share) + ")");
-            check.ok(low > found / 3 && band > found / 3, "spread over -64..63: " + low + " below 0, " + band + " at 0-63");
+            // Spread as the rock is: below 0 a vein lands about as often as there is rock there (another mod's terrain
+            // from y 0 up, OTG's or RTG's, has less rock at 0-63 than 1.18's).
+            double lowRock = rockLow / (double) Math.max(1, rock), lowFound = low / (double) Math.max(1, found);
+            CavesAndCliffsBackport.LOGGER.info("SELFTEST oreheights veins: share of the rock below 0 {}, of the veins {}",
+                    String.format("%.3f", lowRock), String.format("%.3f", lowFound));
+            check.ok(low > found / 4 && band > found / 4 && Math.abs(lowFound - lowRock) < 0.12, "spread over -64..63 as the rock is: "
+                    + low + " below 0, " + band + " at 0-63 (rock below 0: " + String.format("%.3f", lowRock) + ")");
             for (int x = BX * 16 + 8; x < (BX + N) * 16 + 8; x++) {
                 for (int z = BZ * 16 + 8; z < (BZ + N) * 16 + 8; z++) {
                     for (int y = -64; y < 64; y++) {

@@ -70,6 +70,9 @@ public class BlockMoss extends BlockBasic implements IGrowable {
         rx++;
         rz++;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        // The world's own bounds, not 1 and 255: below y 0 the search could not step down a block.
+        int low = com.exiledradio.cavesandcliffsbackport.height.Heights.minY(world) + 1;
+        int high = com.exiledradio.cavesandcliffsbackport.height.Heights.maxY(world) - 1;
         for (int dx = -rx; dx <= rx; dx++) {
             for (int dz = -rz; dz <= rz; dz++) {
                 boolean ex = Math.abs(dx) == rx, ez = Math.abs(dz) == rz;
@@ -77,10 +80,10 @@ public class BlockMoss extends BlockBasic implements IGrowable {
                     continue;
                 }
                 m.setPos(origin.getX() + dx, origin.getY(), origin.getZ() + dz);
-                for (int i = 0; i < 5 && world.isAirBlock(m) && m.getY() > 1; i++) {
+                for (int i = 0; i < 5 && world.isAirBlock(m) && m.getY() > low; i++) {
                     m.move(EnumFacing.DOWN);
                 }
-                for (int i = 0; i < 5 && !world.isAirBlock(m) && m.getY() < 255; i++) {
+                for (int i = 0; i < 5 && !world.isAirBlock(m) && m.getY() < high; i++) {
                     m.move(EnumFacing.UP);
                 }
                 BlockPos air = m.toImmutable(), ground = air.down();

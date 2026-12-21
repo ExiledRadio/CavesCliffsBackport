@@ -58,7 +58,8 @@ import java.util.Set;
  * run is left out of it from then on (logged once); the first run is Forge's own and throws as it would.
  *
  * <p>Not moved: Nether and End ores, every non-ore block, generators of this mod family ({@code com.exiledradio}),
- * other dimensions, Default and other worlds (Forge's own method runs), and worlds in Cubic Chunks (no coremod).
+ * other dimensions, Default and other worlds (Forge's own method runs), and worlds in Cubic Chunks (no coremod). A hybrid
+ * world (OTG or RTG from y 0 up, 1.18 below) counts as a Caves &amp; Cliffs one.
  */
 public final class OreHeights {
 
@@ -284,10 +285,21 @@ public final class OreHeights {
         }
     }
 
-    /** A Caves &amp; Cliffs overworld with 1.18 terrain, extended to -64, with the setting on. */
+    /**
+     * A Caves &amp; Cliffs overworld with 1.18 terrain, extended to -64, with the setting on. Or a hybrid one: another
+     * mod's terrain (OTG, RTG) from y 0 up and 1.18's below, which each chunk gets before it populates
+     * ({@code ModernGenerator.hybridChunkMade}), so the deepslate is there for the moved ores.
+     */
     public static boolean applies(World world, @Nullable IChunkGenerator generator) {
-        return ModConfig.height.moddedOreHeights && generator instanceof ModernGenerator && !world.isRemote
-                && world.provider.getDimension() == 0 && Heights.minY(world) <= -SEAM;
+        if (!ModConfig.height.moddedOreHeights || world.isRemote || world.provider.getDimension() != 0
+                || Heights.minY(world) > -SEAM) {
+            return false;
+        }
+        if (generator instanceof ModernGenerator) {
+            return true;
+        }
+        ModernGenerator host = com.exiledradio.cavesandcliffsbackport.terrain.ModernTerrain.host(world);
+        return host != null && host.isHybrid();
     }
 
     private static boolean family(IWorldGenerator generator) {

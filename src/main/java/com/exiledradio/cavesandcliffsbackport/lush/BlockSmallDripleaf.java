@@ -97,7 +97,7 @@ public class BlockSmallDripleaf extends BlockLushPlant implements IGrowable, ISh
     @Override
     public boolean canPlaceBlockAt(World world, BlockPos pos) {
         // Both halves go into air or water (each keeps a water source it is placed in, as 1.18.2's copyWaterloggedFrom).
-        return pos.getY() < 255 && open(world, pos) && open(world, pos.up()) && Soil.smallDripleaf(world, pos);
+        return pos.getY() < com.exiledradio.cavesandcliffsbackport.height.Heights.maxY(world) - 1 && open(world, pos) && open(world, pos.up()) && Soil.smallDripleaf(world, pos);
     }
 
     private static boolean open(World world, BlockPos pos) {

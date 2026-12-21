@@ -330,7 +330,7 @@ public class BlockBigDripleaf extends BlockLushPlant implements IGrowable, Water
         @Nullable
         private BlockPos leaf(World world, BlockPos pos) {
             BlockPos p = pos.up();
-            while (p.getY() < 255 && world.getBlockState(p).getBlock() == this) {
+            while (p.getY() < com.exiledradio.cavesandcliffsbackport.height.Heights.maxY(world) - 1 && world.getBlockState(p).getBlock() == this) {
                 p = p.up();
             }
             return world.getBlockState(p).getBlock() == LushContent.bigDripleaf ? p : null;
