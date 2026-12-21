@@ -327,6 +327,7 @@ tile.cavesandcliffsbackport.light.name=ライトブロック
 
 # --- height ---
 generator.cavesandcliffs=Caves & Cliffs
+generator.lc_cavescliffs=Lost Cities (Caves & Cliffs)
 cavesandcliffsbackport.customize.title=ワールドのカスタマイズ: Caves & Cliffs
 cavesandcliffsbackport.customize.reset=リセット
 cavesandcliffsbackport.customize.preset=ワールドプリセット

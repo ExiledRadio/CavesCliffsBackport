@@ -96,7 +96,8 @@ public final class CaveOverride {
      */
     public static String createNoticeKey(WorldType type) {
         WorldType ours = HeightContent.worldType();
-        if (type == null || type == ours || type == WorldType.FLAT || type == WorldType.DEBUG_ALL_BLOCK_STATES) {
+        if (type == null || type == ours || HeightContent.isModernType(type) || type == WorldType.FLAT
+                || type == WorldType.DEBUG_ALL_BLOCK_STATES) {
             return null;
         }
         ModConfig.Caves c = ModConfig.caves;
@@ -121,7 +122,7 @@ public final class CaveOverride {
             return null;
         }
         WorldType type = info == null ? null : info.getTerrainType();
-        if (type == null || type == HeightContent.worldType() || type == WorldType.FLAT
+        if (type == null || HeightContent.isModernType(type) || type == WorldType.FLAT
                 || type == WorldType.DEBUG_ALL_BLOCK_STATES) {
             return null;
         }

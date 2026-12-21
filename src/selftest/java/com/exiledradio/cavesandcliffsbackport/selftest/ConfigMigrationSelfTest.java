@@ -25,8 +25,8 @@ public final class ConfigMigrationSelfTest implements SelfTest {
     @Override
     public void run(Check check) throws Exception {
         String[] defaults = new ModConfig.Height().otherWorldTypes;
-        check.ok(Arrays.asList(defaults).contains("BIOMESOP"),
-                "the default height.otherWorldTypes lists BIOMESOP: " + Arrays.toString(defaults));
+        check.ok(Arrays.asList(defaults).containsAll(Arrays.asList("BIOMESOP", "LOSTCITIES", "LOSTCITIES_BOP")),
+                "the default height.otherWorldTypes lists BIOMESOP and The Lost Cities' types: " + Arrays.toString(defaults));
 
         File dir = Files.createTempDirectory("ccb-configmigration").toFile();
         try {
@@ -36,8 +36,9 @@ public final class ConfigMigrationSelfTest implements SelfTest {
             // An installed 1.2.x config: still the old default.
             write(cfg, "RTG", "OTG");
             List<String> changed = ConfigMigration.run(cfg, done);
-            check.eq(1, changed.size(), "the old default RTG, OTG is migrated: " + changed);
-            check.eq(Arrays.asList("RTG", "OTG", "BIOMESOP"), types(cfg), "it now lists BIOMESOP after RTG and OTG");
+            check.eq(2, changed.size(), "the old default RTG, OTG is migrated, both steps: " + changed);
+            check.eq(Arrays.asList("RTG", "OTG", "BIOMESOP", "LOSTCITIES", "LOSTCITIES_BOP"), types(cfg),
+                    "it now lists BIOMESOP, then The Lost Cities' types, after RTG and OTG");
             check.ok(done.isFile(), "the step is recorded in " + done.getName());
 
             // Taken out again by the player: the step ran already, so it stays out.
@@ -58,7 +59,21 @@ public final class ConfigMigrationSelfTest implements SelfTest {
             // Case and spacing as Forge might read a hand-edited file.
             done.delete();
             write(cfg, " rtg ", "OTG");
-            check.eq(1, ConfigMigration.run(cfg, done).size(), "rtg in another case still counts as the old default");
+            check.eq(2, ConfigMigration.run(cfg, done).size(), "rtg in another case still counts as the old default");
+
+            // A 1.3.0 to 1.5.1 config: BIOMESOP's step ran, the list is still that default.
+            done.delete();
+            Files.write(done.toPath(), Arrays.asList("1.3.0 height.otherWorldTypes BIOMESOP"), StandardCharsets.UTF_8);
+            write(cfg, "RTG", "OTG", "BIOMESOP");
+            check.eq(Arrays.asList("1.5.2 height.otherWorldTypes LOSTCITIES"), ConfigMigration.run(cfg, done),
+                    "RTG, OTG, BIOMESOP gets the 1.5.2 step only");
+            check.eq(Arrays.asList("RTG", "OTG", "BIOMESOP", "LOSTCITIES", "LOSTCITIES_BOP"), types(cfg),
+                    "it now lists The Lost Cities' types");
+            done.delete();
+            Files.write(done.toPath(), Arrays.asList("1.3.0 height.otherWorldTypes BIOMESOP"), StandardCharsets.UTF_8);
+            write(cfg, "RTG", "OTG");
+            check.eq(0, ConfigMigration.run(cfg, done).size(), "BIOMESOP taken out by hand: the 1.5.2 step leaves it too");
+            check.eq(Arrays.asList("RTG", "OTG"), types(cfg), "RTG, OTG stays as it is");
 
             // A new game folder: no config yet. Forge writes the new default; the step is marked so a later removal
             // stays.
@@ -67,7 +82,8 @@ public final class ConfigMigrationSelfTest implements SelfTest {
             check.eq(0, ConfigMigration.run(cfg, done).size(), "no config file: nothing to change");
             check.ok(!cfg.exists(), "no config file is made by the migration");
             check.ok(done.isFile() && new String(Files.readAllBytes(done.toPath()), StandardCharsets.UTF_8)
-                    .contains("BIOMESOP"), "a new game folder has the step marked as run");
+                    .contains("BIOMESOP") && new String(Files.readAllBytes(done.toPath()), StandardCharsets.UTF_8)
+                    .contains("LOSTCITIES"), "a new game folder has both steps marked as run");
         } finally {
             for (File f : dir.listFiles()) {
                 f.delete();

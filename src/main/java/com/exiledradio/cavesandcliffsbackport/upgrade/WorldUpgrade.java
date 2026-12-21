@@ -100,7 +100,7 @@ public final class WorldUpgrade {
 
     /** Whether new worlds of this type get y -64..319 under their own terrain ({@code height.otherWorldTypes}). */
     public static boolean hybridType(@Nullable WorldType type) {
-        if (type == null || type == WorldType.DEFAULT || type == HeightContent.worldType()) {
+        if (type == null || type == WorldType.DEFAULT || HeightContent.isModernType(type)) {
             return false;
         }
         for (String name : com.exiledradio.cavesandcliffsbackport.ModConfig.height.otherWorldTypes) {

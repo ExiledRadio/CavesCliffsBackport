@@ -1,5 +1,7 @@
 # 1.5.2
 
+*   **The Lost Cities** (2.0.22): a new world type, Lost Cities (Caves & Cliffs), builds Lost Cities' cities, highways and railways on the 1.18 terrain from y -64 to 319. Away from them the world is a Caves & Cliffs world of that seed; only glow lichen spots can differ.
+*   Lost Cities' own world types (Lost Cities, Lost Cities (BoP)) run from y -64 to 319, as OTG and RTG worlds do: Lost Cities' terrain from y 0 up, and 1.18's deepslate, caves and ores below it. Existing Lost Cities worlds can be upgraded with /cavesandcliffs upgradeworld. A config that still has the default list gets them added to height.otherWorldTypes.
 *   Other mods' ores (Ice and Fire, Biomes O' Plenty, NuclearCraft and others) reach the deepslate in OTG and RTG worlds from y -64 too, as they already did in Caves & Cliffs worlds: an ore a mod places between y 0 and 63 goes to its 1.18 height, in its deepslate form below the stone. New chunks only.
 *   Raw umbrium for Defiled Lands' umbrium ore.
 *   Fixed: below y 0, bone meal on moss only spread it over blocks at the moss's own height or higher, not down onto a lower cave floor. Glow lichen did not spread at all below y 0, and dripleaves could not grow up to the top of a world from y -64.

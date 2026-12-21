@@ -33,7 +33,7 @@ import org.apache.logging.log4j.Logger;
         // Loads before the later updates of the family, so this mod's ownership declarations come first.
         // Newer releases, read by Forge's update check and Backport Core's settings screen.
         updateJSON = "https://raw.githubusercontent.com/ExiledRadio/BackportCore/main/updates/cavesandcliffsbackport.json",
-        dependencies = "required-after:backportcore@[1.9.1,);before:wildupdatebackport;before:trailsandtalesbackport;before:trickytrialsbackport"
+        dependencies = "required-after:backportcore@[1.9.1,);after:lostcities;before:wildupdatebackport;before:trailsandtalesbackport;before:trickytrialsbackport"
 )
 public final class CavesAndCliffsBackport {
 
@@ -116,6 +116,7 @@ public final class CavesAndCliffsBackport {
         com.exiledradio.cavesandcliffsbackport.blocks.BlocksContent.init();
         com.exiledradio.cavesandcliffsbackport.terrain.ModernStructures.register();
         com.exiledradio.cavesandcliffsbackport.terrain.ModernLocate.register();
+        com.exiledradio.cavesandcliffsbackport.compat.lostcities.LostCitiesCompat.init();
     }
 
     @Mod.EventHandler

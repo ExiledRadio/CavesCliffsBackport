@@ -75,7 +75,7 @@ public class HeightPacket implements IMessage {
     /** Whether players of this world need the packet: an extended overworld that is not a Caves &amp; Cliffs one. */
     static boolean needed(World world) {
         return world != null && !world.isRemote && world.provider.getDimension() == 0 && Heights.isExtended(world)
-                && world.getWorldInfo().getTerrainType() != HeightContent.worldType();
+                && !HeightContent.isModernType(world.getWorldInfo().getTerrainType());
     }
 
     private static void send(EntityPlayerMP player, World overworld) {
