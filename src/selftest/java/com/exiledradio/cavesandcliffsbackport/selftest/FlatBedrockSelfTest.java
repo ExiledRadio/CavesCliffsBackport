@@ -188,6 +188,12 @@ final class FlatBedrockSelfTest implements SelfTest {
                 || code == BlockCodes.LAVA;
     }
 
+    /** Bedrock, or a block Bedrock Ores put in its place (its bedrock ore). */
+    private static boolean isFloor(net.minecraft.block.Block b) {
+        return b == Blocks.BEDROCK || b.getRegistryName() != null
+                && "bedrockores:bedrock_ore".equals(b.getRegistryName().toString());
+    }
+
     private static void info(String s) {
         com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport.LOGGER.info("SELFTEST INFO {}", s);
     }
@@ -240,12 +246,12 @@ final class FlatBedrockSelfTest implements SelfTest {
                         int x = (cx << 4) + lx;
                         int z = (cz << 4) + lz;
                         columns++;
-                        if (chunk.getBlockState(lx, -64, lz).getBlock() == Blocks.BEDROCK) {
+                        if (isFloor(chunk.getBlockState(lx, -64, lz).getBlock())) {
                             atFloor++;
                         }
                         for (int y = -63; y < 256; y++) {
                             IBlockState s = chunk.getBlockState(lx, y, lz);
-                            boolean bedrock = s.getBlock() == Blocks.BEDROCK;
+                            boolean bedrock = isFloor(s.getBlock());
                             if (bedrock) {
                                 if (y <= -60) {
                                     low++;

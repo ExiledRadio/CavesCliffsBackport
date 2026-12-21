@@ -1,6 +1,7 @@
 # 1.5.2
 
 *   New setting `height.flatBedrock` (off): one flat layer of bedrock at y -64 instead of 1.18's uneven floor from y -64 to -60, for quarries and other mods that need a flat floor. Caves & Cliffs worlds and OTG, RTG and Biomes O' Plenty worlds from y -64. New chunks only; the Nether keeps its own bedrock.
+*   Bedrock Ores: its veins generate in the bedrock at the world's bottom, y -64 to -60 (y -64 with flat bedrock), in Caves & Cliffs worlds and OTG, RTG and Biomes O' Plenty worlds from y -64. There were none: it looked for bedrock at y 0 to 5. New chunks only.
 
 # 1.5.1
 
