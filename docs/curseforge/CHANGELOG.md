@@ -1,3 +1,7 @@
+# 1.5.2
+
+*   New setting `height.flatBedrock` (off): one flat layer of bedrock at y -64 instead of 1.18's uneven floor from y -64 to -60, for quarries and other mods that need a flat floor. Caves & Cliffs worlds and OTG, RTG and Biomes O' Plenty worlds from y -64. New chunks only; the Nether keeps its own bedrock.
+
 # 1.5.1
 
 *   Less memory when a world that did not stop cleanly is opened again: the 1.18 terrain journal is replayed record by record instead of read in whole first (a 2-hour flight left 128 MB).

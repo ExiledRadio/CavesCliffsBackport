@@ -777,6 +777,14 @@ public final class ModConfig {
         @Config.LangKey("config.cavesandcliffsbackport.height.paleGarden1214")
         public boolean paleGarden1214 = false;
 
+        @Setting.NewChunks
+        @Config.Comment({"New chunks of Caves & Cliffs worlds and hybrid worlds (height.otherWorldTypes) get one flat layer of",
+                "bedrock at y -64 and none above it, instead of 1.18's uneven floor from y -64 to -60. For mods that",
+                "need a flat floor (quarries, void and bedrock miners). Chunks made before it is turned on keep their bedrock.",
+                "The Nether is not this mod's terrain and keeps its own bedrock."})
+        @Config.LangKey("config.cavesandcliffsbackport.height.flatBedrock")
+        public boolean flatBedrock = false;
+
         @Config.RequiresWorldRestart
         @Setting.NewChunks
         @Setting.Vanilla("false")

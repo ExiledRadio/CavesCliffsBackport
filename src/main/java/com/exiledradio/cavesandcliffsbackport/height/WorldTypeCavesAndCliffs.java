@@ -72,6 +72,9 @@ public class WorldTypeCavesAndCliffs extends WorldType {
             Chunk chunk = super.generateChunk(x, z);
             if (Heights.isExtended(this.world)) {
                 fillBelowZero(chunk, this.world.provider.hasSkyLight());
+                if (com.exiledradio.cavesandcliffsbackport.ModConfig.height.flatBedrock) {
+                    removeOldBedrock(chunk);
+                }
                 if (!this.checked) {
                     this.checked = true;
                     // A mixin that overwrites a patched Chunk method after our transformer is invisible to the drift
@@ -85,6 +88,24 @@ public class WorldTypeCavesAndCliffs extends WorldType {
                 }
             }
             return chunk;
+        }
+    }
+
+    /** height.flatBedrock: 1.12's bedrock at y 0..4 becomes stone, leaving the layer at y -64 the only one. */
+    static void removeOldBedrock(Chunk chunk) {
+        ExtendedBlockStorage section = chunk.getBlockStorageArray()[0];
+        if (section == Chunk.NULL_BLOCK_STORAGE) {
+            return;
+        }
+        IBlockState stone = Blocks.STONE.getDefaultState();
+        for (int y = 0; y <= 4; y++) {
+            for (int z = 0; z < 16; z++) {
+                for (int x = 0; x < 16; x++) {
+                    if (section.get(x, y, z).getBlock() == Blocks.BEDROCK) {
+                        section.set(x, y, z, stone);
+                    }
+                }
+            }
         }
     }
 
