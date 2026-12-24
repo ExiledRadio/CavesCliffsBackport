@@ -707,7 +707,8 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
      * 1.18's below-zero retrogen of an old chunk, as it loads: the 1.18 pipeline makes the chunk with its blocks from
      * y 0 up as they are (BelowZeroRetrogen: noise, surface, carvers and features below 0 only), and its four sections
      * below 0 go in; its bedrock at y 0..4 becomes deepslate. A chunk 1.12 never populated also gets 1.18's features
-     * above 0 (its status was before features). A chunk with no bedrock at y 0 is left as it is. Server thread.
+     * above 0 (its status was before features), which leave blocks the terrain does not know. A chunk with
+     * no bedrock at y 0 is left as it is. Server thread.
      */
     public boolean upgradeChunk(final Chunk chunk) {
         final UpgradeTerrain u = this.upgrade;
@@ -749,7 +750,8 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
                     now = deepslate;
                 } else if (all) {
                     int code = p.blocks[at + y];
-                    if (code != u.code(com.exiledradio.cavesandcliffsbackport.upgrade.OldChunks.stateId(real))) {
+                    if (code != u.code(com.exiledradio.cavesandcliffsbackport.upgrade.OldChunks.stateId(real))
+                            && !u.standIn(real)) {
                         now = this.states.state(code);
                         changed.set(c * 256 + y);
                     }

@@ -197,6 +197,31 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
         return out;
     }
 
+    /** The 1.18 terrain's own code of a 1.12 state, or null. */
+    @Nullable
+    private Integer own(IBlockState state) {
+        if (byState == null) {
+            byState = new HashMap<>();
+            for (int code = BlockCodes.count() - 1; code >= 0; code--) {
+                IBlockState s = states.state(code);
+                if (s != null) {
+                    byState.put(s, code);
+                }
+            }
+        }
+        return byState.get(state);
+    }
+
+    /**
+     * Whether the terrain took this block for stone, having no code for it (other mods' blocks mostly): a feature that
+     * replaces stone must not replace it.
+     */
+    boolean standIn(IBlockState state) {
+        Material m = state.getMaterial();
+        return m != Material.AIR && m != Material.WATER && m != Material.LAVA && state.getBlock() != Blocks.BEDROCK
+                && own(state) == null;
+    }
+
     /** The block code of a 1.12 state: its own where the 1.18 terrain has it, else air, water, lava or stone. */
     char code(int id) {
         if (id >= codes.length) {
@@ -208,18 +233,9 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
         if (c != 0xFFFF) {
             return c;
         }
-        if (byState == null) {
-            byState = new HashMap<>();
-            for (int code = BlockCodes.count() - 1; code >= 0; code--) {
-                IBlockState s = states.state(code);
-                if (s != null) {
-                    byState.put(s, code);
-                }
-            }
-        }
         IBlockState state = OldChunks.state(id);
         int code;
-        Integer own = state == null ? null : byState.get(state);
+        Integer own = state == null ? null : own(state);
         if (own != null) {
             code = own;
         } else if (state == null || state.getMaterial() == Material.AIR) {

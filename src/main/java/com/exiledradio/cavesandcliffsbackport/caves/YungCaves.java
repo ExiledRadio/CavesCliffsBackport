@@ -205,31 +205,39 @@ public final class YungCaves {
             char[] after = primer.data();
             boolean changed = false;
             for (int i = 0; i < after.length; i++) {
-                if (after[i] == before[i]) {
+                // The array alone does not say it: Roughly Enough IDs keeps every block elsewhere, and Backport Core 2
+                // those with ids over 4095.
+                if (after[i] == before[i] && !primer.written.get(i)) {
                     continue;
                 }
                 int x = i >> 12 & 15;
                 int z = i >> 8 & 15;
                 int y = i & 255;
-                int code = codeOf(after[i], primer.getBlockState(x, y, z), states);
+                int at = (x * 16 + z) * HEIGHT + y - MIN_Y;
+                IBlockState state = primer.getBlockState(x, y, z);
+                if (state == (blocks[at] == BlockCodes.AIR ? AIR : states.state(blocks[at]))) {
+                    continue;
+                }
+                int code = codeOf(state, states);
                 if (code >= 0) {
-                    blocks[(x * 16 + z) * HEIGHT + y - MIN_Y] = (char) code;
+                    blocks[at] = (char) code;
                     changed = true;
                 }
             }
             return changed;
         }
 
-        /** By the primer's state id: the code + 1, 0 for not looked up yet (code() gives the same for one state). */
-        private final int[] byId = new int[65536];
+        private static final IBlockState AIR = Blocks.AIR.getDefaultState();
+        /** code()'s answers. */
+        private final java.util.Map<IBlockState, Integer> byState = new java.util.IdentityHashMap<>();
 
-        private int codeOf(char id, IBlockState state, StateMap states) {
-            int c = byId[id];
-            if (c == 0) {
-                c = code(state, states) + 1;
-                byId[id] = c;
+        private int codeOf(IBlockState state, StateMap states) {
+            Integer c = byState.get(state);
+            if (c == null) {
+                c = code(state, states);
+                byState.put(state, c);
             }
-            return c - 1;
+            return c;
         }
 
         private java.util.Map<IBlockState, Integer> codes;
@@ -273,6 +281,8 @@ public final class YungCaves {
     /** A 1.12 primer that keeps no bedrock Better Caves lays: in our worlds y 0 is deepslate, not the floor. */
     static final class Primer extends ChunkPrimer {
         boolean loading = true;
+        /** What the carvers set, by the index vanilla's array has. */
+        final java.util.BitSet written = new java.util.BitSet(65536);
         private char[] data;
 
         void load(int x, int y, int z, IBlockState state) {
@@ -283,6 +293,9 @@ public final class YungCaves {
         public void setBlockState(int x, int y, int z, IBlockState state) {
             if (!loading && state.getBlock() == Blocks.BEDROCK) {
                 return;
+            }
+            if (!loading) {
+                written.set(x << 12 | z << 8 | y);
             }
             super.setBlockState(x, y, z, state);
         }

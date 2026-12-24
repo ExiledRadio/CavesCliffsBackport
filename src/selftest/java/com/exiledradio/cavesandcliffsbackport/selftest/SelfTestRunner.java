@@ -131,6 +131,7 @@ public final class SelfTestRunner {
             new ParityGapsSelfTest(),
             new LegacyLoadSelfTest(),
             new FfdSafetySelfTest(),
+            new YungCavesSelfTest(),
             new LocateBiomesSelfTest(),
             new GoatCarrySelfTest(),
             new WaterSpillSelfTest(),

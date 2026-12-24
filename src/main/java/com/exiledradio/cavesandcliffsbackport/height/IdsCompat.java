@@ -235,16 +235,34 @@ public final class IdsCompat {
         }
     }
 
-    /** Before {@code setDataFromNBT}: the section's palette (and REID's {@code Add2}), as their own read code sets them. */
-    static void readPalette(BlockStateContainer data, NBTTagCompound tag) {
+    /**
+     * Before {@code setDataFromNBT}: the section's palette (and REID's {@code Add2}), as their own read code sets them.
+     * Without them (Backport Core 2 has ids over 4095 itself, and its {@code setDataFromNBT} knows no {@code Palette}) a
+     * section with a palette is read here.
+     *
+     * @return whether the section was read, so {@code setDataFromNBT} is not to be called
+     */
+    static boolean readPalette(BlockStateContainer data, NBTTagCompound tag) {
         if (!present) {
-            return;
+            if (!tag.hasKey("Palette", 11)) {
+                return false;
+            }
+            int[] palette = tag.getIntArray("Palette");
+            byte[] blocks = tag.getByteArray("Blocks");
+            NibbleArray low = new NibbleArray(tag.getByteArray("Data"));
+            for (int i = 0; i < 4096; i++) {
+                int p = (blocks[i] & 255) << 4 | low.getFromIndex(i);
+                IBlockState state = p < palette.length ? Block.BLOCK_STATE_IDS.getByValue(palette[p]) : null;
+                data.set(i & 15, i >> 8, i >> 4 & 15, state == null ? Blocks.AIR.getDefaultState() : state);
+            }
+            return true;
         }
         try {
             setPalette.invoke(data, (Object) (tag.hasKey("Palette", 11) ? tag.getIntArray("Palette") : null));
             if (setAdd2 != null) {
                 setAdd2.invoke(data, tag.hasKey("Add2", 7) ? new NibbleArray(tag.getByteArray("Add2")) : null);
             }
+            return false;
         } catch (Throwable t) {
             throw new IllegalStateException("Roughly Enough IDs palette", t);
         }

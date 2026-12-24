@@ -193,7 +193,7 @@ public final class ManyBlocks {
         return out;
     }
 
-    /** Every placed block is as it was in the chunks 1.12 had populated; the others are logged. */
+    /** Every placed block is as it was, in the chunks 1.12 had populated and (its own count) in those it had not. */
     static void stillThere(Check check, WorldServer world) throws Exception {
         List<String[]> placed = placed(world);
         if (placed.isEmpty()) {
@@ -216,9 +216,8 @@ public final class ManyBlocks {
                 same[0], changed, same[1], changedNew);
         check.ok(same[0] > 0 && changed.isEmpty(), "the modded blocks are unchanged in populated chunks (" + same[0]
                 + " the same, changed: " + changed + ")");
-        // Unpopulated chunks also get 1.18's features from y 0 up, and those take a block the terrain has no code for as
-        // stone: ores and rock patches replace some, whatever the ids are. Known, and only logged: compare the runs.
-        check.ok(same[1] > 0, "modded blocks are left in unpopulated chunks (" + same[1] + " the same, changed: " + changedNew + ")");
+        // Unpopulated chunks also get 1.18's features from y 0 up.
+        check.ok(same[1] > 0 && changedNew.isEmpty(), "and in unpopulated ones (" + same[1] + " the same, changed: " + changedNew + ")");
     }
 
     /** Blending reads them as what they are, from the save and from the loaded chunk: plants and leaves are no ground. */

@@ -654,32 +654,67 @@ public final class FfdConversion {
         if (ids.length != 4096 || data.length != 2048) {
             return;
         }
+        int[] states = new int[4096];
         boolean changed = false;
+        boolean wide = false;
         for (int i = 0; i < 4096; i++) {
             int id = ids[i] & 255 | (add == null ? 0 : nibble(add, i) << 8);
             int state = id << 4 | nibble(data, i);
             int to = map(state);
-            if (to < 0) {
-                continue;
-            }
-            int nid = to >> 4;
+            states[i] = to < 0 ? state : to;
+            changed |= to >= 0;
+            wide |= to > 0xFFFF;
+        }
+        if (!changed) {
+            return;
+        }
+        if (wide) {
+            // A block id over 4095 does not fit this format.
+            palette(sec, states);
+            return;
+        }
+        for (int i = 0; i < 4096; i++) {
+            int nid = states[i] >> 4;
             ids[i] = (byte) nid;
-            setNibble(data, i, to & 15);
+            setNibble(data, i, states[i] & 15);
             if (nid > 255 || add != null) {
                 if (add == null) {
                     add = new byte[2048];
                 }
                 setNibble(add, i, nid >> 8);
             }
-            changed = true;
         }
-        if (changed) {
-            sec.setByteArray("Blocks", ids);
-            sec.setByteArray("Data", data);
-            if (add != null) {
-                sec.setByteArray("Add", add);
+        sec.setByteArray("Blocks", ids);
+        sec.setByteArray("Data", data);
+        if (add != null) {
+            sec.setByteArray("Add", add);
+        }
+    }
+
+    /**
+     * Writes a section as Roughly Enough IDs and Just Enough IDs save it, and as Backport Core 2 reads it too: indices
+     * into the section's {@code Palette} of state ids. Only a game with one of them has block ids over 4095.
+     */
+    private static void palette(NBTTagCompound sec, int[] states) {
+        byte[] blocks = new byte[4096];
+        byte[] data = new byte[2048];
+        int[] palette = new int[4096];
+        int n = 0;
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int i = 0; i < 4096; i++) {
+            Integer p = seen.get(states[i]);
+            if (p == null) {
+                p = n;
+                seen.put(states[i], p);
+                palette[n++] = states[i];
             }
+            blocks[i] = (byte) (p >> 4);
+            setNibble(data, i, p & 15);
         }
+        sec.setByteArray("Blocks", blocks);
+        sec.setByteArray("Data", data);
+        sec.removeTag("Add");
+        sec.setIntArray("Palette", java.util.Arrays.copyOf(palette, n));
     }
 
     /** The new state of an old one, or -1 to keep it; counts what is converted and lost. */
