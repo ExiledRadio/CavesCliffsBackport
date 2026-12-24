@@ -7,6 +7,7 @@
 *   Other mods' ores (Ice and Fire, Biomes O' Plenty, NuclearCraft and others) reach the deepslate in OTG and RTG worlds from y -64 too, as they already did in Caves & Cliffs worlds: an ore a mod places between y 0 and 63 goes to its 1.18 height, in its deepslate form below the stone. New chunks only.
 *   Raw umbrium for Defiled Lands' umbrium ore.
 *   Fixed: below y 0, bone meal on moss only spread it over blocks at the moss's own height or higher, not down onto a lower cave floor. Glow lichen did not spread at all below y 0, and dripleaves could not grow up to the top of a world from y -64.
+*   Fixed: the server crashed when a world from y 0 to 255 was upgraded to y -64 to 319 in a pack with block ids over 4095 (Roughly Enough IDs or Just Enough IDs).
 
 # 1.5.1
 

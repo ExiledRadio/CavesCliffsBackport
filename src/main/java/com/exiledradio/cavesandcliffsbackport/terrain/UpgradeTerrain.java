@@ -36,8 +36,8 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
     };
     /** Old chunks with no data (not on disk): kept apart so they are not read again. */
     private static final Blending.Data NONE = null;
-    /** Block code per state id (OldChunks.stateId), 0xFFFF until asked. */
-    private final char[] codes = new char[65536];
+    /** Block code per state id (OldChunks.stateId), 0xFFFF until asked; grows for block ids over 4095. */
+    private char[] codes = new char[65536];
     @Nullable
     private Map<IBlockState, Integer> byState;
 
@@ -182,7 +182,7 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
 
     /** The old chunk's blocks as block codes, (x * 16 + z) * 256 + y. */
     char[] codes(OldChunks.OldChunk c) {
-        char[] ids = c.ids();
+        int[] ids = c.ids();
         char[] out = new char[ids.length];
         int last = -1;
         char lastCode = 0;
@@ -199,6 +199,11 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
 
     /** The block code of a 1.12 state: its own where the 1.18 terrain has it, else air, water, lava or stone. */
     char code(int id) {
+        if (id >= codes.length) {
+            int asked = codes.length;
+            codes = Arrays.copyOf(codes, Integer.highestOneBit(id) << 1);
+            Arrays.fill(codes, asked, codes.length, (char) 0xFFFF);
+        }
         char c = codes[id];
         if (c != 0xFFFF) {
             return c;

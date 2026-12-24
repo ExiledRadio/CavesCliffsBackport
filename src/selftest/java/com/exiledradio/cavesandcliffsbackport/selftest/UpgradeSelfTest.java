@@ -56,6 +56,8 @@ import java.util.Set;
  *   <li>{@code upgrade3}, the same world again: every chunk is as {@code upgrade2} left it, and no old chunk is
  *       upgraded a second time.</li>
  * </ol>
+ * With {@code -Dcavesandcliffsbackport.manyblocks=4200} on a server with Roughly Enough IDs or Backport Core 2 ({@code
+ * tools/height/manyblocks.sh}), the old area also holds another mod's blocks with ids over 4095 ({@link ManyBlocks}).
  */
 public final class UpgradeSelfTest implements SelfTest {
 
@@ -169,6 +171,7 @@ public final class UpgradeSelfTest implements SelfTest {
         for (int y = 250; y <= 255; y++) {
             world.setBlockState(new BlockPos(bx + 1, y, bz + 1), Blocks.GLASS.getDefaultState(), 2);
         }
+        ManyBlocks.place(check, world, x0 - 1, z0 - 1, SIDE + 2);
         int populated = 0;
         try (DataOutputStream out = new DataOutputStream(new java.io.BufferedOutputStream(
                 new FileOutputStream(file(world, "upgrade-old.bin"))))) {
@@ -186,7 +189,7 @@ public final class UpgradeSelfTest implements SelfTest {
                     for (int lx = 0; lx < 16; lx++) {
                         for (int lz = 0; lz < 16; lz++) {
                             for (int y = 0; y < 256; y++) {
-                                out.writeChar(OldChunks.stateId(c.getBlockState(lx, y, lz)));
+                                out.writeInt(OldChunks.stateId(c.getBlockState(lx, y, lz)));
                             }
                         }
                     }
@@ -271,7 +274,7 @@ public final class UpgradeSelfTest implements SelfTest {
         int bx;
         int bz;
         final boolean[] populated = new boolean[SIDE * SIDE];
-        final char[][] ids = new char[SIDE * SIDE][];
+        final int[][] ids = new int[SIDE * SIDE][];
         final Map<String, Set<String>> starts = new HashMap<>();
     }
 
@@ -285,9 +288,9 @@ public final class UpgradeSelfTest implements SelfTest {
             o.bz = in.readInt();
             for (int i = 0; i < SIDE * SIDE; i++) {
                 o.populated[i] = in.readBoolean();
-                char[] ids = new char[65536];
+                int[] ids = new int[65536];
                 for (int j = 0; j < ids.length; j++) {
-                    ids[j] = in.readChar();
+                    ids[j] = in.readInt();
                 }
                 o.ids[i] = ids;
             }
@@ -307,6 +310,15 @@ public final class UpgradeSelfTest implements SelfTest {
 
     private static boolean deepslate(IBlockState s) {
         return s.getBlock().getRegistryName() != null && s.getBlock().getRegistryName().getPath().equals("deepslate");
+    }
+
+    /** The state ids of an old chunk, (x * 16 + z) * 256 + y. */
+    private static int[] ids(OldChunks.OldChunk c) {
+        int[] out = new int[65536];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = c.stateId(i >> 12, i & 255, i >> 8 & 15);
+        }
+        return out;
     }
 
     private void after(Check check) throws Exception {
@@ -345,7 +357,8 @@ public final class UpgradeSelfTest implements SelfTest {
             // region file before it loads.
             OldChunks.OldChunk saved = world.getChunkProvider().getLoadedChunk(cx, cz) == null ? disk.get(cx, cz) : null;
             check.ok(saved != null, "chunk " + cx + "," + cz + " is read from its save before it loads");
-            char[] ids = saved != null ? saved.ids().clone() : o.ids[i];
+            int[] ids = saved != null ? ids(saved) : o.ids[i];
+            ManyBlocks.blending(check, world, cx, cz, saved);
             Chunk c = world.getChunk(cx, cz);
             boolean hole = (cx << 4) == o.bx && (cz << 4) == o.bz;
             for (int lx = 0; lx < 16; lx++) {
@@ -426,6 +439,8 @@ public final class UpgradeSelfTest implements SelfTest {
         check.ok(te instanceof TileEntityChest && ((TileEntityChest) te).getStackInSlot(0).getCount() == 7,
                 "the chest still holds its 7 apples");
         check.ok(mid.getBlockState(1, 255, 1).getBlock() == Blocks.GLASS, "the glass at y 255 is still there");
+
+        ManyBlocks.stillThere(check, world);
 
         // New chunks east of the old area (past its unpopulated ring): full height, blended at the border.
         int nx0 = o.x0 + SIDE + 1;
@@ -518,6 +533,7 @@ public final class UpgradeSelfTest implements SelfTest {
 
         // Everything as it is now, for the reload.
         writeAll(world, o, nx0, file(world, "upgrade-after.bin"));
+        dump(world, o, nx0, file(world, "upgrade-dump.txt"));
     }
 
     private static int deepBelow(Chunk c) {
@@ -547,6 +563,37 @@ public final class UpgradeSelfTest implements SelfTest {
             }
         }
         return -64;
+    }
+
+    /**
+     * A line per chunk, to compare runs: the hash of its blocks by name and metadata (the ids differ from run to run),
+     * the hash of its columns' ground heights, and their sum.
+     */
+    private static void dump(WorldServer world, Old o, int nx0, File f) throws Exception {
+        Map<IBlockState, Integer> names = new HashMap<>();
+        try (java.io.PrintWriter out = new java.io.PrintWriter(f, "UTF-8")) {
+            for (int x = o.x0; x < nx0 + 6; x++) {
+                for (int z = o.z0; z < o.z0 + SIDE; z++) {
+                    Chunk c = world.getChunk(x, z);
+                    long h = 1125899906842597L;
+                    long g = h;
+                    int sum = 0;
+                    for (int lx = 0; lx < 16; lx++) {
+                        for (int lz = 0; lz < 16; lz++) {
+                            for (int y = -64; y < 320; y++) {
+                                h = 31 * h + names.computeIfAbsent(c.getBlockState(lx, y, lz),
+                                        s -> (s.getBlock().getRegistryName() + "#" + s.getBlock().getMetaFromState(s)).hashCode());
+                            }
+                            int top = ground(world, (x << 4) + lx, (z << 4) + lz);
+                            g = 31 * g + top;
+                            sum += top;
+                        }
+                    }
+                    out.println((x < o.x0 + SIDE ? "old " : x < nx0 ? "ring " : "new ") + x + " " + z + " blocks "
+                            + Long.toHexString(h) + " ground " + Long.toHexString(g) + " sum " + sum);
+                }
+            }
+        }
     }
 
     private static void writeAll(WorldServer world, Old o, int nx0, File f) throws Exception {
@@ -581,7 +628,7 @@ public final class UpgradeSelfTest implements SelfTest {
                 world.getChunkSaveLocation(), cx, cz)) {
             level = CompressedStreamTools.read(in).getCompoundTag("Level");
         }
-        char[] ids = new char[256 * 384];
+        int[] ids = new int[256 * 384];
         for (String list : new String[] {"Sections", com.exiledradio.cavesandcliffsbackport.height.HeightHooks.SECTIONS}) {
             net.minecraft.nbt.NBTTagList sections = level.getTagList(list, 10);
             for (int i = 0; i < sections.tagCount(); i++) {
@@ -593,15 +640,22 @@ public final class UpgradeSelfTest implements SelfTest {
                         ? new net.minecraft.world.chunk.NibbleArray(s.getByteArray("Add")) : null;
                 // Roughly Enough IDs / Just Enough IDs: palette indices, and the palette's state ids.
                 int[] palette = s.hasKey("Palette", 11) ? s.getIntArray("Palette") : null;
+                // Backport Core 2 (IdSections.pack): our own list's sections with ids over 4095 have the palette in Add.
+                java.nio.ByteBuffer packed = add == null ? null : java.nio.ByteBuffer.wrap(add.getData());
+                if (packed != null && packed.getInt(0) != 0x42435041) {
+                    packed = null;
+                }
                 for (int j = 0; j < 4096; j++) {
                     int y = (sy << 4) + (j >> 8) + 64;
-                    if (palette != null) {
-                        IBlockState state = Block.BLOCK_STATE_IDS.getByValue(palette[(blocks[j] & 255) << 4 | data.getFromIndex(j)]);
-                        ids[((j & 15) * 16 + (j >> 4 & 15)) * 384 + y] = (char) (state == null ? 0 : OldChunks.stateId(state));
+                    if (palette != null || packed != null) {
+                        IBlockState state = Block.BLOCK_STATE_IDS.getByValue(palette != null
+                                ? palette[(blocks[j] & 255) << 4 | data.getFromIndex(j)]
+                                : packed.getInt(8 + 4 * (blocks[j] & 255 | data.getFromIndex(j) << 8)));
+                        ids[((j & 15) * 16 + (j >> 4 & 15)) * 384 + y] = state == null ? 0 : OldChunks.stateId(state);
                         continue;
                     }
                     int id = (add == null ? 0 : add.getFromIndex(j)) << 8 | blocks[j] & 255;
-                    ids[((j & 15) * 16 + (j >> 4 & 15)) * 384 + y] = (char) (id << 4 | data.getFromIndex(j));
+                    ids[((j & 15) * 16 + (j >> 4 & 15)) * 384 + y] = id << 4 | data.getFromIndex(j);
                 }
             }
         }
@@ -655,6 +709,7 @@ public final class UpgradeSelfTest implements SelfTest {
         }
         check.ok(chunks > 200, "chunks checked after the restart (" + chunks + ")");
         check.eq(0, changed, "after a restart every chunk loads as it was saved (" + chunks + " chunks)");
+        ManyBlocks.stillThere(check, world);
         check.eq(0, gen.upgradedChunks - before, "no old chunk is upgraded a second time");
         check.ok(up.doneCount() >= SIDE * SIDE, "the upgraded chunks are remembered (" + up.doneCount() + ")");
     }

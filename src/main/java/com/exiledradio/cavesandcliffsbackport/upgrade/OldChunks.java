@@ -44,7 +44,10 @@ import java.util.Map;
  */
 public final class OldChunks {
 
-    /** A block state as the sections store it: block id << 4 | meta. */
+    /**
+     * A block state as the sections store it: block id << 4 | meta. Over 16 bits for a block id over 4095, which
+     * Roughly Enough IDs, Just Enough IDs and Backport Core 2 allow: never to be kept in a char.
+     */
     public static int stateId(IBlockState state) {
         Block block = state.getBlock();
         return Block.getIdFromBlock(block) << 4 | block.getMetaFromState(state);
@@ -68,7 +71,7 @@ public final class OldChunks {
         public final int cx;
         public final int cz;
         /** State ids, (x * 16 + z) * 256 + y. */
-        final char[] ids = new char[65536];
+        final int[] ids = new int[65536];
         /** 1.12 biome ids, z << 4 | x. */
         final int[] biomes;
         /** 1.12 populated it (TerrainPopulated). */
@@ -86,7 +89,7 @@ public final class OldChunks {
         }
 
         /** The state ids from y 0 to 255, (x * 16 + z) * 256 + y. Not to be written. */
-        public char[] ids() {
+        public int[] ids() {
             return ids;
         }
 
@@ -204,7 +207,7 @@ public final class OldChunks {
                             lastState = state;
                             last = stateId(state);
                         }
-                        c.ids[at + y] = (char) last;
+                        c.ids[at + y] = last;
                     }
                 }
             }
@@ -260,18 +263,13 @@ public final class OldChunks {
             NibbleArray add = s.hasKey("Add", 7) ? new NibbleArray(s.getByteArray("Add")) : null;
             if (s.hasKey("Palette", 11)) {
                 // Roughly Enough IDs / Just Enough IDs: Blocks and Data are indices into the section's palette of
-                // state ids. A state whose id does not fit 16 bits (a block id over 4095) reads as stone here: only
-                // blending looks at these, for ground and surface.
+                // state ids.
                 int[] palette = s.getIntArray("Palette");
                 for (int j = 0; j < 4096; j++) {
                     int index = (blocks[j] & 255) << 4 | data.getFromIndex(j);
                     int id = index < palette.length ? palette[index] : 0;
                     IBlockState state = id == 0 ? null : Block.BLOCK_STATE_IDS.getByValue(id);
-                    int packed = state == null ? AIR : stateId(state);
-                    if (packed > 0xFFFF) {
-                        packed = stateId(Blocks.STONE.getDefaultState());
-                    }
-                    c.ids[((j & 15) * 16 + (j >> 4 & 15)) * 256 + (sy << 4) + (j >> 8)] = (char) packed;
+                    c.ids[((j & 15) * 16 + (j >> 4 & 15)) * 256 + (sy << 4) + (j >> 8)] = state == null ? AIR : stateId(state);
                 }
                 continue;
             }
@@ -280,7 +278,7 @@ public final class OldChunks {
                 int x = j & 15;
                 int z = j >> 4 & 15;
                 int y = j >> 8;
-                c.ids[(x * 16 + z) * 256 + (sy << 4) + y] = (char) (id << 4 | data.getFromIndex(j));
+                c.ids[(x * 16 + z) * 256 + (sy << 4) + y] = id << 4 | data.getFromIndex(j);
             }
         }
         return c;
@@ -292,10 +290,14 @@ public final class OldChunks {
     private static final byte KNOWN = 1;
     private static final byte GROUND = 2;
     private static final byte SURFACE = 4;
-    private static final byte[] FLAGS = new byte[65536];
+    /** By state id; grows for block ids over 4095. */
+    private static byte[] flags = new byte[65536];
 
     private static int flags(int id) {
-        int f = FLAGS[id];
+        if (id >= flags.length) {
+            flags = Arrays.copyOf(flags, Integer.highestOneBit(id) << 1);
+        }
+        int f = flags[id];
         if (f == 0) {
             IBlockState state = state(id);
             f = KNOWN;
@@ -307,7 +309,7 @@ public final class OldChunks {
                     f |= SURFACE;
                 }
             }
-            FLAGS[id] = (byte) f;
+            flags[id] = (byte) f;
         }
         return f;
     }
