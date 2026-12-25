@@ -84,6 +84,7 @@ public final class HeightSelfTest implements SelfTest {
         prepare(world, X + 200, Z, 5);
         ranges(check, world);
         generated(check, world);
+        deepMobs(check, world);
         everyHeight(check, world);
         light(check, world);
         deepTorches(check, world, X - 48, Z - 48);
@@ -300,6 +301,56 @@ public final class HeightSelfTest implements SelfTest {
         check.ok(PatchReport.size() > 40, "the drift report lists the patch sites (" + PatchReport.size() + ")");
         check.eq(new ArrayList<String>(), PatchReport.missed(), "patch sites not found");
         check.ok(HeightContent.allowed(), "extended height is on (refusal: " + HeightContent.refusal() + ")");
+    }
+
+    /** Vanilla's own spawner, run around a player at y -40 in land the type generated: monsters appear below 0. */
+    private static void deepMobs(Check check, WorldServer world) throws Exception {
+        int px = X + 1200;
+        prepare(world, px, Z, 9);
+        EntityPlayerMP player = check.player("deepmobs", new BlockPos(px, -40, Z));
+        NetworkManager network = new NetworkManager(EnumPacketDirection.CLIENTBOUND) {
+            @Override
+            public void sendPacket(Packet<?> packet) {
+            }
+        };
+        new NetHandlerPlayServer(world.getMinecraftServer(), network, player);
+        net.minecraft.world.EnumDifficulty was = world.getDifficulty();
+        java.util.Set<net.minecraft.entity.Entity> before = new java.util.HashSet<>(world.loadedEntityList);
+        world.getMinecraftServer().setDifficultyForAllWorlds(net.minecraft.world.EnumDifficulty.HARD);
+        world.playerEntities.add(player);
+        world.getPlayerChunkMap().addPlayer(player);
+        try {
+            for (int i = 0; i < 40; i++) {
+                world.getPlayerChunkMap().tick();
+            }
+            net.minecraft.world.WorldEntitySpawner spawner = new net.minecraft.world.WorldEntitySpawner();
+            java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+            int below = 0;
+            int above = 0;
+            for (int round = 0; round < 400; round++) {
+                com.exiledradio.cavesandcliffsbackport.spawning.LocalMobCap.forget(world); // counts are kept for a tick
+                spawner.findChunksForSpawning(world, true, false, false);
+                for (net.minecraft.entity.Entity e : new ArrayList<>(world.loadedEntityList)) {
+                    if (e instanceof net.minecraft.entity.monster.IMob && !before.contains(e) && !e.isDead) {
+                        if (e.posY < 0) {
+                            below++;
+                            kinds.merge(e.getClass().getSimpleName(), 1, Integer::sum);
+                        } else {
+                            above++;
+                        }
+                        e.setDead();
+                        world.removeEntityDangerously(e);
+                    }
+                }
+            }
+            CavesAndCliffsBackport.LOGGER.info("SELFTEST height: vanilla's spawner made {} monsters below y 0 and {} above: {}",
+                    below, above, kinds);
+            check.ok(below > 0, "vanilla's spawner makes monsters below y 0 (" + below + " below, " + above + " above)");
+        } finally {
+            world.getPlayerChunkMap().removePlayer(player);
+            world.playerEntities.remove(player);
+            world.getMinecraftServer().setDifficultyForAllWorlds(was);
+        }
     }
 
     private static void ranges(Check check, WorldServer world) {
