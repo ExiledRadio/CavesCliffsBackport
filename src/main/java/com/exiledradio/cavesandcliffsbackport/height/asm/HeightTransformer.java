@@ -46,6 +46,7 @@ public final class HeightTransformer implements IClassTransformer {
                 new ModCompatPatches.ModFogDepthPatch("biomesoplenty.common.handler.FogEventHandler", "postProcessColor", "BopFog"),
                 new ModCompatPatches.ModFogDepthPatch("org.orecruncher.dsurround.client.handlers.fog.BiomeFogColorCalculator",
                         "applyPlayerEffects", "DynamicSurroundingsFog"),
+                new ModCompatPatches.BedrockFogPatch(),
                 new ModCompatPatches.GalacticraftGeneratePatch(),
                 new ModCompatPatches.MowzieGenHeightPatch(),
                 new ModCompatPatches.RLTweakerRadiusPatch(),

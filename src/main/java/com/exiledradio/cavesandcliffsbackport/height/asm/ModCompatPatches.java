@@ -767,6 +767,38 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * Dynamic Surroundings' "Bedrock Fog" (on by default) closes in towards y 0 where no sky light is, down to 5 blocks
+     * of sight: below y 0 every cave had the thickest fog. Counted from the world's bottom.
+     */
+    static final class BedrockFogPatch extends ModPatch {
+        BedrockFogPatch() {
+            super("org.orecruncher.dsurround.client.handlers.fog.BedrockFogRangeCalculator", "DynamicSurroundingsBedrockFog");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            for (MethodNode m : node.methods) {
+                if (!m.name.equals("calculate")) {
+                    continue;
+                }
+                int player = -1;
+                for (AbstractInsnNode n : m.instructions.toArray()) {
+                    if (n.getOpcode() == Opcodes.ASTORE && player < 0) {
+                        player = ((VarInsnNode) n).var;
+                    }
+                }
+                for (AbstractInsnNode n : expect("calculate.depth", m, 1, Asm.dcst(4.0D), op(Opcodes.DADD), Asm.dcst(32.0D),
+                        op(Opcodes.DDIV))) {
+                    m.instructions.insertBefore(n, list(new VarInsnNode(Opcodes.ALOAD, player),
+                            new org.objectweb.asm.tree.FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/entity/Entity",
+                                    Asm.n("world", "field_70170_p"), WORLD_DESC),
+                            heights("minY", "(" + WORLD_DESC + ")I"), insn(Opcodes.I2D), insn(Opcodes.DSUB)));
+                }
+            }
+        }
+    }
+
     static final String LYCANITES_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/LycanitesHooks";
     private static final String LYCANITES_CREATURE = "com/lycanitesmobs/core/entity/BaseCreatureEntity";
 
