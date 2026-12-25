@@ -568,6 +568,11 @@ public final class ModdedBiomes {
             return null;
         }
         int[] turn = new int[Biomes.COUNT];
+        // Vanilla's list has every surface biome twice in a row, at depth 0 (the surface) and depth 1 (far below it), and
+        // only the first is ever asked for. Shared out leaf by leaf, an even number of biomes had every second one in
+        // the depth-1 leaves alone: it never generated. There both leaves of a pair go to the same biome. An odd
+        // number reaches everyone leaf by leaf and stays as it was, so existing worlds keep those biomes.
+        Map<String, Integer> pairs = new java.util.HashMap<>();
         RegionTree.Builder b = new RegionTree.Builder();
         for (int i = 0; i < climate.leafCount(); i++) {
             int biome = climate.leafBiome(i);
@@ -575,7 +580,20 @@ public final class ModdedBiomes {
             List<Integer> mine = biome >= 0 && biome < Biomes.COUNT && HOST[biome] ? perHost.get(biome) : null;
             int value = biome;
             if (mine != null && !mine.isEmpty()) {
-                value = -1 - mine.get(turn[biome]++ % mine.size());
+                if (mine.size() % 2 == 0) {
+                    long[] lo = bounds[0].clone();
+                    long[] hi = bounds[1].clone();
+                    lo[Climate.DEPTH] = hi[Climate.DEPTH] = 0L;
+                    String pair = biome + java.util.Arrays.toString(lo) + java.util.Arrays.toString(hi);
+                    Integer known = pairs.get(pair);
+                    if (known == null) {
+                        known = turn[biome]++;
+                        pairs.put(pair, known);
+                    }
+                    value = -1 - mine.get(known % mine.size());
+                } else {
+                    value = -1 - mine.get(turn[biome]++ % mine.size());
+                }
             }
             b.add(bounds[0], bounds[1], value);
         }
