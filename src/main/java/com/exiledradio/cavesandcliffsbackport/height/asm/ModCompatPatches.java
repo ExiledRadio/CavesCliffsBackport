@@ -737,6 +737,36 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * Mods with a fog color of their own that copy {@code EntityRenderer.updateFogColor}'s darkening near the bottom of
+     * the world ({@code y * voidFogFactor}, black at y 0 and below): counted from the world's bottom, as {@code
+     * ClientPatches.EntityRendererPatch} does for vanilla's. Biomes O' Plenty's handler also sets the color under water,
+     * after Update Aquatic's, and shader packs that tint the whole view with that color (Complementary) went black.
+     */
+    static final class ModFogDepthPatch extends ModPatch {
+        private final String methodName;
+
+        ModFogDepthPatch(String owner, String methodName, String name) {
+            super(owner, name);
+            this.methodName = methodName;
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            for (MethodNode m : node.methods) {
+                if (!m.name.equals(this.methodName)) {
+                    continue;
+                }
+                for (AbstractInsnNode n : expect(this.methodName + ".voidFog", m, 1, aload(-1),
+                        Asm.field(Opcodes.GETFIELD, "provider", "field_73011_w"),
+                        invoke(Opcodes.INVOKEVIRTUAL, "getVoidFogYFactor", "func_76565_k", "()D"), op(Opcodes.DMUL))) {
+                    m.instructions.insertBefore(n, list(new VarInsnNode(Opcodes.ALOAD, ((VarInsnNode) n).var),
+                            heights("minY", "(" + WORLD_DESC + ")I"), insn(Opcodes.I2D), insn(Opcodes.DSUB)));
+                }
+            }
+        }
+    }
+
     static final String LYCANITES_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/LycanitesHooks";
     private static final String LYCANITES_CREATURE = "com/lycanitesmobs/core/entity/BaseCreatureEntity";
 
