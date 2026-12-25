@@ -273,8 +273,11 @@ public final class OldChunks {
                 }
                 continue;
             }
+            // NotEnoughIDs: bits 12 to 15 of the block id.
+            NibbleArray high = s.hasKey("Add2", 7) ? new NibbleArray(s.getByteArray("Add2")) : null;
             for (int j = 0; j < 4096; j++) {
-                int id = (add == null ? 0 : add.getFromIndex(j)) << 8 | blocks[j] & 255;
+                int id = (high == null ? 0 : high.getFromIndex(j)) << 12 | (add == null ? 0 : add.getFromIndex(j)) << 8
+                        | blocks[j] & 255;
                 int x = j & 15;
                 int z = j >> 4 & 15;
                 int y = j >> 8;

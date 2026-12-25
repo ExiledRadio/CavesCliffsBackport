@@ -651,6 +651,7 @@ public final class FfdConversion {
         byte[] ids = sec.getByteArray("Blocks");
         byte[] data = sec.getByteArray("Data");
         byte[] add = sec.hasKey("Add", 7) ? sec.getByteArray("Add") : null;
+        byte[] high = sec.hasKey("Add2", 7) ? sec.getByteArray("Add2") : null; // NotEnoughIDs
         if (ids.length != 4096 || data.length != 2048) {
             return;
         }
@@ -658,20 +659,30 @@ public final class FfdConversion {
         boolean changed = false;
         boolean wide = false;
         for (int i = 0; i < 4096; i++) {
-            int id = ids[i] & 255 | (add == null ? 0 : nibble(add, i) << 8);
+            int id = ids[i] & 255 | (add == null ? 0 : nibble(add, i) << 8) | (high == null ? 0 : nibble(high, i) << 12);
             int state = id << 4 | nibble(data, i);
             int to = map(state);
             states[i] = to < 0 ? state : to;
             changed |= to >= 0;
-            wide |= to > 0xFFFF;
+            wide |= states[i] > 0xFFFF;
         }
         if (!changed) {
             return;
         }
-        if (wide) {
+        boolean add2 = com.exiledradio.cavesandcliffsbackport.height.IdsCompat.notEnoughIds();
+        if (wide && !add2) {
             // A block id over 4095 does not fit this format.
             palette(sec, states);
             return;
+        }
+        if (wide) {
+            byte[] bits = new byte[2048];
+            for (int i = 0; i < 4096; i++) {
+                setNibble(bits, i, states[i] >> 16);
+            }
+            sec.setByteArray("Add2", bits);
+        } else {
+            sec.removeTag("Add2");
         }
         for (int i = 0; i < 4096; i++) {
             int nid = states[i] >> 4;
@@ -693,7 +704,8 @@ public final class FfdConversion {
 
     /**
      * Writes a section as Roughly Enough IDs and Just Enough IDs save it, and as Backport Core 2 reads it too: indices
-     * into the section's {@code Palette} of state ids. Only a game with one of them has block ids over 4095.
+     * into the section's {@code Palette} of state ids. NotEnoughIDs, the other mod with block ids over 4095, has
+     * {@code Add2} instead (see {@link #translate}).
      */
     private static void palette(NBTTagCompound sec, int[] states) {
         byte[] blocks = new byte[4096];
@@ -714,6 +726,7 @@ public final class FfdConversion {
         sec.setByteArray("Blocks", blocks);
         sec.setByteArray("Data", data);
         sec.removeTag("Add");
+        sec.removeTag("Add2");
         sec.setIntArray("Palette", java.util.Arrays.copyOf(palette, n));
     }
 
@@ -760,7 +773,8 @@ public final class FfdConversion {
             }
             int idx = (y & 15) << 8 | (z & 15) << 4 | (x & 15);
             byte[] add = sec.hasKey("Add", 7) ? sec.getByteArray("Add") : null;
-            int id = ids[idx] & 255 | (add == null ? 0 : nibble(add, idx) << 8);
+            byte[] high = sec.hasKey("Add2", 7) ? sec.getByteArray("Add2") : null;
+            int id = ids[idx] & 255 | (add == null ? 0 : nibble(add, idx) << 8) | (high == null ? 0 : nibble(high, idx) << 12);
             return id << 4 | nibble(data, idx);
         }
         return -1;

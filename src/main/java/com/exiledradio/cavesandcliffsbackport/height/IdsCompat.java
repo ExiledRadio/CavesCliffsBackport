@@ -42,12 +42,17 @@ import java.util.WeakHashMap;
  * ({@code INewChunk.setIntBiomeArray}) once the chunk is in the world, and our code that reads a chunk's biomes reads
  * the int array ({@link #biomeBytes(Chunk)}).
  *
+ * <p><b>NotEnoughIDs</b> (mod id {@code neid}) patches vanilla's save code, not {@code getDataForNBT}: bits 16 to 19 of
+ * a block's state id go into the section's {@code Add2}. Our list gets the same ({@link #writeAdd2}, {@link #readAdd2});
+ * without it a block below 0 or above 255 with an id over 4095 came back as the block 4096 ids lower.
+ *
  * <p>At start-up {@link #check()} resolves both interfaces and round-trips a section through our save code; if either
  * fails, extended height stays off (a log line says why), as with any patch it cannot apply.
  */
 public final class IdsCompat {
 
     static final String MOD_ID = "jeid";
+    private static final String NEID = "neid";
 
     private static final String[] CONTAINER = {"org.dimdev.jeid.ducks.INewBlockStateContainer", "org.dimdev.jeid.INewBlockStateContainer"};
     private static final String CHUNK = "org.dimdev.jeid.INewChunk";
@@ -61,6 +66,8 @@ public final class IdsCompat {
     private static boolean present;
     /** REID/JEID's int biome array reachable (independent of extended height: the generator writes biomes anyway). */
     private static boolean biomes;
+    /** NotEnoughIDs is installed: block ids over 4095 without a palette. */
+    private static boolean add2;
     /** Why REID/JEID's palette cannot be handled, or null. */
     @Nullable
     private static String refusal;
@@ -84,6 +91,11 @@ public final class IdsCompat {
         return present;
     }
 
+    /** Whether NotEnoughIDs is installed: it reads block ids over 4095 from {@code Add2} and knows no {@code Palette}. */
+    public static boolean notEnoughIds() {
+        return add2;
+    }
+
     static String version() {
         ModContainer mod = Loader.instance().getIndexedModList().get(MOD_ID);
         return mod == null ? "?" : mod.getName() + " " + mod.getVersion();
@@ -95,6 +107,14 @@ public final class IdsCompat {
      */
     static void init() {
         if (!Loader.isModLoaded(MOD_ID)) {
+            if (Loader.isModLoaded(NEID)) {
+                add2 = true;
+                String failed = roundTrip();
+                if (failed != null) {
+                    refusal = "NotEnoughIDs is installed and " + failed + "; blocks below y 0 and above y 255 would be "
+                            + "lost when chunks save";
+                }
+            }
             return;
         }
         String why = resolveBiomes();
@@ -233,6 +253,48 @@ public final class IdsCompat {
         } catch (Throwable t) {
             throw new IllegalStateException("Roughly Enough IDs palette", t);
         }
+    }
+
+    /** With NotEnoughIDs, after {@code getDataForNBT}: bits 16 to 19 of the state ids, as its own save code keeps them. */
+    static void writeAdd2(BlockStateContainer data, NBTTagCompound tag) {
+        if (!add2) {
+            return;
+        }
+        NibbleArray high = null;
+        for (int i = 0; i < 4096; i++) {
+            int bits = Block.BLOCK_STATE_IDS.get(data.get(i & 15, i >> 8, i >> 4 & 15)) >> 16 & 15;
+            if (bits != 0) {
+                if (high == null) {
+                    high = new NibbleArray();
+                }
+                high.setIndex(i, bits);
+            }
+        }
+        if (high != null) {
+            tag.setByteArray("Add2", high.getData());
+        }
+    }
+
+    /**
+     * A section with {@code Add2}, whichever id mod is installed now (REID reads it itself, see {@link #readPalette}).
+     *
+     * @return whether the section was read, so {@code setDataFromNBT} is not to be called
+     */
+    static boolean readAdd2(BlockStateContainer data, NBTTagCompound tag) {
+        if (present || !tag.hasKey("Add2", 7)) {
+            return false;
+        }
+        byte[] blocks = tag.getByteArray("Blocks");
+        NibbleArray low = new NibbleArray(tag.getByteArray("Data"));
+        NibbleArray add = tag.hasKey("Add", 7) ? new NibbleArray(tag.getByteArray("Add")) : null;
+        NibbleArray high = new NibbleArray(tag.getByteArray("Add2"));
+        for (int i = 0; i < 4096; i++) {
+            int id = high.getFromIndex(i) << 16 | (add == null ? 0 : add.getFromIndex(i)) << 12
+                    | (blocks[i] & 255) << 4 | low.getFromIndex(i);
+            IBlockState state = Block.BLOCK_STATE_IDS.getByValue(id);
+            data.set(i & 15, i >> 8, i >> 4 & 15, state == null ? Blocks.AIR.getDefaultState() : state);
+        }
+        return true;
     }
 
     /**
