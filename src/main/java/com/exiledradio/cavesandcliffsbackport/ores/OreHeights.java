@@ -482,6 +482,13 @@ public final class OreHeights {
         }
     }
 
+    /** A stone an ore may replace below y 0: stone, or the world's deepslate or tuff. */
+    static boolean deepStone(IBlockState state) {
+        placed(state, state); // looks the two up
+        Block block = state.getBlock();
+        return block == Blocks.STONE || block != null && (block == deepslate || block == tuff);
+    }
+
     private static boolean inside(Run r, BlockPos pos) {
         int dx = pos.getX() - r.minX;
         int dz = pos.getZ() - r.minZ;

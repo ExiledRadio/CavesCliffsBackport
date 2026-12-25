@@ -691,6 +691,52 @@ final class ModCompatPatches {
         }
     }
 
+    /**
+     * OTG's {@code generator.resource.OreGen.spawn}, the vein of an {@code Ore(...)} line in a preset's biome file: the
+     * block it looks at and the block it sets go through {@code ores.OtgOres} (other mods' ores at y 0 to 63 go to their
+     * 1.18 height), and so does its end (the second run). The two calls are replaced one for one with {@code this} added.
+     */
+    static final class OtgOrePatch extends ModPatch {
+        private static final String HOOKS = "com/exiledradio/cavesandcliffsbackport/ores/OtgOres";
+        private static final String CHUNK = "Lcom/pg85/otg/util/ChunkCoordinate;";
+        private static final String MATERIAL = "Lcom/pg85/otg/common/LocalMaterialData;";
+        private static final String OBJECT = "Ljava/lang/Object;";
+
+        OtgOrePatch() {
+            super("com.pg85.otg.generator.resource.OreGen", "OtgOres");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = method(node, "spawn", "spawn", "(Lcom/pg85/otg/common/LocalWorld;Ljava/util/Random;ZII" + CHUNK + ")V");
+            for (AbstractInsnNode n : expect("spawn.getMaterial", m, 1, invoke(Opcodes.INVOKEINTERFACE, "getMaterial",
+                    "getMaterial", "(III" + CHUNK + ")" + MATERIAL))) {
+                m.instructions.insertBefore(n, new VarInsnNode(Opcodes.ALOAD, 0));
+                m.instructions.insert(n, list(
+                        new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "material",
+                                "(" + OBJECT + "III" + OBJECT + OBJECT + ")" + OBJECT, false),
+                        new TypeInsnNode(Opcodes.CHECKCAST, "com/pg85/otg/common/LocalMaterialData")));
+                m.instructions.remove(n);
+            }
+            for (AbstractInsnNode n : expect("spawn.setBlock", m, 1, invoke(Opcodes.INVOKEINTERFACE, "setBlock", "setBlock",
+                    "(III" + MATERIAL + "Lcom/pg85/otg/util/bo3/NamedBinaryTag;" + CHUNK + "Z)V"))) {
+                m.instructions.insertBefore(n, new VarInsnNode(Opcodes.ALOAD, 0));
+                m.instructions.insert(n, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "set",
+                        "(" + OBJECT + "III" + OBJECT + OBJECT + OBJECT + "Z" + OBJECT + ")V", false));
+                m.instructions.remove(n);
+            }
+            AbstractInsnNode end = m.instructions.getLast();
+            while (end != null && end.getOpcode() != Opcodes.RETURN) {
+                end = end.getPrevious();
+            }
+            // The last return (after the vein's loop); the one before it is "no ores in this preset".
+            m.instructions.insertBefore(end, list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 1),
+                    new VarInsnNode(Opcodes.ILOAD, 3), new VarInsnNode(Opcodes.ILOAD, 4), new VarInsnNode(Opcodes.ILOAD, 5),
+                    new VarInsnNode(Opcodes.ALOAD, 6), new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "again",
+                            "(" + OBJECT + OBJECT + "ZII" + OBJECT + ")V", false)));
+        }
+    }
+
     static final String LYCANITES_HOOKS = "com/exiledradio/cavesandcliffsbackport/height/compat/LycanitesHooks";
     private static final String LYCANITES_CREATURE = "com/lycanitesmobs/core/entity/BaseCreatureEntity";
 
