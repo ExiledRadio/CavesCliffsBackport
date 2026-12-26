@@ -1,3 +1,12 @@
+# 1.5.3
+
+*   Fixed: with NotEnoughIDs, blocks below y 0 and above y 255 turned into other mods' blocks after a world was saved and opened again (deepslate ores became machines, logs and others). New chunks only: blocks that already changed can't be brought back.
+*   Fixed: in RLCraft Dregora and other OTG worlds, other mods' ores that the world preset places itself (NuclearCraft, Biomes O' Plenty's gems and others) stayed above y 0. They go down into the deepslate too. New chunks only.
+*   Fixed: some of other mods' biomes never generated in Caves & Cliffs worlds, such as Traverse's thicket, woodlands and glacier spikes. New chunks only; with such mods, new chunks in an existing world can get other biomes than before.
+*   Fixed: with Biomes O' Plenty, the fog under water was black below y 0, a dark or black screen with some shader packs.
+*   Fixed: with Dynamic Surroundings, thick fog hid almost everything in caves below y 0.
+*   Fixed: with block ids over 4095 (Roughly Enough IDs), Better Caves did not carve its caves, worlds converted from Full-Featured Depths got wrong blocks, and other mods' blocks at the edge of an upgraded world turned to stone.
+
 # 1.5.2
 
 *   **The Lost Cities** (2.0.22): a new world type, Lost Cities (Caves & Cliffs), builds Lost Cities' cities, highways and railways on the 1.18 terrain from y -64 to 319. Away from them the world is a Caves & Cliffs world of that seed; only glow lichen spots can differ.
