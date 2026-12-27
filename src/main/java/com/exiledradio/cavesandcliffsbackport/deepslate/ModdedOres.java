@@ -759,6 +759,7 @@ public final class ModdedOres {
             return;
         }
         postInit();
+        PackDeepslateOreDrops.find();
         List<String> ores = new ArrayList<String>();
         for (Form f : FORMS) {
             if (f.confirmed) {

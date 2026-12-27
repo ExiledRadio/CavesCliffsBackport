@@ -1,3 +1,9 @@
+# 1.5.4
+
+*   **Ores match your resource pack's stone.** With a resource pack that changes stone or deepslate but not an ore, the rock behind the ore changes too, at the pack's resolution. The ore itself stays as it is. Works for vanilla's ores, other mods' and a modpack's own, such as RLCraft Dregora's deepslate ores. An ore the resource pack draws itself is left alone. Setting: `deepslate.oreBackgrounds` (on).
+*   A modpack's own deepslate ores, such as RLCraft Dregora's, drop what the Caves & Cliffs ones do: raw ores, or coal, redstone, lapis, emeralds and diamonds, with Fortune. They only dropped themselves. Silk Touch still gives the ore block. Setting: `deepslate.moddedRawOreDrops`.
+*   Fixed: the spyglass did not zoom with OptiFine's Dynamic FOV off, as in RLCraft, or with FOV Effects turned down.
+
 # 1.5.3
 
 *   Fixed: with NotEnoughIDs, blocks below y 0 and above y 255 turned into other mods' blocks after a world was saved and opened again (deepslate ores became machines, logs and others). New chunks only: blocks that already changed can't be brought back.

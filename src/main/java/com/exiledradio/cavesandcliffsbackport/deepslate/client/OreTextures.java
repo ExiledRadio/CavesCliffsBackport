@@ -65,6 +65,15 @@ final class OreTextures {
      */
     static Result paint(Map<String, BufferedImage> images, List<BufferedImage> stones,
                         Function<String, List<BufferedImage>> modStones, BufferedImage deepslate, boolean families) {
+        return paint(images, stones, modStones, deepslate, deepslate, families);
+    }
+
+    /**
+     * @param stones           vanilla stone, the default one first: the ores' greys are measured against it
+     * @param vanillaDeepslate see {@link OrePainter#paint(BufferedImage, List, BufferedImage, BufferedImage, boolean[])}
+     */
+    static Result paint(Map<String, BufferedImage> images, List<BufferedImage> stones,
+                        Function<String, List<BufferedImage>> modStones, BufferedImage deepslate, BufferedImage vanillaDeepslate, boolean families) {
         Result r = new Result();
         Map<String, List<String>> unmatched = new LinkedHashMap<String, List<String>>();
         for (Map.Entry<String, BufferedImage> e : images.entrySet()) {
@@ -150,9 +159,11 @@ final class OreTextures {
         }
         for (Map.Entry<String, List<int[]>> e : r.bases.entrySet()) {
             BufferedImage img = images.get(e.getKey());
-            r.painted.put(e.getKey(), OrePainter.paint(img, e.getValue(), deepslate, r.familyMasks.get(e.getKey())));
-            if (OrePainter.match(OrePainter.firstFrame(img), e.getValue().get(0)) >= 0.9) {
-                r.plain.add(e.getKey());
+            r.painted.put(e.getKey(), OrePainter.paint(img, e.getValue(), deepslate, vanillaDeepslate, r.familyMasks.get(e.getKey())));
+            for (int[] base : e.getValue()) {
+                if (OrePainter.match(OrePainter.firstFrame(img), base) >= 0.9) {
+                    r.plain.add(e.getKey());
+                }
             }
         }
         return r;

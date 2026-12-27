@@ -145,6 +145,14 @@ final class OrePainter {
      * @param oreMask the pixels (of one frame) to draw as ore, from the texture's family; null to tell them by color
      */
     static BufferedImage paint(BufferedImage ore, List<int[]> bases, BufferedImage deepslate, boolean[] oreMask) {
+        return paint(ore, bases, deepslate, deepslate, oreMask);
+    }
+
+    /**
+     * @param vanillaDeepslate 1.17's deepslate: the ore's greys move by its brightness, so that a resource pack's deepslate
+     *                         changes the rock behind the ore and not the ore
+     */
+    static BufferedImage paint(BufferedImage ore, List<int[]> bases, BufferedImage deepslate, BufferedImage vanillaDeepslate, boolean[] oreMask) {
         int w = ore.getWidth(), h = ore.getHeight(), f = frame(ore);
         int[] ds = scaled(deepslate, w, f);
         // Deepslate at a higher resolution (a 32x resource pack's under a 16x ore) shows at its own: the ore is
@@ -153,7 +161,7 @@ final class OrePainter {
         int[] fine = k == 1 ? ds : scaled(deepslate, w * k, f * k);
         // How much darker deepslate is than the stone the ore was drawn on: what its grey pixels move by.
         double stoneLuma = bases.isEmpty() ? 0 : meanLuma(bases.get(0));
-        int shift = stoneLuma == 0 ? 0 : (int) Math.round(meanLuma(ds) - stoneLuma);
+        int shift = stoneLuma == 0 ? 0 : (int) Math.round(meanLuma(vanillaDeepslate == deepslate ? ds : scaled(vanillaDeepslate, w, f)) - stoneLuma);
         // The stone's own shades: an ore drawn on a moved or older copy of the stone keeps them, off their places.
         java.util.Set<Integer> shades = new java.util.HashSet<Integer>();
         for (int[] b : bases) {

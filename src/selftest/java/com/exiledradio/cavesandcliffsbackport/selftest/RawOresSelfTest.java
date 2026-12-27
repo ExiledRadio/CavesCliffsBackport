@@ -138,6 +138,20 @@ public final class RawOresSelfTest implements SelfTest {
             d = harvest(c, form.block().getDefaultState(), form.item(), 0, 0, false);
             c.ok(count(d, tin.raw()) == 1, "the deepslate form drops raw tin too: " + d);
         }
+        // A pack's own deepslate ores, which drop themselves (Dregora's, made with ContentTweaker).
+        IBlockState packTin = StandInOres.deepslateOre.getDefaultState();
+        Item packTinItem = Item.getItemFromBlock(StandInOres.deepslateOre);
+        c.ok(form != null && ModdedOres.deepslateForm(ore).getBlock() == StandInOres.deepslateOre, "deepslate gets the pack's deepslate tin ore");
+        d = harvest(c, packTin, packTinItem, 0, 0, false);
+        c.ok(count(d, tin.raw()) == 1 && count(d, packTinItem) == 0, "which drops raw tin: " + d);
+        d = harvest(c, packTin, packTinItem, 0, 0, true);
+        c.ok(count(d, packTinItem) == 1 && count(d, tin.raw()) == 0, "with Silk Touch, itself: " + d);
+        d = harvest(c, packTin, tin.raw(), 0, 0, false);
+        c.ok(d.size() == 1 && count(d, tin.raw()) == 1, "one with a drop of its own keeps just that: " + d);
+        IBlockState packDiamond = StandInOres.deepslateDiamond.getDefaultState();
+        Item packDiamondItem = Item.getItemFromBlock(StandInOres.deepslateDiamond);
+        d = harvest(c, packDiamond, packDiamondItem, 0, 0, false);
+        c.ok(count(d, net.minecraft.init.Items.DIAMOND) == 1 && count(d, packDiamondItem) == 0, "the pack's deepslate diamond ore drops a diamond: " + d);
         IBlockState cu = StandInOres.copperOre.getDefaultState();
         d = harvest(c, cu, Item.getItemFromBlock(StandInOres.copperOre), 0, 0, false);
         c.ok(count(d, copper.raw()) == 1, "another mod's copper ore drops raw copper: " + d);

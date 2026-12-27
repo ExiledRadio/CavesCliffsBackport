@@ -48,6 +48,7 @@ public final class ModdedOresSelfTest implements SelfTest {
     @Override
     public void run(Check c) {
         c.ok(ModdedOres.enabled(), "deepslate.moddedOres is on by default");
+        com.exiledradio.cavesandcliffsbackport.deepslate.client.OreBackgroundCheck.run(c);
         ModdedOres.Form copper = form(c, StandInOres.copperOre, 0);
         ModdedOres.Form quartz = form(c, StandInOres.gemOre, 0);
         ModdedOres.Form aqua = form(c, StandInOres.gemOre, 1);

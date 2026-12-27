@@ -65,6 +65,7 @@ public final class ClientSetup {
                 com.exiledradio.cavesandcliffsbackport.deepslate.client.RawOreClient.init();
             }
         }
+        com.exiledradio.cavesandcliffsbackport.deepslate.client.OreBackgrounds.init();
         com.exiledradio.cavesandcliffsbackport.deepslate.client.ShaderBlockIds.init();
         com.exiledradio.cavesandcliffsbackport.music.client.MusicClient.init();
         if ("lookfeel".equals(System.getProperty(CavesAndCliffsBackport.MOD_ID + ".clienttest"))) {

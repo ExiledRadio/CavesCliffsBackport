@@ -488,13 +488,13 @@ public final class ModdedRawOres {
         // Only the ore itself is replaced, so other drops (a mod's bonus gems) stay.
         boolean replaced = event.getDrops().removeIf(s -> s.getItem() == ore && (!ore.getHasSubtypes() || s.getMetadata() == itemMeta));
         if (replaced) {
-            int fortune = event.getFortuneLevel();
-            int count = 1;
-            if (fortune > 0) {
-                count *= Math.max(event.getWorld().rand.nextInt(fortune + 2) - 1, 0) + 1;
-            }
-            event.getDrops().add(new ItemStack(m.raw, count));
+            event.getDrops().add(new ItemStack(m.raw, fortune(event.getWorld().rand, event.getFortuneLevel())));
         }
+    }
+
+    /** 1.17's ore Fortune: how many raw ores one ore drops. */
+    static int fortune(java.util.Random rand, int level) {
+        return level > 0 ? Math.max(rand.nextInt(level + 2) - 1, 0) + 1 : 1;
     }
 
     // ---------------------------------------------------------------------------------------------

@@ -195,14 +195,15 @@ public final class ModdedOreClient {
             CavesAndCliffsBackport.LOGGER.warn("Modded ores: no deepslate texture; forms keep their stone textures.");
             return;
         }
+        BufferedImage own = OreBackgrounds.ownDeepslate();
         List<BufferedImage> stones = new ArrayList<BufferedImage>();
         ResourceLocation stone = new ResourceLocation("minecraft", "textures/blocks/stone.png");
-        addIfPresent(stones, read(rm, stone));
         try (InputStream in = mc.getResourcePackRepository().rprDefaultResourcePack.getInputStream(stone)) {
             addIfPresent(stones, OrePainter.argb(ImageIO.read(in)));
         } catch (IOException | RuntimeException ignored) {
             // The current pack's stone is enough.
         }
+        addIfPresent(stones, read(rm, stone));
 
         // Each form's textures, from the original's model.
         Map<ModdedOres.Form, List<ResourceLocation>> textures = new LinkedHashMap<ModdedOres.Form, List<ResourceLocation>>();
@@ -241,12 +242,12 @@ public final class ModdedOreClient {
         final Map<String, List<BufferedImage>> modStones = new HashMap<String, List<BufferedImage>>();
         final Set<ResourceLocation> oreTextures = new java.util.HashSet<ResourceLocation>(names.values());
         OreTextures.Result result = OreTextures.paint(images, stones, ns -> {
-            List<BufferedImage> own = modStones.get(ns);
-            if (own == null) {
-                modStones.put(ns, own = modStones(mc, rm, ns, oreTextures));
+            List<BufferedImage> mine = modStones.get(ns);
+            if (mine == null) {
+                modStones.put(ns, mine = modStones(mc, rm, ns, oreTextures));
             }
-            return own;
-        }, deepslate, true);
+            return mine;
+        }, deepslate, own != null ? own : deepslate, true);
         KEPT.addAll(result.kept);
         PLAIN.addAll(result.plain);
 

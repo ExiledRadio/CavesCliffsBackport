@@ -97,6 +97,12 @@ public final class ModConfig {
         @Config.LangKey("config.cavesandcliffsbackport.deepslate.enabled")
         public boolean enabled = true;
 
+        @Config.Comment({"Ores show the stone or deepslate in use behind them: with a resource pack that changes stone or deepslate but not an ore,",
+                "only the rock in the ore's texture changes, the ore itself stays as it is. Vanilla's ores, other mods' and a pack's own.",
+                "An ore the resource pack draws itself is left alone. Takes effect when resources are reloaded (F3 + T)."})
+        @Config.LangKey("config.cavesandcliffsbackport.deepslate.oreBackgrounds")
+        public boolean oreBackgrounds = true;
+
         @Config.RequiresMcRestart
         @Config.Comment({"The deepslate ores: vanilla's seven and other mods' (moddedOres). They work without the rest: with enabled off,",
                 "they generate in another mod's deepslate. Off, none is registered and ores stay stone ores in deepslate."})
@@ -171,7 +177,8 @@ public final class ModConfig {
         public boolean moddedRawOres = true;
 
         @Config.Comment({"Other mods' metal ores drop their raw ore instead of themselves, with Fortune, as 1.17's do.",
-                "Silk Touch still gives the ore. Off, they drop themselves and the raw ores are only made from raw ore blocks."})
+                "Silk Touch still gives the ore. Off, they drop themselves and the raw ores are only made from raw ore blocks.",
+                "A pack's own deepslate ores that drop themselves (ContentTweaker's) do the same, and its coal, redstone, lapis, emerald and diamond ones drop those."})
         @Config.LangKey("config.cavesandcliffsbackport.deepslate.moddedRawOreDrops")
         public boolean moddedRawOreDrops = true;
 

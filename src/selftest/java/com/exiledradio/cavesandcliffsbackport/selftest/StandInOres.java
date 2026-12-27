@@ -55,7 +55,7 @@ public final class StandInOres {
 
     public static final String NS = "ccstandin";
 
-    public static Block copperOre, gemOre, netherOre, excludedOre, sandOre, clathrateOre, deepslateOre, enderKeyOre;
+    public static Block copperOre, gemOre, netherOre, excludedOre, sandOre, clathrateOre, deepslateOre, deepslateDiamond, enderKeyOre;
     public static Block nameOnlyOre, includedOre, includedEndOre;
     /** A metal ore for raw ores: oreTin, smelts into {@link #tinIngot} (ingotTin), with {@link #tinDust} (dustTin). */
     public static Block tinOre;
@@ -164,6 +164,8 @@ public final class StandInOres {
         clathrateOre = name(plain(3.0F, 1), "ore_fluid");
         // A pack's own deepslate ore (left out), and an End ore told only by its translation key (left out, no form).
         deepslateOre = name(plain(4.5F, 1), "deepslate_tin_ore");
+        deepslateDiamond = name(plain(4.5F, 2), "deepslate_diamond_ore");
+        event.getRegistry().register(deepslateDiamond);
         enderKeyOre = name(plain(3.0F, 1), "pearl_ore");
         enderKeyOre.setTranslationKey(NS + ".enderPearlOre");
         nameOnlyOre = name(plain(3.0F, 1), "crystalore");
@@ -178,7 +180,7 @@ public final class StandInOres {
 
     @SubscribeEvent
     public static void items(RegistryEvent.Register<Item> event) {
-        for (Block b : new Block[] {tinOre, copperOre, netherOre, excludedOre, sandOre, clathrateOre, nameOnlyOre, includedOre, includedEndOre}) {
+        for (Block b : new Block[] {deepslateOre, deepslateDiamond, tinOre, copperOre, netherOre, excludedOre, sandOre, clathrateOre, nameOnlyOre, includedOre, includedEndOre}) {
             ITEMS.add(new ItemBlock(b).setRegistryName(b.getRegistryName()));
         }
         ItemBlock gem = new ItemBlock(gemOre) {

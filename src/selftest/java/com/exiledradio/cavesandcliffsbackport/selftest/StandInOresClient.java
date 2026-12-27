@@ -36,6 +36,7 @@ public final class StandInOresClient {
         ModelLoader.setCustomStateMapper(StandInOres.sandOre, asIron);
         ModelLoader.setCustomStateMapper(StandInOres.clathrateOre, asIron);
         ModelLoader.setCustomStateMapper(StandInOres.deepslateOre, asIron);
+        ModelLoader.setCustomStateMapper(StandInOres.deepslateDiamond, asIron);
         ModelLoader.setCustomStateMapper(StandInOres.enderKeyOre, asIron);
         ModelLoader.setCustomStateMapper(StandInOres.nameOnlyOre, asIron);
         ModelLoader.setCustomStateMapper(StandInOres.includedOre, asIron);

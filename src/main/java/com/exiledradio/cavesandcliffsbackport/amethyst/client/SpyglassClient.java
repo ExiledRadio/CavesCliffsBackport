@@ -28,6 +28,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.FOVUpdateEvent;
 import net.minecraftforge.client.event.InputUpdateEvent;
 import net.minecraftforge.client.event.ModelBakeEvent;
@@ -37,6 +38,7 @@ import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -307,6 +309,8 @@ public final class SpyglassClient {
     public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             updateKeyZoom(Minecraft.getMinecraft());
+            this.zoomBefore = this.zoom;
+            this.zoom += ((scoping() ? ZOOM_FOV : 1.0F) - this.zoom) * 0.5F;
             this.sinceScoping = scoping() ? 0 : Math.min(this.sinceScoping + 1, SETTLE_TICKS);
         }
     }
@@ -352,10 +356,55 @@ public final class SpyglassClient {
         return p != null && mc.gameSettings.thirdPersonView == 0 && (keyZoom || usingSpyglass(p));
     }
 
-    @SubscribeEvent
+    /** The field of view through the spyglass, as a part of the player's own. */
+    private static final float ZOOM_FOV = 0.1F;
+
+    /** The zoom as 1.12 smooths it, for {@link #fixedFov}. */
+    private float zoom = 1.0F;
+    private float zoomBefore = 1.0F;
+
+    /** Last, as in 1.17: the FOV Effects option, Speed and other mods' changes don't touch the spyglass's zoom. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void fov(FOVUpdateEvent event) {
         if (scoping()) {
-            event.setNewfov(0.1F);
+            event.setNewfov(ZOOM_FOV);
+        }
+    }
+
+    /**
+     * With OptiFine's Dynamic FOV off (RLCraft's default) the game never uses what {@link #fov} sets, so the zoom goes
+     * straight into the field of view.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void fixedFov(EntityViewRenderEvent.FOVModifier event) {
+        if (this.zoom > 0.999F && this.zoomBefore > 0.999F || !dynamicFovOff()) {
+            return;
+        }
+        float now = this.zoomBefore + (this.zoom - this.zoomBefore) * (float) event.getRenderPartialTicks();
+        event.setFOV(event.getFOV() * now);
+    }
+
+    @Nullable
+    private static java.lang.reflect.Method dynamicFov = findDynamicFov();
+
+    @Nullable
+    private static java.lang.reflect.Method findDynamicFov() {
+        try {
+            return Class.forName("Config").getMethod("isDynamicFov");
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return null; // no OptiFine
+        }
+    }
+
+    private static boolean dynamicFovOff() {
+        if (dynamicFov == null) {
+            return false;
+        }
+        try {
+            return !(Boolean) dynamicFov.invoke(null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            dynamicFov = null;
+            return false;
         }
     }
 
