@@ -42,7 +42,8 @@ import java.util.Set;
  *
  * <p>Covered: Thermal Expansion's Pulverizer, Mekanism's Enrichment, Purification, Chemical Injection and Chemical
  * Dissolution chambers, Immersive Engineering's Crusher and Arc Furnace, NuclearCraft's Manufactory and Melter, Tech
- * Reborn's Grinder and Industrial Grinder, and Ender IO's SAG Mill. Any other machine sees the raw ore through its ore
+ * Reborn's Grinder and Industrial Grinder, Ender IO's SAG Mill, and Tinkers' Construct's smeltery (always the ore's own
+ * amount, as in today's Tinkers' Construct; needed where the ore names are off, as with Mekanism). Any other machine sees the raw ore through its ore
  * dictionary names and gives the full amount (or nothing, with the names off). Everything is by reflection: none of
  * these mods is needed to build or run.
  */
@@ -106,6 +107,7 @@ public final class RawOreMachines {
         machine("techreborn", "Tech Reborn Grinder", () -> TR.grinderReport(metals));
         machine("techreborn", "Tech Reborn Industrial Grinder", () -> TR.industrialReport(metals));
         machine("enderio", "Ender IO SAG Mill", () -> EIO.run(metals));
+        machine("tconstruct", "Tinkers' Construct smeltery", () -> TiC.run(metals));
     }
 
     static void loadComplete() {
@@ -171,6 +173,7 @@ public final class RawOreMachines {
             case "nc": return "nuclearcraft";
             case "tr": return "techreborn";
             case "eio": return "enderio";
+            case "tic": return "tconstruct";
             default: return prefix;
         }
     }
@@ -403,6 +406,35 @@ public final class RawOreMachines {
         // Thermal rebuilds its maps when IDs are remapped (joining a world).
         if (!Thermal.RAW.isEmpty()) {
             Thermal.wrap();
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Tinkers' Construct
+
+    /** Also Tinkers' Antique, which keeps the mod id and the classes. */
+    private static final class TiC {
+
+        static String run(List<ModdedRawOres.Metal> metals) throws Exception {
+            Class<?> registry = cls("slimeknights.tconstruct.library.TinkerRegistry");
+            java.lang.reflect.Method getMelting = registry.getMethod("getMelting", ItemStack.class);
+            java.lang.reflect.Method register = registry.getMethod("registerMelting", ItemStack.class,
+                    net.minecraftforge.fluids.Fluid.class, int.class);
+            Field output = cls("slimeknights.tconstruct.library.smeltery.MeltingRecipe").getField("output");
+            int added = 0;
+            for (ModdedRawOres.Metal m : metals) {
+                ItemStack ore = oreStack(m);
+                if (m.raw == null || ore.isEmpty() || getMelting.invoke(null, raw(m, 1)) != null) {
+                    continue; // it melts by its ore names, or by a recipe of the pack's
+                }
+                Object recipe = getMelting.invoke(null, ore);
+                FluidStack melted = recipe == null ? null : (FluidStack) output.get(recipe);
+                if (melted != null && first("tic", m)) {
+                    register.invoke(null, raw(m, 1), melted.getFluid(), melted.amount);
+                    added++;
+                }
+            }
+            return added == 0 ? "" : added + " raw ores melt as their ores";
         }
     }
 

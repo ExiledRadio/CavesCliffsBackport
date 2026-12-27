@@ -3,6 +3,7 @@
 *   **Ores match your resource pack's stone.** With a resource pack that changes stone or deepslate but not an ore, the rock behind the ore changes too, at the pack's resolution. The ore itself stays as it is. Works for vanilla's ores, other mods' and a modpack's own, such as RLCraft Dregora's deepslate ores. An ore the resource pack draws itself is left alone. Setting: `deepslate.oreBackgrounds` (on).
 *   A modpack's own deepslate ores, such as RLCraft Dregora's, drop what the Caves & Cliffs ones do: raw ores, or coal, redstone, lapis, emeralds and diamonds, with Fortune. They only dropped themselves. Silk Touch still gives the ore block. Setting: `deepslate.moddedRawOreDrops`.
 *   Fixed: the spyglass did not zoom with OptiFine's Dynamic FOV off, as in RLCraft, or with FOV Effects turned down.
+*   Fixed: with Mekanism installed, raw ores could not be melted in Tinkers' Construct's smeltery (Tinkers' Antique too). A raw ore melts into as much as its ore.
 
 # 1.5.3
 
