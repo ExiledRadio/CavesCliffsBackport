@@ -73,7 +73,7 @@ public final class VanillaAdvancements {
     private static boolean failed;
 
     /** Per player with a trade screen open: its merchant and the total uses of its offers when last looked at. */
-    private static final Map<EntityPlayer, Object[]> TRADING = new WeakHashMap<EntityPlayer, Object[]>();
+    private static final Map<EntityPlayer, Object[]> TRADING = java.util.Collections.synchronizedMap(new WeakHashMap<EntityPlayer, Object[]>());
 
     private VanillaAdvancements() {
     }

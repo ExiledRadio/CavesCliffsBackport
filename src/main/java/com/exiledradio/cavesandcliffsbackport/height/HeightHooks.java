@@ -41,7 +41,7 @@ public final class HeightHooks {
     public static final String DATA_FILE = CavesAndCliffsBackport.MOD_ID + "_height.dat";
 
     /** Block changes outside y 0-255 waiting for their entry's next update (server thread only). */
-    private static final Map<PlayerChunkMapEntry, Set<BlockPos>> OUTSIDE = new WeakHashMap<PlayerChunkMapEntry, Set<BlockPos>>();
+    private static final Map<PlayerChunkMapEntry, Set<BlockPos>> OUTSIDE = java.util.Collections.synchronizedMap(new WeakHashMap<PlayerChunkMapEntry, Set<BlockPos>>());
 
     private HeightHooks() {
     }

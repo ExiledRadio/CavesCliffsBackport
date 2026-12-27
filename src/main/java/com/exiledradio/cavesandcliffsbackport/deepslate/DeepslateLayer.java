@@ -67,7 +67,7 @@ public final class DeepslateLayer implements IWorldGenerator {
     private static final String KEY = "deepslate";
 
     /** What the server knows about each loaded chunk. Server thread only. */
-    private static final Map<Chunk, State> STATES = new WeakHashMap<Chunk, State>();
+    private static final Map<Chunk, State> STATES = java.util.Collections.synchronizedMap(new WeakHashMap<Chunk, State>());
 
     private static Map<IBlockState, IBlockState> swaps;
     private static Map<IBlockState, IBlockState> oreSwaps;
@@ -188,9 +188,11 @@ public final class DeepslateLayer implements IWorldGenerator {
     /** Tries every pending, populated, loaded chunk of a world. */
     public static void sweep(World world) {
         List<Chunk> waiting = new ArrayList<Chunk>();
-        for (Map.Entry<Chunk, State> e : STATES.entrySet()) {
-            if (e.getKey().getWorld() == world && e.getValue().status == PENDING && e.getValue().populated) {
-                waiting.add(e.getKey());
+        synchronized (STATES) {
+            for (Map.Entry<Chunk, State> e : STATES.entrySet()) {
+                if (e.getKey().getWorld() == world && e.getValue().status == PENDING && e.getValue().populated) {
+                    waiting.add(e.getKey());
+                }
             }
         }
         for (Chunk c : waiting) {

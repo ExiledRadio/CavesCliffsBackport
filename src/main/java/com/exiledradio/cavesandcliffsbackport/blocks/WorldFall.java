@@ -29,7 +29,7 @@ public final class WorldFall {
     public static final String ADVANCEMENT = "adventure/fall_from_world_height";
 
     /** Where each falling player's fall began (y). Weak, so a player who leaves is forgotten. */
-    private final Map<EntityPlayer, Double> starts = new WeakHashMap<EntityPlayer, Double>();
+    private final Map<EntityPlayer, Double> starts = java.util.Collections.synchronizedMap(new WeakHashMap<EntityPlayer, Double>());
 
     @SubscribeEvent
     public void tick(TickEvent.PlayerTickEvent event) {

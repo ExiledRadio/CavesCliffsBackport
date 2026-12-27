@@ -47,7 +47,7 @@ import java.util.WeakHashMap;
 public final class DripstoneEvents {
 
     /** Drips on their way down, per world: {cauldron position, world time they land}. Server thread only; lost on a restart. */
-    private static final Map<World, List<long[]>> DRIPS = new WeakHashMap<World, List<long[]>>();
+    private static final Map<World, List<long[]>> DRIPS = java.util.Collections.synchronizedMap(new WeakHashMap<World, List<long[]>>());
 
     // ------------------------------------------------------------------------------- drips
 

@@ -47,7 +47,7 @@ public final class LocalMobCap {
     /** 1.18.2's {@code ChunkMap.playerIsCloseEnoughForSpawning}: within 128 blocks of the chunk's center. */
     public static final double RANGE_SQ = 16384.0D;
 
-    private static final Map<World, State> STATES = new WeakHashMap<World, State>();
+    private static final Map<World, State> STATES = Collections.synchronizedMap(new WeakHashMap<World, State>());
 
     private LocalMobCap() {
     }
