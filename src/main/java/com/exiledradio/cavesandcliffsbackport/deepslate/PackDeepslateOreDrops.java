@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
@@ -71,6 +72,7 @@ public final class PackDeepslateOreDrops {
         }
         ores = found;
         if (!names.isEmpty()) {
+            MinecraftForge.EVENT_BUS.register(new AfterOthers());
             CavesAndCliffsBackport.LOGGER.info("Other mods' and the pack's own deepslate ores that drop as ours do: {}", names);
         }
     }
@@ -103,8 +105,24 @@ public final class PackDeepslateOreDrops {
                 && (ModConfig.deepslate.rawOreDrops || !"iron".equals(ore) && !"gold".equals(ore));
     }
 
+    /** Early, so mods that smelt or multiply drops get the raw ore. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void harvest(BlockEvent.HarvestDropsEvent event) {
+        dropAsOurs(event);
+    }
+
+    /**
+     * Again at the very end: EagleMixins clears the drops of Dregora's own ores at the lowest priority and puts the
+     * block back. Forge calls listeners of one priority in the order they registered, so this one registers last.
+     */
+    public static final class AfterOthers {
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public void harvest(BlockEvent.HarvestDropsEvent event) {
+            dropAsOurs(event);
+        }
+    }
+
+    private static void dropAsOurs(BlockEvent.HarvestDropsEvent event) {
         Block block = event.getState().getBlock();
         String ore = ores.get(block);
         if (!on(ore) || event.isSilkTouching()) {
