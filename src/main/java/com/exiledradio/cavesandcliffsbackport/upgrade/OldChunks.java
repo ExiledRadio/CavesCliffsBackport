@@ -122,6 +122,19 @@ public final class OldChunks {
             }
             return bedrock && !allAir;
         }
+
+        /**
+         * {@link #eligible} for a chunk another mod's generator made (a hybrid world): a preset may have no bedrock at
+         * all in some biomes (RLCraft Dregora's parasite biomes have a liquid in its place), so any floor at y 0 under
+         * at least half the chunk counts.
+         */
+        public boolean hasFloor() {
+            int filled = 0;
+            for (int c = 0; c < 256; c++) {
+                filled += ids[c * 256] == AIR ? 0 : 1;
+            }
+            return filled >= 128 || eligible();
+        }
     }
 
     private final WorldServer world;

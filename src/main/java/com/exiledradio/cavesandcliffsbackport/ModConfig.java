@@ -793,6 +793,13 @@ public final class ModConfig {
         @Config.LangKey("config.cavesandcliffsbackport.height.flatBedrock")
         public boolean flatBedrock = false;
 
+        @Config.Comment({"Hybrid worlds (height.otherWorldTypes): a liquid another mod's terrain keeps on y 0, the bottom of",
+                "a world of 0 to 255, gets deepslate under it where a cave below would let it run out. RLCraft Dregora's",
+                "parasite biomes have dead blood there. Chunks already explored are closed once, when they next load. Off:",
+                "it runs down into the caves."})
+        @Config.LangKey("config.cavesandcliffsbackport.height.sealOldFloor")
+        public boolean sealOldFloor = true;
+
         @Config.RequiresWorldRestart
         @Setting.NewChunks
         @Setting.Vanilla("false")

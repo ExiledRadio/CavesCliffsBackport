@@ -668,6 +668,9 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
             if (this.hybrid) {
                 // Saved by the extended world: it has its part below 0 (a lost state file must not give it twice).
                 this.upgrade.upgrade.markDone(chunk.x, chunk.z);
+                if (!OldFloor.looked(level)) {
+                    repairFloor(chunk);
+                }
             }
             return;
         }
@@ -676,11 +679,29 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         }
     }
 
+    /**
+     * A hybrid world's chunk saved before {@link OldFloor}: one that got nothing below y 0, having no bedrock, gets its
+     * part now; any other has the liquid on y 0 held up.
+     */
+    private void repairFloor(Chunk chunk) {
+        if (!OldFloor.nothingBelow(chunk.getBlockStorageArray())) {
+            OldFloor.seal(this.world, chunk, this.states.state(BlockCodes.DEEPSLATE));
+            return;
+        }
+        this.upgrade.upgrade.markPending(chunk.x, chunk.z);
+        if (upgradeChunk(chunk)) {
+            chunk.generateSkylightMap();
+        }
+    }
+
     /** ChunkDataEvent.Save in an upgraded world: the 3D biomes of a chunk near old ones (blended or retrogen). */
     void chunkSaving(Chunk chunk, net.minecraft.nbt.NBTTagCompound nbt) {
         if (this.upgrade == null || !this.upgrade.upgrade.oldWithin(chunk.x, chunk.z,
                 com.exiledradio.cavesandcliffsbackport.terrain.core.Blending.HEIGHT_RANGE_CHUNKS)) {
             return;
+        }
+        if (this.hybrid) {
+            OldFloor.markLooked(nbt.getCompoundTag("Level"));
         }
         byte[] q = this.biomes3d.kept(chunk.x, chunk.z);
         if (q != null) {
@@ -708,7 +729,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
      * y 0 up as they are (BelowZeroRetrogen: noise, surface, carvers and features below 0 only), and its four sections
      * below 0 go in; its bedrock at y 0..4 becomes deepslate. A chunk 1.12 never populated also gets 1.18's features
      * above 0 (its status was before features), which leave blocks the terrain does not know. A chunk with
-     * no bedrock at y 0 is left as it is. Server thread.
+     * no floor at y 0 ({@code WorldUpgrade.eligible}) is left as it is. Server thread.
      */
     public boolean upgradeChunk(final Chunk chunk) {
         final UpgradeTerrain u = this.upgrade;
@@ -718,7 +739,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         int x = chunk.x;
         int z = chunk.z;
         com.exiledradio.cavesandcliffsbackport.upgrade.OldChunks.OldChunk old = u.chunks.refresh(chunk);
-        if (!old.eligible()) {
+        if (!u.upgrade.eligible(old)) {
             u.upgrade.markDone(x, z);
             return false;
         }
@@ -730,6 +751,14 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         Pipeline.Proto p = pipeline.finish(x, z);
         final boolean all = p.upgrade != null && p.upgrade.decorateAll;
         ExtendedBlockStorage[] sections = chunk.getBlockStorageArray();
+        if (this.hybrid && OldFloor.on()) {
+            for (int c = 0; c < 256; c++) {
+                int under = c * Pipeline.HEIGHT - Pipeline.MIN_Y - 1;
+                if (OldFloor.leaks(sections[0], c >> 4, c & 15, this.states.state(p.blocks[under]))) {
+                    p.blocks[under] = BlockCodes.DEEPSLATE;
+                }
+            }
+        }
         for (int slot = HeightLayout.FIRST_LOW_SLOT; slot < sections.length; slot++) {
             sections[slot] = this.sections.write(p.blocks, HeightLayout.slotBase(slot), this.sky);
         }

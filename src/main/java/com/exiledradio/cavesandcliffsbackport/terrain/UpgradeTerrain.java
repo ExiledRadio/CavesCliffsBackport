@@ -54,7 +54,8 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
 
     /**
      * Whether the pipeline must fill and decorate the chunk although the world holds it: an old chunk that is still
-     * to get its part below y 0 and gets one (it has bedrock at y 0). An old chunk that never will is marked done.
+     * to get its part below y 0 and gets one (it has a floor at y 0, {@link WorldUpgrade#eligible}). An old
+     * chunk that never will is marked done.
      */
     boolean upgrades(int cx, int cz) {
         if (!upgrade.pending(cx, cz)) {
@@ -65,7 +66,7 @@ final class UpgradeTerrain implements Pipeline.Upgrades {
             // A hybrid world's chunk its generator has not made yet: it gets its part below 0 once it is made.
             return true;
         }
-        if (c == null || !c.eligible()) {
+        if (c == null || !upgrade.eligible(c)) {
             upgrade.markDone(cx, cz);
             return false;
         }

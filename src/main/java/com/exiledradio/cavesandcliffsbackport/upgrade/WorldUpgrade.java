@@ -150,6 +150,22 @@ public final class WorldUpgrade {
         }
     }
 
+    /** The chunk was marked done without getting its part below y 0: it is to get it after all. */
+    public void markPending(int cx, int cz) {
+        long[] bits = done.get(region(cx, cz));
+        int b = bit(cx, cz);
+        if (bits != null && (bits[b >> 6] & 1L << b) != 0) {
+            bits[b >> 6] &= ~(1L << b);
+            doneCount--;
+            dirty = true;
+        }
+    }
+
+    /** Whether the chunk has the floor at y 0 that a part below it needs. */
+    public boolean eligible(OldChunks.OldChunk chunk) {
+        return hybrid ? chunk.hasFloor() : chunk.eligible();
+    }
+
     /** Whether any old chunk lies within r chunks of cx, cz. */
     public boolean oldWithin(int cx, int cz, int r) {
         if (hybrid) {
