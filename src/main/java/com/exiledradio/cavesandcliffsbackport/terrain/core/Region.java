@@ -49,6 +49,8 @@ public final class Region {
      * 121. Set by the decorator for each chunk; the features read it.
      */
     int rules = Rules.V118;
+    /** Ores remember the stone they replace ({@link HostedOres}). Set by the decorator for each chunk. */
+    boolean hostedOres;
     private int minX;
     private int minZ;
 

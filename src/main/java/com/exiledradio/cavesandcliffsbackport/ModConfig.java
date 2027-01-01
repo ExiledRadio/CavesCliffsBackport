@@ -871,6 +871,14 @@ public final class ModConfig {
         @Config.LangKey("config.cavesandcliffsbackport.height.moddedOreHeights")
         public boolean moddedOreHeights = true;
 
+        @Config.RequiresMcRestart
+        @Setting.NewChunks
+        @Config.Comment({"With Ore Stone Variants installed: worlds with 1.18 terrain have 1.18's ores and stones only, in 1.18's amounts",
+                "and at its heights, and an ore in granite, diorite or andesite is that mod's block for it. In deepslate its ores are",
+                "deepslate ores, in Default worlds too, and its ores drop raw ore where the plain ore does. Off: both mods' ores generate."})
+        @Config.LangKey("config.cavesandcliffsbackport.height.oreStoneVariants")
+        public boolean oreStoneVariants = true;
+
         @Setting.NewChunks
         @Config.Comment({"Large ore veins for other mods' metals in Caves & Cliffs worlds with 1.18 terrain, made as 1.18 makes the",
                 "copper and iron veins: long ribbons of the mod's ore (its deepslate form in deepslate) with 2% raw ore blocks, in",

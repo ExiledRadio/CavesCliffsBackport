@@ -13,6 +13,7 @@ import com.exiledradio.backportcore.terrain.TerrainSource;
 import com.exiledradio.backportcore.waterlog.Waterlogging;
 import com.exiledradio.backportcore.worldgen.FeatureSource;
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
+import com.exiledradio.cavesandcliffsbackport.compat.orestonevariants.OreStoneVariants;
 import com.exiledradio.cavesandcliffsbackport.height.HeightLayout;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.BiomeSource;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.BlockCodes;
@@ -178,6 +179,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
         this.pipeline = new Pipeline(terrain.noise, terrain.climate, ModernTerrain.threads(), ModernTerrain.cap());
         this.rules = ModernTerrain.installedRules();
         this.pipeline.rules(this.rules);
+        this.pipeline.hostedOres(OreStoneVariants.isActive());
         if (this.rules != com.exiledradio.cavesandcliffsbackport.terrain.core.Rules.V118) {
             CavesAndCliffsBackport.LOGGER.info("1.18 terrain: 1.18.2's features run {}'s code (the newest backport installed).",
                     com.exiledradio.cavesandcliffsbackport.terrain.core.Rules.name(this.rules));
@@ -309,6 +311,7 @@ public final class ModernGenerator implements IChunkGenerator, TerrainSource, St
      */
     public void sameDecoration(Pipeline other) {
         other.rules(rules);
+        other.hostedOres(OreStoneVariants.isActive());
     }
 
     /** Whose code 1.18.2's features run ({@code terrain.core.Rules}): the newest installed backport's. */

@@ -292,6 +292,8 @@ public final class Decorator {
                 biomeSteps[b][k] = Arrays.copyOf(idx, m);
             }
         }
+        // Last, so that no other code's number depends on it.
+        HostedOres.init();
     }
 
     /** The ported placed features' names, in step and index order (for the oracle's -Dfeatures). */
@@ -320,6 +322,13 @@ public final class Decorator {
      */
     public void rules(int version) {
         rules = version;
+    }
+
+    private boolean hostedOres;
+
+    /** Whether ores remember the granite, diorite, andesite or tuff they replace ({@link HostedOres}); off, as vanilla. */
+    public void hostedOres(boolean on) {
+        hostedOres = on;
     }
 
     /**
@@ -474,6 +483,7 @@ public final class Decorator {
     private void decorateNow(Region region) {
         this.region = region;
         region.rules = rules;
+        region.hostedOres = hostedOres;
         int cx = region.centerX;
         int cz = region.centerZ;
         int ox = cx << 4;
@@ -921,7 +931,8 @@ public final class Decorator {
                                                     int state = level.get(i2, j2, k2);
                                                     for (int t = 0; t < targets.length; t += 2) {
                                                         if (canPlace(level, random, state, targets[t], i2, j2, k2)) {
-                                                            level.setRaw(i2, j2, k2, targets[t + 1]);
+                                                            level.setRaw(i2, j2, k2, level.hostedOres
+                                                                ? HostedOres.over(state, targets[t + 1]) : targets[t + 1]);
                                                             ++placed;
                                                             break;
                                                         }

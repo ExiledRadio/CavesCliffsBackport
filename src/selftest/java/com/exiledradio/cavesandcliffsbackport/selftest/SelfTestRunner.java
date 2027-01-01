@@ -112,6 +112,7 @@ public final class SelfTestRunner {
             new ConfigMigrationSelfTest(),
             new AutoUpgradeSelfTest(),
             new OreHeightsSelfTest(),
+            new OreStoneVariantsSelfTest(),
             new ModernFeaturesSelfTest(),
             new ForestTreesSelfTest(),
             new BopTreesSelfTest(),

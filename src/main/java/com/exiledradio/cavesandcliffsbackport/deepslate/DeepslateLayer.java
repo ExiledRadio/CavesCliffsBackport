@@ -3,6 +3,7 @@ package com.exiledradio.cavesandcliffsbackport.deepslate;
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.ModConfig;
 import com.exiledradio.cavesandcliffsbackport.common.Owners;
+import com.exiledradio.cavesandcliffsbackport.compat.orestonevariants.OreStoneVariants;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRotatedPillar;
@@ -32,6 +33,7 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -160,6 +162,15 @@ public final class DeepslateLayer implements IWorldGenerator {
     /** Runs last among world generators, so chunk (x, z) has finished populating. */
     @Override
     public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator generator, IChunkProvider provider) {
+        // Ore Stone Variants' generator asks to be last too, and Forge runs the two in any order. Its ores are placed in stone
+        // only, so OreHeights.generateWorld calls populated() after both.
+        if (!OreStoneVariants.isActive()) {
+            populated(chunkX, chunkZ, world, provider);
+        }
+    }
+
+    /** Chunk (x, z) has finished populating: it and the chunks it wrote into are swapped once nothing more is to come. */
+    public static void populated(int chunkX, int chunkZ, World world, IChunkProvider provider) {
         Chunk chunk = provider.getLoadedChunk(chunkX, chunkZ);
         if (chunk == null) {
             return;
@@ -277,6 +288,14 @@ public final class DeepslateLayer implements IWorldGenerator {
             }
             // Stream O1: other mods' confirmed stone ores become their deepslate forms.
             ModdedOres.addSwaps(m);
+            // Ore Stone Variants' ores in the stones that turn to deepslate: their ore's deepslate form. Dense ones have
+            // none and stay, as their extra drops would be lost.
+            for (Map.Entry<IBlockState, IBlockState> e : OreStoneVariants.plainVariantsIn(new HashSet<IBlockState>(rock)).entrySet()) {
+                IBlockState deep = m.get(e.getValue());
+                if (deep != null) {
+                    m.put(e.getKey(), deep);
+                }
+            }
             Map<IBlockState, IBlockState> ores = new HashMap<IBlockState, IBlockState>(m);
             for (IBlockState r : rock) {
                 ores.remove(r);

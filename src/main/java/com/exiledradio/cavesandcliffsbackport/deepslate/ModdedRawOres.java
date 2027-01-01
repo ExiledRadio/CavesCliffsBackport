@@ -4,6 +4,7 @@ import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.ModConfig;
 import com.exiledradio.cavesandcliffsbackport.common.BlockBasic;
 import com.exiledradio.cavesandcliffsbackport.common.Content;
+import com.exiledradio.cavesandcliffsbackport.compat.orestonevariants.OreStoneVariants;
 import com.exiledradio.cavesandcliffsbackport.copper.CopperContent;
 
 import net.minecraft.block.Block;
@@ -37,6 +38,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
@@ -469,7 +471,8 @@ public final class ModdedRawOres {
         if (METALS.isEmpty() || !ModConfig.deepslate.moddedRawOreDrops || event.isSilkTouching()) {
             return;
         }
-        IBlockState st = event.getState();
+        IBlockState variantOf = OreStoneVariants.ore(event.getState());
+        IBlockState st = variantOf != null ? variantOf : event.getState();
         Metal m = dropFor(st);
         if (m == null || m.raw == null) {
             return;
@@ -486,9 +489,13 @@ public final class ModdedRawOres {
         }
         final int itemMeta = meta;
         // Only the ore itself is replaced, so other drops (a mod's bonus gems) stay.
-        boolean replaced = event.getDrops().removeIf(s -> s.getItem() == ore && (!ore.getHasSubtypes() || s.getMetadata() == itemMeta));
+        Predicate<ItemStack> isOre = s -> s.getItem() == ore && (!ore.getHasSubtypes() || s.getMetadata() == itemMeta);
+        int dropped = event.getDrops().stream().filter(isOre).mapToInt(ItemStack::getCount).sum();
+        boolean replaced = event.getDrops().removeIf(isOre);
         if (replaced) {
-            event.getDrops().add(new ItemStack(m.raw, fortune(event.getWorld().rand, event.getFortuneLevel())));
+            // Ore Stone Variants' dense ores drop several.
+            int count = variantOf != null ? dropped : 1;
+            event.getDrops().add(new ItemStack(m.raw, count * fortune(event.getWorld().rand, event.getFortuneLevel())));
         }
     }
 

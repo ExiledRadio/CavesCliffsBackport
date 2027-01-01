@@ -1,6 +1,7 @@
 package com.exiledradio.cavesandcliffsbackport.terrain;
 
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
+import com.exiledradio.cavesandcliffsbackport.compat.orestonevariants.OreStoneVariants;
 import com.exiledradio.cavesandcliffsbackport.lush.BlockGlowLichen;
 import com.exiledradio.cavesandcliffsbackport.terrain.core.BlockCodes;
 import com.google.common.base.Optional;
@@ -323,7 +324,11 @@ public final class StateMap {
                 && !name.equals("water") && !name.equals("bubble_column")) {
             f |= WATER;
         }
-        IBlockState state = special(name, props);
+        String host = props.remove("host");
+        IBlockState state = host == null ? null : hosted(name, host);
+        if (state == null) {
+            state = special(name, props);
+        }
         if (state == null) {
             state = deepFamily(name, props);
         }
@@ -442,6 +447,13 @@ public final class StateMap {
             default:
                 return null;
         }
+    }
+
+    /** An ore that replaced {@code host}: Ore Stone Variants' block of the two, or null for the plain ore. */
+    private IBlockState hosted(String ore, String host) {
+        IBlockState stoneOre = byName(ore.startsWith("deepslate_") ? ore.substring("deepslate_".length()) : ore, java.util.Collections.emptyMap());
+        IBlockState stone = state(BlockCodes.byState(host));
+        return stoneOre == null ? null : OreStoneVariants.in(stoneOre, stone, false);
     }
 
     /** Whether the chunk's deepslate (code {@link BlockCodes#DEEPSLATE}) is a deepslate block, not stone instead. */

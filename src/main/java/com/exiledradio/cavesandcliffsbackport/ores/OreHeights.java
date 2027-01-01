@@ -3,6 +3,8 @@ package com.exiledradio.cavesandcliffsbackport.ores;
 import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.ModConfig;
 import com.exiledradio.cavesandcliffsbackport.common.Owners;
+import com.exiledradio.cavesandcliffsbackport.compat.orestonevariants.OreStoneVariants;
+import com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateLayer;
 import com.exiledradio.cavesandcliffsbackport.height.Heights;
 import com.exiledradio.cavesandcliffsbackport.terrain.ModernGenerator;
 import com.google.common.base.Predicate;
@@ -80,6 +82,12 @@ public final class OreHeights {
         World active;
         /** 1 for the generators' own run, 2 for the second run. */
         int pass;
+        /** Ores move to their 1.18 heights. Off when only Ore Stone Variants' generator is held back. */
+        boolean remap;
+        /** The generator running is Ore Stone Variants'. */
+        boolean oreStoneVariants;
+        /** Another mod's terrain from y 0 up: 1.18's ores are below it only. */
+        boolean hybrid;
         int minX, minZ;
         @Nullable
         IWorldGenerator running;
@@ -141,7 +149,15 @@ public final class OreHeights {
 
     /** In place of {@code GameRegistry.generateWorld}, from the patched {@code Chunk.populate}. */
     public static void generateWorld(int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {
-        List<IWorldGenerator> generators = applies(world, chunkGenerator) ? generators() : null;
+        runGenerators(chunkX, chunkZ, world, chunkGenerator, chunkProvider);
+        if (OreStoneVariants.isActive()) {
+            DeepslateLayer.populated(chunkX, chunkZ, world, chunkProvider);
+        }
+    }
+
+    private static void runGenerators(int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {
+        boolean remap = applies(world, chunkGenerator);
+        List<IWorldGenerator> generators = remap || OreStoneVariants.isActive() && hasModernTerrain(world, chunkGenerator) ? generators() : null;
         if (generators == null) {
             GameRegistry.generateWorld(chunkX, chunkZ, world, chunkGenerator, chunkProvider);
             return;
@@ -167,6 +183,9 @@ public final class OreHeights {
         IWorldGenerator runningBefore = r.running;
         int minXBefore = r.minX, minZBefore = r.minZ;
         boolean movedBefore = r.moved;
+        boolean remapBefore = r.remap, variantsBefore = r.oreStoneVariants, hybridBefore = r.hybrid;
+        r.remap = remap;
+        r.hybrid = !(chunkGenerator instanceof ModernGenerator);
         // A generator may populate another chunk (a nested run): that run gets a set of its own.
         LongOpenHashSet onlyThereBefore = r.onlyThere;
         r.onlyThere = new LongOpenHashSet();
@@ -189,7 +208,7 @@ public final class OreHeights {
             }
             // The doubling: a second run of every ore generator, only its moved ores kept.
             for (IWorldGenerator generator : generators) {
-                if (!ORE_GENERATORS.contains(generator) || BROKEN.contains(generator)) {
+                if (!remap || !ORE_GENERATORS.contains(generator) || BROKEN.contains(generator)) {
                     continue;
                 }
                 fmlRandom.setSeed(chunkSeed + SECOND_RUN_SALT);
@@ -210,6 +229,9 @@ public final class OreHeights {
             r.minX = minXBefore;
             r.minZ = minZBefore;
             r.moved = movedBefore;
+            r.remap = remapBefore;
+            r.oreStoneVariants = variantsBefore;
+            r.hybrid = hybridBefore;
             r.onlyThere = onlyThereBefore;
             r.checkedStates = checkedBefore;
             r.checked = false;
@@ -222,6 +244,7 @@ public final class OreHeights {
         r.active = world;
         r.pass = which;
         r.running = generator;
+        r.oreStoneVariants = OreStoneVariants.isGenerator(generator) && OreStoneVariants.isActive();
         r.moved = false;
         r.checked = false;
         r.onlyThere.clear();
@@ -291,8 +314,11 @@ public final class OreHeights {
      * ({@code ModernGenerator.hybridChunkMade}), so the deepslate is there for the moved ores.
      */
     public static boolean applies(World world, @Nullable IChunkGenerator generator) {
-        if (!ModConfig.height.moddedOreHeights || world.isRemote || world.provider.getDimension() != 0
-                || Heights.minY(world) > -SEAM) {
+        return ModConfig.height.moddedOreHeights && hasModernTerrain(world, generator);
+    }
+
+    private static boolean hasModernTerrain(World world, @Nullable IChunkGenerator generator) {
+        if (world.isRemote || world.provider.getDimension() != 0 || Heights.minY(world) > -SEAM) {
             return false;
         }
         if (generator instanceof ModernGenerator) {
@@ -360,6 +386,18 @@ public final class OreHeights {
         boolean memo = r.checked && r.checkedPos == pos.toLong();
         r.checked = false;
         r.placing = false;
+        if (r.oreStoneVariants && (r.hybrid ? OreStoneVariants.isTerrainOre(state) : OreStoneVariants.replacesTerrain(state))) {
+            // 1.18's terrain has these already. A hybrid world has them below y 0 only: above it the mod's stay where it puts them.
+            if (!r.hybrid || r.pass == 2) {
+                return DROP;
+            }
+            // The mod may have checked this place for a granite blob just before. The ore here now is meant to stay.
+            r.checkedStates.remove(pos.toLong());
+            return pos;
+        }
+        if (!r.remap) {
+            return pos;
+        }
         int y = pos.getY();
         boolean inside = y >= 0 && y < SEAM && inside(r, pos);
         if (inside && ModdedOres.isOre(state)) {
@@ -383,6 +421,8 @@ public final class OreHeights {
         if (r.pass == 2) {
             return DROP;
         }
+        // An ore above the remapped band keeps its place, but takes Ore Stone Variants' block for the stone there.
+        r.placing = y >= SEAM && OreStoneVariants.isActive() && ModdedOres.isOre(state);
         // A check said yes only for the target: a non-ore placement needs it to pass where it is. Never moved either.
         return inside && (memo && !r.checkedHere || r.onlyThere.contains(pos.toLong())) ? DROP : pos;
     }
@@ -411,7 +451,8 @@ public final class OreHeights {
     /**
      * The one place that chooses the block of an ore set at its remapped height, over the block it replaces: its
      * deepslate form (stream O1, {@link com.exiledradio.cavesandcliffsbackport.deepslate.ModdedOres#deepslateForm})
-     * where it replaces deepslate or tuff, as 1.18's ores do; otherwise, or when it has none, the ore itself.
+     * where it replaces deepslate or tuff, as 1.18's ores do; Ore Stone Variants' block where that mod has one for the ore
+     * in the stone it replaces; otherwise, or when it has none, the ore itself.
      */
     public static IBlockState placed(IBlockState ore, IBlockState replaced) {
         if (!stonesLooked) {
@@ -420,6 +461,15 @@ public final class OreHeights {
             tuff = Owners.ourBlock("tuff");
         }
         Block block = replaced.getBlock();
+        IBlockState plain = OreStoneVariants.ore(ore);
+        IBlockState variant = OreStoneVariants.in(plain != null ? plain : ore, replaced, OreStoneVariants.isDense(ore));
+        // Plain stone keeps whichever block the generator chose: the mod's own coal in stone looks like coal ore.
+        if (variant != null && (plain != null || replaced != Blocks.STONE.getDefaultState())) {
+            return variant;
+        }
+        if (plain != null) {
+            ore = plain;
+        }
         if (block == null || block != deepslate && block != tuff) {
             return ore;
         }
@@ -434,7 +484,7 @@ public final class OreHeights {
             return here;
         }
         Run r = RUN.get();
-        if (r.active == null || access != r.active) {
+        if (r.active == null || access != r.active || !r.remap) {
             return here;
         }
         int y = pos.getY();

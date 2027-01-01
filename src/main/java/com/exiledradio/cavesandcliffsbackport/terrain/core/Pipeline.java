@@ -582,6 +582,11 @@ public final class Pipeline {
         decorator.rules(version);
     }
 
+    /** Whether ores remember the stone they replace ({@link Decorator#hostedOres}); before the first chunk is asked for. */
+    public void hostedOres(boolean on) {
+        decorator.hostedOres(on);
+    }
+
     public void structures(Decorator.StructureStep structures) {
         decorator.structures(structures);
     }
