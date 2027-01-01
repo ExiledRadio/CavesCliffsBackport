@@ -57,8 +57,8 @@ import java.util.Set;
  * everything else it would set, and every entity it would spawn, is dropped. A generator that throws in that second
  * run is left out of it from then on (logged once); the first run is Forge's own and throws as it would.
  *
- * <p>Not moved: Nether and End ores, every non-ore block, generators of this mod family ({@code com.exiledradio}),
- * other dimensions, Default and other worlds (Forge's own method runs), and worlds in Cubic Chunks (no coremod). A hybrid
+ * <p>Not moved: Nether and End ores, every non-ore block, generators of this mod family ({@code com.exiledradio}) and
+ * GregTech's ({@link #GREGTECH}), other dimensions, Default and other worlds (Forge's own method runs), and worlds in Cubic Chunks (no coremod). A hybrid
  * world (OTG or RTG from y 0 up, 1.18 below) counts as a Caves &amp; Cliffs one.
  */
 public final class OreHeights {
@@ -117,7 +117,14 @@ public final class OreHeights {
     private static final Set<IWorldGenerator> ORE_GENERATORS = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<IWorldGenerator, Boolean>()));
     /** Generators that threw in a second run: never run twice again. */
     private static final Set<IWorldGenerator> BROKEN = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<IWorldGenerator, Boolean>()));
-    private static final Map<IWorldGenerator, Boolean> FAMILY = Collections.synchronizedMap(new IdentityHashMap<IWorldGenerator, Boolean>());
+    /**
+     * GregTech's veins are whole shapes planned for a grid of chunks: moving each block pulls a vein's layers apart, and
+     * a second run finds the same vein again. SussyPatches also remembers a stone check's answer for a block anywhere
+     * and writes past {@code World.setBlockState}, so one yes meant for the target put veins in air, water and leaves.
+     */
+    private static final String GREGTECH = "gregtech.api.worldgen.generator.WorldGeneratorImpl";
+    /** The generators that run as Forge runs them. */
+    private static final Map<IWorldGenerator, Boolean> AS_FORGE = Collections.synchronizedMap(new IdentityHashMap<IWorldGenerator, Boolean>());
 
     @Nullable
     private static MethodHandle sortedList;
@@ -175,7 +182,7 @@ public final class OreHeights {
         try {
             for (IWorldGenerator generator : generators) {
                 fmlRandom.setSeed(chunkSeed);
-                if (family(generator)) {
+                if (asForge(generator)) {
                     r.active = null;
                     generator.generate(fmlRandom, chunkX, chunkZ, world, chunkGenerator, chunkProvider);
                     continue;
@@ -302,13 +309,13 @@ public final class OreHeights {
         return host != null && host.isHybrid();
     }
 
-    private static boolean family(IWorldGenerator generator) {
-        Boolean f = FAMILY.get(generator);
+    private static boolean asForge(IWorldGenerator generator) {
+        Boolean f = AS_FORGE.get(generator);
         if (f == null) {
             // The self-test's stand-in mods are "other mods".
             String name = generator.getClass().getName();
-            f = name.startsWith("com.exiledradio.") && !name.contains(".selftest.");
-            FAMILY.put(generator, f);
+            f = name.startsWith("com.exiledradio.") && !name.contains(".selftest.") || name.equals(GREGTECH);
+            AS_FORGE.put(generator, f);
         }
         return f;
     }
