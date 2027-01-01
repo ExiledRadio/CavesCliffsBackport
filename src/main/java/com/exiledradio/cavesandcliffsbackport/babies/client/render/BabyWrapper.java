@@ -2,10 +2,13 @@ package com.exiledradio.cavesandcliffsbackport.babies.client.render;
 
 import com.exiledradio.cavesandcliffsbackport.babies.client.BabyModels;
 
+import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.culling.ICamera;
 import net.minecraft.client.renderer.entity.Render;
+import net.minecraft.client.renderer.entity.RenderLivingBase;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
@@ -14,17 +17,22 @@ import java.lang.reflect.Method;
 /**
  * Stands in for vanilla's renderer of one mob: babies go to the 26.3 baby renderer while
  * {@link BabyModels#active} (read every frame), everything else to vanilla's renderer untouched.
+ *
+ * <p>It is a {@link RenderLivingBase} as the one it stands for, with that one's model and layers: other mods look for
+ * that (Techguns' gibs had no texture of their own without it).
  */
-public final class BabyWrapper<T extends EntityLiving> extends Render<T> {
+public final class BabyWrapper<T extends EntityLiving> extends RenderLivingBase<T> {
 
     private static Method getEntityTexture;
+    private static Method preRenderCallback;
 
     private final Render<T> vanilla;
     private final BabyRender<T> baby;
 
     public BabyWrapper(Render<T> vanilla, BabyRender<T> baby) {
-        super(vanilla.getRenderManager());
+        super(vanilla.getRenderManager(), vanilla instanceof RenderLivingBase ? ((RenderLivingBase<T>) vanilla).getMainModel() : baby.getMainModel(), 0.0F);
         this.vanilla = vanilla;
+        shareLayers();
         this.baby = baby;
     }
 
@@ -42,6 +50,7 @@ public final class BabyWrapper<T extends EntityLiving> extends Render<T> {
 
     @Override
     public void doRender(T entity, double x, double y, double z, float entityYaw, float partialTicks) {
+        this.mainModel = getMainModel();
         pick(entity).doRender(entity, x, y, z, entityYaw, partialTicks);
     }
 
@@ -61,6 +70,37 @@ public final class BabyWrapper<T extends EntityLiving> extends Render<T> {
         super.setRenderOutlines(renderOutlines);
         vanilla.setRenderOutlines(renderOutlines);
         baby.setRenderOutlines(renderOutlines);
+    }
+
+    /** The model another mod finds here: what the wrapped renderer draws now. */
+    @Override
+    public ModelBase getMainModel() {
+        return this.vanilla instanceof RenderLivingBase ? ((RenderLivingBase<T>) this.vanilla).getMainModel() : this.mainModel;
+    }
+
+    @Override
+    protected void preRenderCallback(T entity, float partialTicks) {
+        Render<T> render = pick(entity);
+        if (!(render instanceof RenderLivingBase)) {
+            return;
+        }
+        try {
+            if (preRenderCallback == null) {
+                preRenderCallback = ReflectionHelper.findMethod(RenderLivingBase.class, "preRenderCallback", "func_77041_b",
+                        EntityLivingBase.class, float.class);
+            }
+            preRenderCallback.invoke(render, entity, partialTicks);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** The wrapped renderer's own list, so a layer another mod adds here is drawn. */
+    private void shareLayers() {
+        if (this.vanilla instanceof RenderLivingBase) {
+            this.layerRenderers = ReflectionHelper.getPrivateValue(RenderLivingBase.class, (RenderLivingBase<T>) this.vanilla,
+                    "layerRenderers", "field_177097_h");
+        }
     }
 
     @Override
