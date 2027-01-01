@@ -159,8 +159,13 @@ public final class GlowSquidContent {
                     || BiomeDictionary.hasType(biome, BiomeDictionary.Type.VOID)) {
                 continue;
             }
-            biome.getSpawnableList(group).add(new Biome.SpawnListEntry(EntityGlowSquid.class, ModConfig.glowSquid.spawnWeight, 4, 6));
-            biomes++;
+            try {
+                biome.getSpawnableList(group).add(new Biome.SpawnListEntry(EntityGlowSquid.class, ModConfig.glowSquid.spawnWeight, 4, 6));
+                biomes++;
+            } catch (UnsupportedOperationException e) {
+                // A biome where nothing may spawn gives a fixed empty list (the planets of HBM's Nuclear Tech Reforged).
+                CavesAndCliffsBackport.LOGGER.debug("No glow squid in {}: its spawn list is fixed", biome.getRegistryName());
+            }
         }
         CavesAndCliffsBackport.LOGGER.info("Glow squid spawn in {} biomes.", biomes);
     }

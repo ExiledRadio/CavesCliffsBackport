@@ -21,7 +21,9 @@ cp="$(find_jar org.ow2.asm/asm-debug-all asm-debug-all-5.2.jar)$sep$(find_jar ne
 cp="$cp$sep$(find_jar org.apache.logging.log4j/log4j-api log4j-api-2.8.1.jar)$sep$(find_jar org.apache.logging.log4j/log4j-core log4j-core-2.8.1.jar)"
 cp="$cp$sep$(find_jar com.google.code.findbugs/jsr305 jsr305-3.0.1.jar)$sep$(win "$forge/forgeSrc-1.12.2-14.23.5.2847.jar")"
 # Mixin's API, for height.asm.StellarCoreMixinPlugin (any 0.8 copy in the cache; only compiled against).
-cp="$cp$sep$(win "$(find "$g/modules-2/files-2.1/org.spongepowered/mixin" -name 'mixin-0.8*.jar' | head -1)")"
+# MIXIN_JAR names another jar that holds it (MixinBooter's).
+mixin="${MIXIN_JAR:-$(find "$g/modules-2/files-2.1/org.spongepowered/mixin" -name 'mixin-0.8*.jar' | head -1)}"
+cp="$cp$sep$(win "$mixin")"
 cp="$cp$sep$(find_jar com.google.code.gson/gson gson-2.8.0.jar)"
 # Backport Core's dev jar (deps/, as for the build), for asm.AsmUtil: the coremod helpers the patches share.
 core="$(sed -n 's/^core_version=//p' "$root/gradle.properties" | tr -d '\r')"
