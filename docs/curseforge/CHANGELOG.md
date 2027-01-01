@@ -2,6 +2,8 @@
 
 *   Fixed, RLCraft Dregora: the modpack's own deepslate ores dropped the ore block. They drop raw ore now, and Silk Touch still gives the block.
 *   Fixed, RLCraft Dregora: the parasite biomes had no deepslate below y 0, and their liquid ran down to the bottom of the world and slowed the game. The land below is there now, and the liquid stays where it belongs. Places already explored are repaired once, when you next go there.
+*   Fixed: Galacticraft's ores (copper, tin, aluminum, silicon) had no deepslate version and lay in deepslate as stone ores. New chunks get the deepslate ones.
+*   Fixed: deepslate lapis ore had no picture in Waila, and middle click gave a broken one.
 *   New setting `height.sealOldFloor` (on): a liquid that another mod's terrain keeps at y 0 does not run out into the caves below.
 
 # 1.5.4

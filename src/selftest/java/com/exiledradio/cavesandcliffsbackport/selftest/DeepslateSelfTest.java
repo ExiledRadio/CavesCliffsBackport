@@ -171,6 +171,10 @@ public final class DeepslateSelfTest implements SelfTest {
         c.eq(1, harvest(c, at, Blocks.IRON_ORE.getDefaultState(), pick, DeepslateContent.rawIron), "vanilla iron ore drops raw iron");
         c.eq(1, harvest(c, at, Blocks.GOLD_ORE.getDefaultState(), pick, DeepslateContent.rawGold), "vanilla gold ore drops raw gold");
         c.eq(1, harvest(c, at, Blocks.IRON_ORE.getDefaultState(), silk(Items.DIAMOND_PICKAXE), Item.getItemFromBlock(Blocks.IRON_ORE)), "silk touch vanilla iron ore drops the ore");
+        for (String ore : new String[] {"deepslate_lapis_ore", "deepslate_redstone_ore", "deepslate_diamond_ore", "deepslate_iron_ore"}) {
+            ItemStack picked = b(ore).getItem(c.world, at, b(ore).getDefaultState());
+            c.ok(picked.getItem() == Item.getItemFromBlock(b(ore)) && picked.getMetadata() == 0, ore + " is picked as itself: " + picked);
+        }
         int lapis = 0, n = 40;
         for (int i = 0; i < n; i++) {
             c.world.setBlockState(at, b("deepslate_lapis_ore").getDefaultState(), 2);

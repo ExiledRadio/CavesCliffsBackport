@@ -46,7 +46,8 @@ import java.util.regex.Pattern;
  *
  * <h2>Finding them</h2>
  * Candidates are picked at the last moment block registration allows - this mod's {@code Register<Block>} handler at
- * LOWEST priority, after every mod's own - by registry name (an "ore" word in it) and by state (rock, a full opaque
+ * LOWEST priority, after every mod's own - by registry name (an "ore" word in it, or in the state's properties:
+ * Galacticraft's ores are {@code basic_block_core} with {@code ore_tin_gc}) and by state (rock, a full opaque
  * cube, breakable, no tile entity), one per metadata. Nether and End ores (by name) and this family's own ores are left
  * out, as are those in {@code deepslate.moddedOresExclude}. Every candidate gets a block and an item, since registration
  * can't wait; it becomes a <em>confirmed</em> ore once the ore dictionary lists it under an {@code ore*} name. An
@@ -86,6 +87,8 @@ public final class ModdedOres {
      */
     private static final Pattern NOT_ORE = Pattern.compile("(^|[_./-])(core|store|spore|shore|score|more|chore|snore|swore|bore|"
             + "lore|fore|adore|ignore|explore|restore|sycamore|hardcore|folklore|semaphore|sophomore)s?($|[_./-])");
+    /** Blocks of other planets, whose ores lie in the planet's own stone: Galacticraft's {@code basic_block_moon}. */
+    private static final Pattern PLANET = Pattern.compile("(^|_)(moon|mars|venus|asteroids?)($|_)");
     /** Nether and End ores, by registry path or ore dictionary name. */
     private static final Pattern NETHER_END = Pattern.compile("nether|hell|(^|[_./-])end($|[_./-])|endstone|end_stone|theend|"
             + "(^|[_./-])ender_?ore|^oreend|^oreender");
@@ -273,6 +276,28 @@ public final class ModdedOres {
     public static boolean oreName(String path) {
         String p = path.toLowerCase(Locale.ROOT);
         return ORE_WORD.matcher(p).find() && !NOT_ORE.matcher(p).find();
+    }
+
+    /** An ore told by its state's property values, in a block that holds other things too. */
+    private static boolean oreByState(ResourceLocation block, IBlockState state) {
+        if (PLANET.matcher(block.getPath()).find()) {
+            return false;
+        }
+        for (Comparable<?> value : state.getProperties().values()) {
+            if (value instanceof net.minecraft.util.IStringSerializable && oreName(((net.minecraft.util.IStringSerializable) value).getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean anyOreByState(ResourceLocation name, Block block) {
+        for (IBlockState state : block.getBlockState().getValidStates()) {
+            if (oreByState(name, state)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean netherOrEnd(String name) {
@@ -467,7 +492,7 @@ public final class ModdedOres {
             // An included block skips the name filter.
             boolean anyIncluded = listedAnyMeta(include, name);
             boolean byName = oreName(name.getPath());
-            if (!byName && !anyIncluded) {
+            if (!byName && !anyIncluded && !anyOreByState(name, b)) {
                 continue;
             }
             // Named outright (not only through modid:*): what is left out of it is reported, as an ore-named block's is.
@@ -497,14 +522,14 @@ public final class ModdedOres {
             float resistance = field(b, "blockResistance", "field_149781_w");
             for (int meta : metas) {
                 boolean inc = anyIncluded && listed(include, name, meta);
-                if (!byName && !inc) {
-                    continue;
-                }
                 String what = name + (meta != 0 ? ":" + meta : "");
                 IBlockState st;
                 try {
                     st = b.getStateFromMeta(meta);
                 } catch (RuntimeException e) {
+                    continue;
+                }
+                if (!byName && !inc && !oreByState(name, st)) {
                     continue;
                 }
                 if (!rockCube(b, st, hardness)) {

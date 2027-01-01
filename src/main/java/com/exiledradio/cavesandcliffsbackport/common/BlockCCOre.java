@@ -6,9 +6,11 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
 
 import java.util.Random;
 import java.util.function.Supplier;
@@ -65,6 +67,12 @@ public class BlockCCOre extends BlockBasic {
     @Override
     public int damageDropped(IBlockState state) {
         return dropsItself() ? 0 : this.meta;
+    }
+
+    /** Picked (middle click, Waila) as itself: {@link #damageDropped} is the drop's number, lapis lazuli's 4. */
+    @Override
+    public ItemStack getItem(World world, BlockPos pos, IBlockState state) {
+        return new ItemStack(this);
     }
 
     @Override
