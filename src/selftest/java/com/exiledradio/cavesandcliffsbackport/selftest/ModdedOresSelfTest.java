@@ -4,6 +4,8 @@ import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateContent;
 import com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateLayer;
 import com.exiledradio.cavesandcliffsbackport.deepslate.ModdedOres;
+import com.exiledradio.cavesandcliffsbackport.height.HeightLayout;
+import com.exiledradio.cavesandcliffsbackport.height.compat.HbmHooks;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -16,6 +18,7 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -43,6 +46,32 @@ public final class ModdedOresSelfTest implements SelfTest {
         }
         c.fail("no form for " + original.getRegistryName() + ":" + meta);
         return null;
+    }
+
+    /** What HBM's Nuclear Tech's patched explosions count with: rows, slots in their order of height, and plain ores. */
+    private static void nuclearTech(Check c, ModdedOres.Form copper) {
+        ExtendedBlockStorage[] tall = new ExtendedBlockStorage[24], vanilla = new ExtendedBlockStorage[16];
+        for (int y = -64; y < 320; y++) {
+            int row = HbmHooks.row(y);
+            if (row >> 4 != HeightLayout.slot(y) || HbmHooks.rowY(row) != y) {
+                c.fail("row " + row + " of y " + y);
+            }
+        }
+        for (int y = -64; y < 320; y += 16) {
+            int slot = HeightLayout.slot(y);
+            c.eq(y > -64, HbmHooks.hasBelow(slot, tall), "a section below y " + y);
+            c.eq(y < 304, HbmHooks.underTop(slot, tall) < 0, "a section above y " + y);
+            if (y > -64) {
+                c.eq(HeightLayout.slot(y - 16), HbmHooks.below(slot), "the slot below y " + y);
+                c.eq(slot, HbmHooks.above(HeightLayout.slot(y - 16)), "the slot above y " + (y - 16));
+            }
+        }
+        c.ok(!HbmHooks.hasBelow(0, vanilla) && HbmHooks.hasBelow(1, vanilla), "16 sections: nothing below the first");
+        c.ok(HbmHooks.underTop(15, vanilla) > 0 && HbmHooks.underTop(14, vanilla) < 0, "16 sections: nothing above the last");
+        c.eq(copper.original, HbmHooks.plainOre(copper.block().getDefaultState()), "a form is its original to an explosion");
+        c.eq(Blocks.COAL_ORE.getDefaultState(), HbmHooks.plainOre(DeepslateLayer.oreTwins().get(Blocks.COAL_ORE.getDefaultState())),
+                "deepslate coal ore is coal ore to an explosion");
+        c.eq(Blocks.STONE.getDefaultState(), HbmHooks.plainBlock(DeepslateContent.deepslate.getDefaultState()), "deepslate is stone to the older rules");
     }
 
     @Override
@@ -80,6 +109,9 @@ public final class ModdedOresSelfTest implements SelfTest {
         ModdedOres.Form sand = form(c, StandInOres.sandOre, 0), clathrate = form(c, StandInOres.clathrateOre, 0);
         c.ok(sand != null && !sand.confirmed(), "an ore dug with a shovel (oil sand) is not confirmed");
         c.ok(clathrate != null && !clathrate.confirmed(), "an ore under a Nether or End ore name (oreClathrateEnder) is not confirmed");
+        ModdedOres.Form schist = form(c, StandInOres.schistOre, 0);
+        c.ok(schist != null && !schist.confirmed(), "an ore in a rock of its own (graphite schist) is not confirmed");
+        nuclearTech(c, copper);
         c.eq(0, display.item().getCreativeTabs().length, "an unconfirmed candidate has no creative tab (so JEI leaves it out)");
         c.ok(copper.item().getCreativeTabs().length == 1, "a confirmed form is in a creative tab");
 

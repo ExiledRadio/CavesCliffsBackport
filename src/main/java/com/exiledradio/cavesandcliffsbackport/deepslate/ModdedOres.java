@@ -89,6 +89,11 @@ public final class ModdedOres {
             + "lore|fore|adore|ignore|explore|restore|sycamore|hardcore|folklore|semaphore|sophomore)s?($|[_./-])");
     /** Blocks of other planets, whose ores lie in the planet's own stone: Galacticraft's {@code basic_block_moon}. */
     private static final Pattern PLANET = Pattern.compile("(^|_)(moon|mars|venus|asteroids?)($|_)");
+    /**
+     * Ores that lie in a rock of their own, which their block shows (HBM's Nuclear Tech: graphite schist's
+     * {@code ore_gneiss_iron}, its volcanic basalt and the sellafite of a crater): never in deepslate.
+     */
+    private static final Pattern OWN_ROCK = Pattern.compile("(^|_)(gneiss|schist|basalt|sellafield)($|_)");
     /** Nether and End ores, by registry path or ore dictionary name. */
     private static final Pattern NETHER_END = Pattern.compile("nether|hell|(^|[_./-])end($|[_./-])|endstone|end_stone|theend|"
             + "(^|[_./-])ender_?ore|^oreend|^oreender");
@@ -663,6 +668,11 @@ public final class ModdedOres {
                 f.confirmed = false;
                 continue;
             }
+            if (ownRock(f) && !f.included) {
+                // Its form stays registered (worlds hold it), hidden and never placed; the ore still drops raw ore.
+                ModdedRawOres.oreConfirmed(f, name);
+                continue;
+            }
             f.confirmed = true;
             f.oreNames.add(name);
             if (f.item != null && f.registeredNames.add(name)) {
@@ -670,6 +680,10 @@ public final class ModdedOres {
             }
             ModdedRawOres.oreConfirmed(f, name);
         }
+    }
+
+    private static boolean ownRock(Form f) {
+        return OWN_ROCK.matcher(f.originalName.getPath().toLowerCase(Locale.ROOT)).find();
     }
 
     /** The original is mined with a pickaxe (or with no tool at all), as an ore in stone is. */
@@ -823,7 +837,8 @@ public final class ModdedOres {
             for (Form f : FORMS) {
                 if (!f.confirmed) {
                     out.println(f + "\t-> " + f.block.getRegistryName() + (f.netherOrEnd ? "\tNether or End ore"
-                            : f.notStone ? "\tnot mined with a pickaxe (a sand or gravel ore)" : "\tnot in the ore dictionary"));
+                            : f.notStone ? "\tnot mined with a pickaxe (a sand or gravel ore)"
+                            : ownRock(f) ? "\tlies in a rock of its own" : "\tnot in the ore dictionary"));
                 }
             }
             if (ModdedRawOres.enabled()) {

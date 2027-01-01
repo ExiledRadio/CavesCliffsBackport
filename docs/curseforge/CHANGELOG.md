@@ -5,6 +5,11 @@
 *   Fixed, RLCraft Dregora: the parasite biomes had no deepslate below y 0, and their liquid ran down to the bottom of the world and slowed the game. The land below is there now, and the liquid stays where it belongs. Places already explored are repaired once, when you next go there.
 *   Fixed: Galacticraft's ores (copper, tin, aluminum, silicon) had no deepslate version and lay in deepslate as stone ores. New chunks get the deepslate ones.
 *   Fixed: deepslate lapis ore had no picture in Waila, and middle click gave a broken one.
+*   Fixed, HBM's Nuclear Tech (every 1.12.2 edition: Community, Final, Reforged, Extended, Reloaded and Hamster Reloaded): nuclear explosions stopped at y 0. Craters and fallout go down to the bottom of the world now.
+*   Fixed, HBM's Nuclear Tech: fallout left deepslate ores as they were. It changes them as it does the stone ones, and another mod's uranium ore becomes schrabidium or scorched uranium ore too.
+*   Fixed, HBM's Nuclear Tech: the ores of graphite schist, and others that lie in a rock of their own, no longer have a deepslate version.
+*   Fixed: the game crashed at the start with NTM Reforged.
+*   Fixed: with GregTech CEu, its stone spheres and ore veins stuck out of the ground, in water and through trees when SussyPatches was installed, and its veins were pulled apart. They generate as GregTech makes them now. New chunks only.
 *   New setting `height.sealOldFloor` (on): a liquid that another mod's terrain keeps at y 0 does not run out into the caves below.
 
 # 1.5.4
