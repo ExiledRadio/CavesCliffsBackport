@@ -4,6 +4,7 @@ import com.exiledradio.cavesandcliffsbackport.CavesAndCliffsBackport;
 import com.exiledradio.cavesandcliffsbackport.ModConfig;
 import com.exiledradio.cavesandcliffsbackport.common.Owners;
 import com.exiledradio.cavesandcliffsbackport.compat.orestonevariants.OreStoneVariants;
+import com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateContent;
 import com.exiledradio.cavesandcliffsbackport.deepslate.DeepslateLayer;
 import com.exiledradio.cavesandcliffsbackport.height.Heights;
 import com.exiledradio.cavesandcliffsbackport.terrain.ModernGenerator;
@@ -17,6 +18,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.common.MinecraftForge;
@@ -59,6 +61,11 @@ import java.util.Set;
  * everything else it would set, and every entity it would spawn, is dropped. A generator that throws in that second
  * run is left out of it from then on (logged once); the first run is Forge's own and throws as it would.
  *
+ * <p>A mod may queue its veins and place each one once every chunk around it is there, after its generator has returned
+ * (Nuclear Tech: Community Edition): {@link #lateVein} gives each such vein both runs of its own.
+ *
+ * <p>An ore that replaces a rock other than stone (Nuclear Tech's ores in gneiss) belongs to that rock and stays in it.
+ *
  * <p>Not moved: Nether and End ores, every non-ore block, generators of this mod family ({@code com.exiledradio}) and
  * GregTech's ({@link #GREGTECH}), other dimensions, Default and other worlds (Forge's own method runs), and worlds in Cubic Chunks (no coremod). A hybrid
  * world (OTG or RTG from y 0 up, 1.18 below) counts as a Caves &amp; Cliffs one.
@@ -84,6 +91,8 @@ public final class OreHeights {
         int pass;
         /** Ores move to their 1.18 heights. Off when only Ore Stone Variants' generator is held back. */
         boolean remap;
+        /** A late vein where nothing is moved: it finds deepslate where its generator would have found stone. */
+        boolean inPlace;
         /** The generator running is Ore Stone Variants'. */
         boolean oreStoneVariants;
         /** Another mod's terrain from y 0 up: 1.18's ores are below it only. */
@@ -95,6 +104,8 @@ public final class OreHeights {
         /** The last stone check's position (as a long) and what it found where it was and at the target. */
         long checkedPos;
         boolean checked, checkedHere, checkedThere;
+        /** That check was for a rock that is not stone, and found it. */
+        boolean checkedRock;
         /**
          * Every position of this generator run whose stone check passed only for its target, not for its own block. A
          * generator may check a list of positions and set them later (Bedrock Ores: the bedrock at y 0-2, whose targets
@@ -247,11 +258,52 @@ public final class OreHeights {
         }
     }
 
-    private static void begin(Run r, World world, int which, IWorldGenerator generator, int chunkX, int chunkZ) {
+    /** Places one vein of a mod, at a position of its choice. */
+    public interface Vein {
+        void place(BlockPos origin);
+    }
+
+    /**
+     * A vein a mod places after its generator has returned: here it gets the two runs its generator's ores get, the second
+     * at another place of the same chunk. Where nothing is moved it gets one, which takes deepslate for the stone it was
+     * ({@code DeepslateLayer} has been there by then). False in other dimensions: then the mod places it as always.
+     */
+    public static boolean lateVein(WorldServer world, BlockPos origin, Random random, Vein vein) {
+        boolean remap = applies(world, world.getChunkProvider().chunkGenerator);
+        if (!remap && (world.provider.getDimension() != 0 || !DeepslateContent.enabled())) {
+            return false;
+        }
+        int chunkX = origin.getX() >> 4, chunkZ = origin.getZ() >> 4;
+        BlockPos second = new BlockPos((chunkX << 4) + random.nextInt(16), origin.getY(), (chunkZ << 4) + random.nextInt(16));
+        // It may come in the middle of a generator's run, which a run of its own leaves as it is.
+        Run around = RUN.get();
+        Run r = new Run();
+        r.remap = remap;
+        r.inPlace = !remap;
+        r.hybrid = !(world.getChunkProvider().chunkGenerator instanceof ModernGenerator);
+        RUN.set(r);
+        RUNS.incrementAndGet();
+        try {
+            begin(r, world, 1, null, chunkX, chunkZ);
+            vein.place(origin);
+            sweep(r, world);
+            if (remap) {
+                begin(r, world, 2, null, chunkX, chunkZ);
+                vein.place(second);
+                sweep(r, world);
+            }
+        } finally {
+            RUNS.decrementAndGet();
+            RUN.set(around);
+        }
+        return true;
+    }
+
+    private static void begin(Run r, World world, int which, @Nullable IWorldGenerator generator, int chunkX, int chunkZ) {
         r.active = world;
         r.pass = which;
         r.running = generator;
-        r.oreStoneVariants = OreStoneVariants.isGenerator(generator) && OreStoneVariants.isActive();
+        r.oreStoneVariants = generator != null && OreStoneVariants.isGenerator(generator) && OreStoneVariants.isActive();
         r.moved = false;
         r.checked = false;
         r.onlyThere.clear();
@@ -403,11 +455,15 @@ public final class OreHeights {
             return pos;
         }
         if (!r.remap) {
+            r.placing = r.inPlace && ModdedOres.isOre(state);
             return pos;
         }
         int y = pos.getY();
         boolean inside = y >= 0 && y < SEAM && inside(r, pos);
         if (inside && ModdedOres.isOre(state)) {
+            if (memo && r.checkedRock) {
+                return r.pass == 2 ? DROP : pos;
+            }
             boolean there = memo ? r.checkedThere : stoneAt(r, world, target(pos), null);
             r.moved = true;
             if (!there) {
@@ -491,16 +547,26 @@ public final class OreHeights {
             return here;
         }
         Run r = RUN.get();
-        if (r.active == null || access != r.active || !r.remap) {
+        if (r.active == null || access != r.active) {
             return here;
+        }
+        if (!r.remap) {
+            return here || r.inPlace && deepStone(state) && target.apply(Blocks.STONE.getDefaultState());
         }
         int y = pos.getY();
         if (y < 0 || y >= SEAM || !inside(r, pos)) {
             return here;
         }
-        boolean there = stoneAt(r, r.active, target(pos), target);
         r.checked = true;
         r.checkedPos = pos.toLong();
+        r.checkedRock = here && state.getBlock() != Blocks.STONE && !target.apply(Blocks.STONE.getDefaultState());
+        if (r.checkedRock) {
+            r.checkedHere = true;
+            r.checkedThere = false;
+            r.onlyThere.remove(r.checkedPos);
+            return r.pass == 1;
+        }
+        boolean there = stoneAt(r, r.active, target(pos), target);
         r.checkedHere = here;
         r.checkedThere = there;
         if (!r.checkedStates.containsKey(r.checkedPos)) {

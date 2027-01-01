@@ -8,6 +8,9 @@
 *   Fixed, HBM's Nuclear Tech (every 1.12.2 edition: Community, Final, Reforged, Extended, Reloaded and Hamster Reloaded): nuclear explosions stopped at y 0. Craters and fallout go down to the bottom of the world now.
 *   Fixed, HBM's Nuclear Tech: fallout left deepslate ores as they were. It changes them as it does the stone ones, and another mod's uranium ore becomes schrabidium or scorched uranium ore too.
 *   Fixed, HBM's Nuclear Tech: the ores of graphite schist, and others that lie in a rock of their own, no longer have a deepslate version.
+*   Fixed, HBM's Nuclear Tech (Community Edition, Final and Reforged): its ores stayed at y 5 to 60. They spread from y -64 to 63 in Caves & Cliffs worlds now, as the other editions' ores did already. In every world they are found in deepslate too.
+*   Fixed, HBM's Nuclear Tech: bedrock ores and bedrock oil never generated, and depth rock hung at y 0. They are on the world's floor now, and the excavator, the mining laser and the fracking tower reach it.
+*   Fixed, HBM's Nuclear Tech: the ores of graphite schist did not generate in Caves & Cliffs worlds in the Extended, Reloaded and Hamster Reloaded editions. Ores that another mod puts in a rock of its own stay in that rock.
 *   Fixed: the game crashed at the start with NTM Reforged.
 *   Fixed: with GregTech CEu, its stone spheres and ore veins stuck out of the ground, in water and through trees when SussyPatches was installed, and its veins were pulled apart. They generate as GregTech makes them now. New chunks only.
 *   New setting `height.sealOldFloor` (on): a liquid that another mod's terrain keeps at y 0 does not run out into the caves below.

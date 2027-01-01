@@ -39,6 +39,7 @@ import java.util.Random;
  *       check: in a Caves &amp; Cliffs world the area holds about twice as many in y -64 to 63 (the second run), none
  *       left in 0-63 above their target; in a Default world as many as were placed, at their own heights.</li>
  * </ul>
+ * A vein placed after the generators (as Nuclear Tech does) gets the same through {@link OreHeights#lateVein}.
  * Runs in the whole suite (a Default world: nothing moves) and with {@code tools/height/selftest.sh oreheights}.
  */
 public final class OreHeightsSelfTest implements SelfTest {
@@ -91,6 +92,7 @@ public final class OreHeightsSelfTest implements SelfTest {
         try {
             fixed(check, world, remap);
             veins(check, world, remap);
+            lateVein(check, world, remap);
         } finally {
             on = false;
         }
@@ -129,6 +131,8 @@ public final class OreHeightsSelfTest implements SelfTest {
             check.eq(Blocks.AIR.getDefaultState(), world.getBlockState(at(11, -4, 11)), "ore aimed at 30 over an air target: not placed there");
             check.eq(Blocks.STONE.getDefaultState(), world.getBlockState(at(11, 30, 11)), "nor at 30");
             check.eq(ore, world.getBlockState(at(13, 36, 13)), "ore set at 50 without a check lands in tuff at 36");
+            check.eq(ore, world.getBlockState(at(23, 30, 3)), "an ore that replaces another rock only stays in it at y 30");
+            check.eq(Blocks.STONE.getDefaultState(), world.getBlockState(at(23, -4, 3)), "and is not at -4");
             listChecked(check, world, true);
             check.eq(ore, world.getBlockState(at(1, 24, 17)), "an ore written into the storage at 44 over water is at 24");
             check.ok(world.getBlockState(at(1, 44, 17)) != ore, "and not left in the water at 44");
@@ -163,6 +167,45 @@ public final class OreHeightsSelfTest implements SelfTest {
     }
 
     private static final int[] LIST_Y = {0, 1, 2};
+
+    /** One vein of one ore at y 40 and a non-ore beside it, in a chunk with stone at y 40 and at the target, 16. */
+    private static void lateVein(Check check, WorldServer world, boolean remap) {
+        int x0 = (AX - 8) * 16, z0 = AZ * 16;
+        populate(world, AX - 9, AZ - 1, 2);
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y : new int[] {16, 40, 41}) {
+                    world.setBlockState(new BlockPos(x0 + x, y, z0 + z), Blocks.STONE.getDefaultState(), 2);
+                }
+            }
+        }
+        world.setBlockState(new BlockPos(x0 + 3, 40, z0 + 5), remap ? Blocks.STONE.getDefaultState() : deepslate, 2);
+        int[] runs = {0};
+        boolean placed = OreHeights.lateVein(world, new BlockPos(x0 + 3, 40, z0 + 5), new Random(4711), at -> {
+            runs[0]++;
+            place(world, at, ore);
+            place(world, at.up(), notOre);
+        });
+        check.ok(placed, "a late vein is placed");
+        check.eq(remap ? 2 : 1, runs[0], "a late vein's runs");
+        check.ok(!OreHeights.running(), "no run is left open after a late vein");
+        if (!remap) {
+            check.eq(ore, world.getBlockState(new BlockPos(x0 + 3, 40, z0 + 5)), "Default: a late vein is placed in deepslate, at its own height");
+            return;
+        }
+        int low = 0, high = 0, other = 0;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                low += world.getBlockState(new BlockPos(x0 + x, 16, z0 + z)) == ore ? 1 : 0;
+                high += world.getBlockState(new BlockPos(x0 + x, 40, z0 + z)) == ore ? 1 : 0;
+                other += world.getBlockState(new BlockPos(x0 + x, 41, z0 + z)) == notOre ? 1 : 0;
+            }
+        }
+        check.eq(ore, world.getBlockState(new BlockPos(x0 + 3, 16, z0 + 5)), "a late vein aimed at y 40 is at 16");
+        check.eq(2, low, "and a second one in its chunk");
+        check.eq(0, high, "none at y 40");
+        check.eq(1, other, "a non-ore of the vein is set once, at its own height");
+    }
 
     private static void veins(Check check, WorldServer world, boolean remap) {
         long moved = OreHeights.movedOres, second = OreHeights.secondRunOres;
@@ -291,6 +334,14 @@ public final class OreHeightsSelfTest implements SelfTest {
             // Set at 50 without a check: tuff at 36 takes it.
             world.setBlockState(at(13, 36, 13), tuff, 2);
             world.setBlockState(at(13, 50, 13), ore, 2);
+            // An ore of a rock that is not stone (Nuclear Tech's ores in gneiss).
+            BlockPos rock = at(23, 30, 3);
+            world.setBlockState(at(23, -4, 3), stone, 2);
+            world.setBlockState(rock, Blocks.END_STONE.getDefaultState(), 2);
+            IBlockState inRock = world.getBlockState(rock);
+            if (inRock.getBlock().isReplaceableOreGen(inRock, world, rock, BlockMatcher.forBlock(Blocks.END_STONE))) {
+                world.setBlockState(rock, ore, 2);
+            }
             // Bedrock Ores' way: check a list (cobblestone here, stone at the targets), then set the ones that passed.
             java.util.List<BlockPos> passed = new java.util.ArrayList<BlockPos>();
             for (int i = 0; i < LIST_Y.length; i++) {

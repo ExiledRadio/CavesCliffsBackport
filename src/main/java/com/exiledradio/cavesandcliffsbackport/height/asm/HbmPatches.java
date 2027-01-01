@@ -3,10 +3,13 @@ package com.exiledradio.cavesandcliffsbackport.height.asm;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -542,6 +545,186 @@ final class HbmPatches {
                 jump.setOpcode(Opcodes.IF_ICMPNE);
             }
             constant(m, "breakColumn.ceiling", 2, 256, () -> world.push("ceiling", "I"));
+        }
+    }
+
+    /** {@code if (hook(...)) return;} at the start of a method, where no local is set yet. */
+    private static void leaveIf(MethodNode m, InsnList condition, AbstractInsnNode... leave) {
+        LabelNode on = new LabelNode();
+        condition.add(new JumpInsnNode(Opcodes.IFEQ, on));
+        for (AbstractInsnNode n : leave) {
+            condition.add(n);
+        }
+        condition.add(on);
+        condition.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        m.instructions.insert(condition);
+    }
+
+    /**
+     * {@code WorldGenMinableNonCascade} (newer family): a vein, placed once the chunks around it are there, mostly after
+     * the generator has returned. {@code ores.OreHeights} moves it then.
+     */
+    static final class VeinPatch extends HbmPatch {
+        VeinPatch() {
+            super("com.hbm.world.feature.WorldGenMinableNonCascade");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = named(node, "postGenerate");
+            boolean found = m != null && m.desc.equals("(" + WORLD_DESC + "Ljava/util/Random;J)V");
+            site("postGenerate", found);
+            if (found) {
+                leaveIf(m, list(new VarInsnNode(Opcodes.ALOAD, 0), new VarInsnNode(Opcodes.ALOAD, 1), new VarInsnNode(Opcodes.ALOAD, 2),
+                        new VarInsnNode(Opcodes.LLOAD, 3), hook("vein", "(Ljava/lang/Object;" + WORLD_DESC + "Ljava/util/Random;J)Z")),
+                        insn(Opcodes.RETURN));
+            }
+        }
+    }
+
+    /**
+     * {@code AbstractPhasedStructure.generate} (newer family): queues a structure or a vein. The second run of the
+     * generators keeps ores only, so it must not queue each of them again.
+     */
+    static final class QueuePatch extends HbmPatch {
+        QueuePatch() {
+            super("com.hbm.world.phased.AbstractPhasedStructure");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = null;
+            for (MethodNode n : node.methods) {
+                if (n.desc.equals("(" + WORLD_DESC + "Ljava/util/Random;Lnet/minecraft/util/math/BlockPos;Z)Z")) {
+                    m = n;
+                }
+            }
+            site("generate", m != null);
+            if (m != null) {
+                leaveIf(m, list(new VarInsnNode(Opcodes.ALOAD, 1), hook("secondRun", "(" + WORLD_DESC + ")Z")),
+                        insn(Opcodes.ICONST_1), insn(Opcodes.IRETURN));
+            }
+        }
+    }
+
+    /**
+     * What lies on the world's floor: depth rock and its ores (every edition), bedrock ores and bedrock oil (newer
+     * family). They are made at y 0 to 7, in bedrock: each position goes down to the floor there is, and deepslate
+     * counts as stone.
+     */
+    static final class FloorPatch extends HbmPatch {
+        private static final String AT = "net/minecraft/util/math/BlockPos";
+        private static final String REPLACEABLE = "(" + STATE + "Lnet/minecraft/world/IBlockAccess;L" + AT
+                + ";Lcom/google/common/base/Predicate;)Z";
+
+        private final int positions;
+        private final String[] methods;
+
+        /** @param positions how many positions the methods make, all told */
+        FloorPatch(String name, int positions, String... methods) {
+            super("com.hbm.world.feature." + name);
+            this.positions = positions;
+            this.methods = methods;
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            int found = 0;
+            for (String name : this.methods) {
+                MethodNode m = named(node, name);
+                if (m == null) {
+                    continue;
+                }
+                int world = m.desc.startsWith("(" + WORLD_DESC) ? (m.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1 : -1;
+                if (world < 0) {
+                    continue;
+                }
+                for (AbstractInsnNode n : m.instructions.toArray()) {
+                    if (n instanceof MethodInsnNode) {
+                        MethodInsnNode call = (MethodInsnNode) n;
+                        boolean made = call.owner.equals(AT) && call.name.equals("<init>") && call.desc.equals("(III)V");
+                        boolean moved = call.owner.equals(AT + "$MutableBlockPos") && call.desc.startsWith("(III)");
+                        if (made || moved) {
+                            m.instructions.insert(n, list(new VarInsnNode(Opcodes.ALOAD, world),
+                                    hook(moved ? "moveToFloor" : "onFloor", "(L" + AT + ";" + WORLD_DESC + ")L" + AT + ";")));
+                            found++;
+                        } else if (call.name.equals("isReplaceableOreGen")) {
+                            m.instructions.set(n, hook("replaceable", "(Lnet/minecraft/block/Block;" + REPLACEABLE.substring(1)));
+                        }
+                    } else if (n instanceof FieldInsnNode && ((FieldInsnNode) n).owner.equals("net/minecraft/init/Blocks")
+                            && (((FieldInsnNode) n).name.equals("field_150348_b") || ((FieldInsnNode) n).name.equals("STONE"))
+                            && next(n) instanceof JumpInsnNode) {
+                        m.instructions.insertBefore(n, hook("stone", "(Lnet/minecraft/block/Block;)Lnet/minecraft/block/Block;"));
+                    }
+                }
+            }
+            site("positions", found == this.positions);
+        }
+    }
+
+    private static InsnList tileBottom() {
+        return list(new VarInsnNode(Opcodes.ALOAD, 0), hook("bottom", "(Lnet/minecraft/tileentity/TileEntity;)I"));
+    }
+
+    /** The excavator stops its drill at y 0, where bedrock ores were. */
+    static final class ExcavatorPatch extends HbmPatch {
+        ExcavatorPatch() {
+            super("com.hbm.tileentity.machine.TileEntityMachineExcavator");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode update = null;
+            for (MethodNode m : node.methods) {
+                if (m.desc.equals("()V") && !find(m, icst(4), op(Opcodes.ISUB), istore(-1)).isEmpty()) {
+                    update = m;
+                }
+            }
+            for (AbstractInsnNode n : expect("update.depth", update, 1, icst(4), op(Opcodes.ISUB), istore(-1))) {
+                InsnList l = tileBottom();
+                l.add(insn(Opcodes.ISUB));
+                update.instructions.insert(next(n), l);
+            }
+            MethodNode drill = named(node, "tryDrill");
+            for (AbstractInsnNode n : expect("tryDrill.floor", drill, 1, iload(2), op(Opcodes.IFNE))) {
+                JumpInsnNode jump = (JumpInsnNode) next(n);
+                drill.instructions.insertBefore(jump, tileBottom());
+                jump.setOpcode(Opcodes.IF_ICMPNE);
+            }
+        }
+    }
+
+    /** The mining laser starts again from the top at y 0. */
+    static final class MiningLaserPatch extends HbmPatch {
+        MiningLaserPatch() {
+            super("com.hbm.tileentity.machine.TileEntityMachineMiningLaser");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            int found = 0;
+            for (MethodNode m : node.methods) {
+                for (AbstractInsnNode n : find(m, field(Opcodes.GETFIELD, "targetY", "targetY"), op(Opcodes.IFGT))) {
+                    compareWith(m, next(n), tileBottom());
+                    found++;
+                }
+            }
+            site("targetY", found == 1);
+        }
+    }
+
+    /** The fracking tower's pipe ends at y 0, where bedrock oil was. */
+    static final class FrackingTowerPatch extends HbmPatch {
+        FrackingTowerPatch() {
+            super("com.hbm.tileentity.machine.oil.TileEntityMachineFrackingTower");
+        }
+
+        @Override
+        protected void apply(ClassNode node) {
+            MethodNode m = named(node, "getDrillDepth");
+            if (m != null) {
+                constant(m, "getDrillDepth", 1, 0, HbmPatches::tileBottom);
+            }
         }
     }
 }
