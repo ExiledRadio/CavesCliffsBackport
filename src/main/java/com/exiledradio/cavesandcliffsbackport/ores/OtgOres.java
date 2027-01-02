@@ -34,7 +34,7 @@ public final class OtgOres {
     /** This thread's vein: the ore, OTG's world and {@link #decide}'s answer, until the vein is done. */
     private static final ThreadLocal<Object[]> VEIN = new ThreadLocal<Object[]>();
 
-    private static boolean looked;
+    private static volatile boolean looked;
     private static Method getMaterial, setBlock, getWorld, internalBlock, contains, spawn;
     private static Field material, sourceBlocks;
     /** OTG's material for plain stone. */
@@ -46,7 +46,14 @@ public final class OtgOres {
     private OtgOres() {
     }
 
-    private static synchronized void look(ClassLoader loader) {
+    /** Finds OTG's members. Before anything else here: the first ore of a game may be one that does not move. */
+    private static void look(ClassLoader loader) {
+        if (!looked) {
+            find(loader);
+        }
+    }
+
+    private static synchronized void find(ClassLoader loader) {
         if (looked) {
             return;
         }
@@ -88,9 +95,6 @@ public final class OtgOres {
     }
 
     private static World decide(Object ore, Object otgWorld) throws ReflectiveOperationException {
-        if (!looked) {
-            look(ore.getClass().getClassLoader());
-        }
         if (stone == null || !getWorld.getDeclaringClass().isInstance(otgWorld)) {
             return null;
         }
@@ -121,6 +125,7 @@ public final class OtgOres {
     /** In place of {@code world.getMaterial(x, y, z, chunk)}: what the ore would replace, at the height it goes to. */
     public static Object material(Object otgWorld, int x, int y, int z, Object chunk, Object ore) {
         try {
+            look(ore.getClass().getClassLoader());
             World world = y >= 0 && y < OreHeights.SEAM ? moves(ore, otgWorld) : null;
             if (world == null) {
                 return getMaterial.invoke(otgWorld, x, y, z, chunk);
@@ -139,6 +144,7 @@ public final class OtgOres {
     /** In place of {@code world.setBlock(x, y, z, material, tag, chunk, replace)}, after {@link #material} agreed. */
     public static void set(Object otgWorld, int x, int y, int z, Object made, Object tag, Object chunk, boolean replace, Object ore) {
         try {
+            look(ore.getClass().getClassLoader());
             World world = y >= 0 && y < OreHeights.SEAM ? moves(ore, otgWorld) : null;
             if (world == null) {
                 setBlock.invoke(otgWorld, x, y, z, made, tag, chunk, replace);
@@ -160,6 +166,7 @@ public final class OtgOres {
             return;
         }
         try {
+            look(ore.getClass().getClassLoader());
             World world = moves(ore, otgWorld);
             if (world == null) {
                 return;

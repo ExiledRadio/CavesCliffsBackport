@@ -1,6 +1,7 @@
 # 1.5.5
 
 *   **Ore Stone Variants**: worlds with 1.18 terrain had every ore twice, and that mod's stone and granite ores lay in the deepslate. Now there are 1.18's amounts at 1.18's heights, ores in granite, diorite and andesite are that mod's blocks, and ores in deepslate are deepslate ores. They drop raw iron and raw gold. New chunks only. Setting: `height.oreStoneVariants` (on).
+*   Fixed, RLCraft Dregora and other Open Terrain Generator packs: the game sometimes crashed while the first land of a world was made.
 *   Fixed, RLCraft Dregora: the modpack's own deepslate ores dropped the ore block. They drop raw ore now, and Silk Touch still gives the block.
 *   Fixed, RLCraft Dregora: the parasite biomes had no deepslate below y 0, and their liquid ran down to the bottom of the world and slowed the game. The land below is there now, and the liquid stays where it belongs. Places already explored are repaired once, when you next go there.
 *   Fixed: Galacticraft's ores (copper, tin, aluminum, silicon) had no deepslate version and lay in deepslate as stone ores. New chunks get the deepslate ones.
